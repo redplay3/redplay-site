@@ -1,3 +1,4 @@
+import { PageFeedback } from "@/components/page-feedback";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -45,6 +46,7 @@ export default async function PublicationsPage() {
     <header className={styles.header}><div className={styles.wrap}><Link href="/" className="article-logo" aria-label="RedPlay — главная"><span className="redplay-mark small">R</span><strong>REDPLAY</strong></Link><Link href="/" className={styles.back}><ArrowLeft size={16}/> На главную</Link><ThemeSwitcher/></div></header>
     <div className={styles.wrap}>
       <div className={styles.intro}><h1>Все публикации</h1><p>Обновления, классы и гайды по Lineage 2.</p></div>
+      <PageFeedback pageKey="/lineage-2/publications"/>
       <PublicationsCatalog articles={articles}/>
       <footer className={styles.footer}><Link href="/">REDPLAY</Link><p>Читай. Проверяй. Играй.</p><a href="https://t.me/redplay2022" target="_blank" rel="noopener noreferrer">Новости в Telegram ↗</a></footer>
     </div>

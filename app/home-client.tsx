@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- CMS and third-party thumbnails can use dynamic remote hosts; hero LCP images use next/image. */
 
+import { PageFeedback } from "@/components/page-feedback";
 import {
   Activity, ArrowRight, ArrowUpRight, Bell, BookOpen, Box, Calculator, ChevronRight,
   Clock3, Crosshair, Database, Eye, Flame, FlaskConical, Gift, Map, Menu, Newspaper, Play, Search,
@@ -293,7 +294,8 @@ export default function HomePage({ initialArticles }: { initialArticles: Publish
             <Link className="hero-primary" href={latestHeroHref}>Читать публикацию <ArrowRight size={18}/></Link>
             <a className="hero-secondary" href="#updates"><Newspaper size={17}/> Свежие публикации</a>
           </div>
-          <div className="hero-context"><span>{heroDate}</span>{heroTags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+          <PageFeedback pageKey="/" label="Главная"/>
+      <div className="hero-context"><span>{heroDate}</span>{heroTags.map((tag) => <span key={tag}>{tag}</span>)}</div>
         </div>
       </div>
     </section>

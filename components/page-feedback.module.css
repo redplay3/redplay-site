@@ -1,0 +1,60 @@
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+  margin-block: 8px;
+  vertical-align: middle;
+  line-height: 1.2;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  display: inline-flex;
+  align-items: center;
+  background: #20232c;
+  color: #f8f9fb;
+  border-radius: 99px;
+  padding: 2px;
+  white-space: nowrap;
+}
+.views, .bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 11px;
+  height: 38px;
+  min-width: 54px;
+  line-height: 1;
+}
+.views { color: #d3d7e0; padding-left: 13px; }
+.bar button {
+  cursor: pointer;
+  color: inherit;
+  border-radius: 99px;
+  transition: background-color .16s, color .16s;
+}
+.bar button:hover:not(:disabled) { background: #383d49; }
+.bar button[aria-pressed=true], .bar button[aria-pressed=true]:hover:not(:disabled) {
+  background: #c91c36;
+  color: white;
+}
+.bar button:disabled { cursor: default; }
+.bar button:focus-visible, .retry:focus-visible { outline: 2px solid #ff6b7e; outline-offset: 2px; }
+.label { margin-right: 2px; }
+.retry { text-decoration: underline; cursor: pointer; }
+@media(max-width: 600px) {
+  .bar button { height: 44px; }
+  .views, .bar button { padding-inline: 8px; gap: 5px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .bar button[aria-pressed=true] svg { animation: tap .24s ease-out; }
+  @keyframes tap { 45% { transform: translateY(-2px) scale(1.2); } }
+}
+@media(prefers-reduced-motion:reduce) { .bar button { transition:none; } }
+

@@ -1,3 +1,4 @@
+import { PageFeedback } from "@/components/page-feedback";
 import Image from "next/image";
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, Check, ChevronRight, Clock3, Database, Film, FlaskConical, History, Link2, Scale, ShieldCheck, Target, X } from "lucide-react";
@@ -75,6 +76,7 @@ export function TestDetail({ test }: { test: TestRecord }) {
       <div className={styles.heroMeta}><span><FlaskConical size={15}/>{test.number}</span><span className={`${styles.editionBadge} ${test.edition === "main" ? styles.editionMain : styles.editionEssence}`}>{editionLabels[test.edition]}</span><span><Clock3 size={15}/>{test.sampleLabel}</span></div>
       <h1>{test.title}</h1>
       <p>{test.question}</p>
+      <PageFeedback pageKey={`/lineage-2/tests/${test.slug}`}/>
       <div className={styles.heroAnswer}><small>Короткий ответ</small><strong>{test.answer}</strong></div>
     </div></section>
 

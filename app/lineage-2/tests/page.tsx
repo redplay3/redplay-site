@@ -1,3 +1,4 @@
+import { PageFeedback } from "@/components/page-feedback";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Database, FlaskConical, GitCompareArrows, ShieldCheck } from "lucide-react";
@@ -25,6 +26,7 @@ export default function TestsPage() {
       <div className={styles.heroKicker}><FlaskConical size={17}/> REDPLAY TESTS</div>
       <h1>Не «кто сильнее», а <em>что выбрать под вашу цель</em></h1>
       <p>Реальные игровые замеры с методикой, ограничениями и ясным разделением: где данные игрока, а где редакционный вывод.</p>
+      <PageFeedback pageKey="/lineage-2/tests"/>
       <div className={styles.principles}>
         <div><Database/><strong>Показываем условия</strong><span>Класс, локация, длительность и способ пересчёта.</span></div>
         <div><GitCompareArrows/><strong>Сравниваем решения</strong><span>Опыт и прибыль не смешиваются в один рейтинг.</span></div>

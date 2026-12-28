@@ -1,40 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, Copy, Eye, MessageCircle, Send, Share2 } from "lucide-react";
-import { createPublicClient } from "@/lib/supabase/public";
-
-type ViewProps = { pageKey: string; initialViews?: number };
+import { useState } from "react";
+import { Check, Copy, MessageCircle, Send, Share2 } from "lucide-react";
 type ShareProps = { title: string; canonicalUrl: string };
-const DAY = 24 * 60 * 60 * 1000;
-
-export function ArticleViewCount({ pageKey, initialViews = 0 }: ViewProps) {
-  const [views, setViews] = useState(initialViews);
-
-  useEffect(() => {
-    let active = true;
-    const register = async () => {
-      const supabase = createPublicClient();
-      if (!supabase) return;
-      const storageKey = `redplay:view:${pageKey}`;
-      const lastView = Number(localStorage.getItem(storageKey) || 0);
-      if (Date.now() - lastView >= DAY) {
-        const { data, error } = await supabase.rpc("register_article_view", { p_page_key: pageKey });
-        if (!error && active) {
-          setViews(Number(data || 0));
-          localStorage.setItem(storageKey, String(Date.now()));
-          return;
-        }
-      }
-      const { data } = await supabase.from("article_views").select("view_count").eq("page_key", pageKey).maybeSingle();
-      if (active && data) setViews(Number(data.view_count || 0));
-    };
-    register();
-    return () => { active = false; };
-  }, [pageKey]);
-
-  return <span className="article-view-count" title="Просмотры публикации"><Eye size={15}/>{new Intl.NumberFormat("ru-RU").format(views)}</span>;
-}
+export { PageFeedback as ArticleViewCount } from "./page-feedback";
 
 export function ArticleSharePanel({ title, canonicalUrl }: ShareProps) {
   const [copied, setCopied] = useState(false);
