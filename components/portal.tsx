@@ -11,8 +11,8 @@ type Item = { edition:string; category:string; slug:string; title:string; cover?
 const footerStart = shell.indexOf('<div class="siteEnd">');
 const auxiliaryShell = shell.slice(0,footerStart).replace('<main class="wrap" id="home"', '<main hidden class="wrap" id="home"').replace('class="wrap sub"', 'class="wrap sub" hidden');
 
-export default function Portal({children, articles=[], article, tools, current="/"}:{
-  children?: ReactNode; articles?:Item[]; tools?:ReactNode; article?:{title:string;content:unknown;updated?:string;cover?:{src?:string}|null}; current?:string
+export default function Portal({children, articles=[], article, tools, reader=false, current="/"}:{
+  children?: ReactNode; reader?:boolean; articles?:Item[]; tools?:ReactNode; article?:{title:string;content:unknown;updated?:string;cover?:{src?:string}|null}; current?:string
 }) {
   const covers: Record<string,string> = {};
   for (const item of articles) {
@@ -25,7 +25,7 @@ export default function Portal({children, articles=[], article, tools, current="
     <link rel="stylesheet" href="/portal/magazine.css?v=12.7" />
     <div id="consent-position"/>
     {children ? <div id="rp-magazine" className="rp-standalone">
-      <div dangerouslySetInnerHTML={{__html:auxiliaryShell}}/>
+      <div dangerouslySetInnerHTML={{__html:reader ? auxiliaryShell.replace('<main hidden id="reader"></main>', "") : auxiliaryShell}}/>
       <div id="rp-content">{children}</div>
       <div dangerouslySetInnerHTML={{__html:shell.slice(footerStart)}}/>
     </div> : <div id="rp-magazine" dangerouslySetInnerHTML={{__html:shell}}/>}

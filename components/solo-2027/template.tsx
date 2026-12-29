@@ -16,7 +16,7 @@ export default function SoloTemplate({article, current, children}: {
 }) {
   const content = article.content ?? [];
   const source = articleCoverUrl(article.cover || soloCover);
-  return <Portal current={current}>
+  return <Portal current={current} reader>
     <SoloGuide article={{
       title: article.title, description: article.description, content,
       date: date.format(new Date(article.published_at || article.updated_at)),
