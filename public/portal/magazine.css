@@ -1773,3 +1773,17 @@ body.isFront #home #storyFeed .ownRow.videoRow{position:relative}
  .ytMeta>span:not(:empty)+span:before{margin-inline:5px}
 }
 @media(max-width:370px){#home .firstFilm .ytNoun{display:none}}
+
+/* YouTube's counters are read-only. Article votes have their own controls. */
+[data-youtube-views]:not(:empty){display:inline-flex;align-items:center;gap:10px;white-space:nowrap;vertical-align:middle}
+.ytLikes{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-variant-numeric:tabular-nums}
+.ytLikes svg{display:block;width:15px;height:15px;flex:none;color:currentColor;stroke-width:1.8}
+#home .ownMeta [data-youtube-views]{gap:8px;color:#e1e3ed}
+#home .ownMeta .ytLikes{font-size:13px}
+#home .ownMeta .ytLikes svg{width:14px;height:14px}
+#home .firstFilm .ytMeta .ytLikes{color:var(--ink)}
+@media(max-width:800px){
+ #home #clips .moreFilm [data-youtube-views]{gap:7px}
+ #home #clips .moreFilm .ytLikes svg{width:13px;height:13px}
+}
+@media(max-width:420px){#home .firstFilm .ytNoun{display:none}}

@@ -22,7 +22,7 @@ export default function Portal({children, articles=[], article, tools, current="
   return <>
     {/* Isolate magazine styles from the editor and standalone game tools. */}
     {/* eslint-disable-next-line @next/next/no-css-tags */}
-    <link rel="stylesheet" href="/portal/magazine.css?v=12.5" />
+    <link rel="stylesheet" href="/portal/magazine.css?v=12.6" />
     <div id="consent-position"/>
     {children ? <div id="rp-magazine" className="rp-standalone">
       <div dangerouslySetInnerHTML={{__html:auxiliaryShell}}/>

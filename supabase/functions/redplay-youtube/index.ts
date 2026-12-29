@@ -62,6 +62,7 @@ Deno.serve(async req => {
       if (data.length<500) break;
     }
     const results = new Map<string,number>();
+    const likes = new Map<string,number>();
     let missing = 0, failures = 0, reason = "";
     if (key) {
       // Include the latest uploads even when a visitor hasn't opened the site.
@@ -75,10 +76,11 @@ Deno.serve(async req => {
         while (queue.length) {
           const batch = queue.splice(0,50);
           try {
-            const videos = await query("videos", {part:"statistics",id:batch.join(","),fields:"items(id,statistics/viewCount)"}, key!);
+            const videos = await query("videos", {part:"statistics",id:batch.join(","),fields:"items(id,statistics(viewCount,likeCount))"}, key!);
             for (const item of videos) {
               if (batch.includes(item.id) && validCount(item.statistics?.viewCount)) {
                 results.set(item.id,Number(item.statistics.viewCount));
+                if (validCount(item.statistics.likeCount)) likes.set(item.id,Number(item.statistics.likeCount));
               }
             }
             missing += batch.filter(id=>!results.has(id)).length;
@@ -96,11 +98,17 @@ Deno.serve(async req => {
       for (const [id,views] of feed) results.set(id,views);
     }
     if (results.size) {
-      const {error} = await table.upsert(Array.from(results,([video_id,views])=>({video_id, views,checked_at:now})));
+      const {error} = await table.upsert(Array.from(results,([video_id,views])=>({
+        video_id, views, checked_at:now,
+        ...(source === "api" ? {likes: likes.get(video_id) ?? null, likes_checked_at:now} : {})
+      })));
       if (error) return finish(503,"database-write");
     }
+    if (source === "feed") {
+      await table.update({likes:null, likes_checked_at:null}).lt("likes_checked_at",new Date(Date.now()-29*86400000).toISOString());
+    }
     // Expire old data without dropping archived video IDs.
-    await table.update({views:null,checked_at:null}).lt("checked_at",new Date(Date.now()-29*86400000).toISOString());
-    return finish(results.size ? 200 : 503, [source,results.size,"missing",missing,"failed",failures,reason || (key ? "" : "no-key")].join(" ").trim());
+    await table.update({views:null,likes:null,checked_at:null,likes_checked_at:null}).lt("checked_at",new Date(Date.now()-29*86400000).toISOString());
+    return finish(results.size ? 200 : 503, [source,results.size,"likes",likes.size,"missing",missing,"failed",failures,reason || (key ? "" : "no-key")].join(" ").trim());
   } catch { return finish(503,"refresh-error"); }
 });

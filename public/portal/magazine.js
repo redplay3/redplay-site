@@ -1557,15 +1557,22 @@ $('storyFeed').querySelector('h2').textContent='Лента RedPlay';
 $('storyTabs').setAttribute('aria-label','Последние публикации, популярные и обсуждаемые материалы');
 
 // Statistics are collected on the server twice an hour. Never count a RedPlay page view here.
-let youtubeCounts={}, nextViewsCheck=0, loadingViews=false, viewsUnavailable=false;
+let youtubeCounts={}, youtubeLikes={}, nextViewsCheck=0, loadingViews=false, viewsUnavailable=false;
 const viewFormatter=new Intl.NumberFormat('ru-RU');
 const viewEnding=new Intl.PluralRules('ru-RU');
+function youtubeLikesHTML(id){
+ const n=youtubeLikes[id];
+ if(!Number.isSafeInteger(n)||n<0)return '';
+ const count=viewFormatter.format(n);
+ const label='Лайки на YouTube · '+count;
+ return '<span class="ytLikes" role="img" title="'+label+'" aria-label="'+label+'">'+I('ThumbsUp')+count+'</span>'
+}
 function viewHTML(id){
  const n=youtubeCounts[id];
  if(!Number.isSafeInteger(n)||n<0)return '';
  const noun=({one:'просмотр',few:'просмотра'})[viewEnding.select(n)]||'просмотров';
  const count=viewFormatter.format(n).replaceAll(' ','&nbsp;'),label=count+' '+noun+' на YouTube';
- return '<span class="ytNumber" title="'+label+'" aria-label="'+label+'" role="img"><svg viewBox="0 0 24 17" aria-hidden="true"><rect width="24" height="17" rx="5" fill="#e21432"/><path fill="white" d="M10 4.5 17 8.5 10 12.5Z"/></svg>'+count+'<span class="ytNoun">'+noun+'</span></span>'
+ return '<span class="ytNumber" title="'+label+'" aria-label="'+label+'" role="img"><svg viewBox="0 0 24 17" aria-hidden="true"><rect width="24" height="17" rx="5" fill="#e21432"/><path fill="white" d="M10 4.5 17 8.5 10 12.5Z"/></svg>'+count+'<span class="ytNoun">'+noun+'</span></span>'+youtubeLikesHTML(id)
 }
 function videoMeta(v,start){
  const parts=[start?'С '+clockCode(start):'',v[4]].filter(Boolean);
@@ -1577,9 +1584,9 @@ async function syncViews(){
  try{
   const res=await fetch('/api/youtube/views',{signal:AbortSignal.timeout(9000)});
   if(!res.ok)throw Error('views');
-  const {views}=await res.json();
+  const {views,likes}=await res.json();
   if(!views||!Object.keys(views).length)throw Error('no data');
-  youtubeCounts=views;viewsUnavailable=false;
+  youtubeCounts=views;youtubeLikes=likes||{};viewsUnavailable=false;
   for(const slot of document.querySelectorAll('[data-youtube-views]')){
    const id=slot.dataset.youtubeViews;
    slot.innerHTML=viewHTML(id)

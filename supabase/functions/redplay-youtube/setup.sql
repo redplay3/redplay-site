@@ -4,6 +4,8 @@
 create table public.redplay_video_stats (
  video_id text primary key check(video_id ~ '^[A-Za-z0-9_-]{11}$'),
  views bigint check(views >= 0),
+ likes bigint check(likes >= 0),
+ likes_checked_at timestamptz,
  checked_at timestamptz
 );
 alter table public.redplay_video_stats enable row level security;
