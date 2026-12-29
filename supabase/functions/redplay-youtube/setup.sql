@@ -1,18 +1,20 @@
 -- Initial installation only. pg_cron, pg_net, pgcrypto and Vault are required.
--- Set redplay_youtube_data_v3 in Vault. Seed redplay_video_stats.video_id
--- from the publication catalog. Later uploads are discovered automatically.
+-- Set redplay_youtube_data_v3 in Vault. The first sync discovers the full channel.
 create table public.redplay_video_stats (
  video_id text primary key check(video_id ~ '^[A-Za-z0-9_-]{11}$'),
  views bigint check(views >= 0),
  likes bigint check(likes >= 0),
  likes_checked_at timestamptz,
+ title text, published_at timestamptz, duration_seconds integer check(duration_seconds>=0),
+ thumbnail_url text, video_kind text check(video_kind in ('videos','shorts','streams')),
+ editions text[] not null default '{}', embeddable boolean not null default true, catalog_at timestamptz,
  checked_at timestamptz
 );
 alter table public.redplay_video_stats enable row level security;
 revoke all on public.redplay_video_stats from anon,authenticated,public;
 grant select on public.redplay_video_stats to anon,authenticated;
 grant select,insert,update on public.redplay_video_stats to service_role;
-create policy read_youtube_stats on public.redplay_video_stats for select to anon,authenticated using (views is not null);
+create policy read_youtube_stats on public.redplay_video_stats for select to anon,authenticated using (views is not null or title is not null);
 
 create table public.redplay_video_sync (
  id boolean primary key default true check(id),

@@ -1787,3 +1787,19 @@ body.isFront #home #storyFeed .ownRow.videoRow{position:relative}
  #home #clips .moreFilm .ytLikes svg{width:13px;height:13px}
 }
 @media(max-width:420px){#home .firstFilm .ytNoun{display:none}}
+
+/* Catalog edition line and dates stay readable at phone widths. */
+#movieGrid .filmEdition{display:block;margin-top:4px;font-size:13px;line-height:1.35;font-weight:600;color:var(--mag-caption)}
+#movieGrid .ytMeta{row-gap:4px}
+#movieGrid .ytMeta>span:not(:empty)+span:before{content:none}
+#cinema #movieGrid article .ytMeta{column-gap:12px}
+#movieGrid .crop .duration{white-space:nowrap}
+@media(max-width:600px){
+ #movieGrid .filmEdition{font-size:13px}
+ #home #clips .moreFilm .crop .duration{max-width:100%;padding-inline:4px}
+}
+
+#home #clips .moreFilm .crop .duration{white-space:nowrap}
+#home #clips .moreFilm .crop .duration .videoFormat{display:none}
+#cinema #videoModes button:not([aria-pressed=true]){background:transparent}
+#cinema #videoModes button:hover{color:var(--red)}

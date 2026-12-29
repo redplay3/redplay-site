@@ -31,11 +31,11 @@ export default function PortalBoot({article,covers,home}:{home:boolean;covers:Re
         client.from("articles").select("slug,title,edition,category,published_at,cover").eq("status","published").lte("published_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(250)
       ]);
       if(!news.data||!week.data||!articles.data) throw Error();
-      return {news:news.data,week:week.data,articles:articles.data.map(row=>({...row,cover:articleCoverUrl(row.cover)})),events:calendar.events,time:Date.now(),reviews:{},cover:null,videoTime:Math.floor(Date.now()/1800000)};
+      return {news:news.data,week:week.data,articles:articles.data.map(row=>({...row,cover:articleCoverUrl(row.cover)})),events:calendar.events,time:Date.now(),reviews:{},cover:null};
     }
     Object.assign(window,{rpSite:{article,covers,defaultArticleCover,updateTheme,vote,snapshot,poll:calendar.poll}});
     const script=document.createElement("script");
-    script.src="/portal/magazine.js?v=12.6";script.id="redplay-edition";
+    script.src="/portal/magazine.js?v=12.7";script.id="redplay-edition";
     document.body.appendChild(script);
     return unsubscribe;
   },[article,covers]);

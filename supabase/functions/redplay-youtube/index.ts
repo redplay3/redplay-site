@@ -1,3 +1,4 @@
+import { publicEntry, type Video, type Kind } from "./catalog.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.116.0";
@@ -29,7 +30,27 @@ async function query(path: string, params: Record<string,string>, key: string) {
   if (!res.ok) throw Error("youtube-" + res.status);
   const page = await res.json();
   if (!Array.isArray(page?.items)) throw Error("response");
-  return page.items;
+  return page;
+}
+
+// Read every page. Per-format channel playlists are supplemental signals:
+// missing or delayed lists must not erase a previously verified format.
+async function uploads(prefix:string, key:string, receive:(id:string)=>void) {
+  let token = "";
+  const seen = new Set<string>();
+  do {
+    if (seen.has(token)) throw Error("repeated page");
+    seen.add(token);
+    const page = await query("playlistItems",{
+      part:"contentDetails",playlistId:prefix+channel.slice(2),maxResults:"50",
+      fields:"nextPageToken,items(contentDetails/videoId)",...(token?{pageToken:token}:{})
+    },key);
+    for(const row of page.items) {
+      const id=row.contentDetails?.videoId;
+      if(typeof id==="string" && idPattern.test(id)) receive(id);
+    }
+    token=page.nextPageToken || "";
+  } while(token);
 }
 
 Deno.serve(async req => {
@@ -54,61 +75,82 @@ Deno.serve(async req => {
     const { data: storedKey } = await db.rpc("redplay_youtube_key");
     const key = storedKey?.trim() || Deno.env.get("YOUTUBE_API_KEY")?.trim();
     const table = db.from("redplay_video_stats");
-    const ids = new Set<string>();
+    const existing = new Map<string,Kind | null>();
     for (let offset=0; ; offset+=500) {
-      const {data,error} = await table.select("video_id").order("video_id").range(offset,offset+499);
+      const {data,error} = await table.select("video_id,video_kind").order("video_id").range(offset,offset+499);
       if (error) return finish(503,"database-read");
-      for (const row of data) ids.add(row.video_id);
+      for (const row of data) existing.set(row.video_id,row.video_kind);
       if (data.length<500) break;
     }
-    const results = new Map<string,number>();
-    const likes = new Map<string,number>();
-    let missing = 0, failures = 0, reason = "";
+    const ids = new Set(existing.keys());
+    const formats = new Map<string,Kind>();
+    const found = new Map<string,Video>();
+    const omitted = new Set<string>();
+    const issues:string[] = [];
     if (key) {
-      // Include the latest uploads even when a visitor hasn't opened the site.
-      try {
-        const uploads = await query("playlistItems", {part:"contentDetails", playlistId:"UU"+channel.slice(2),
-          maxResults:"50", fields:"items(contentDetails/videoId)"},key);
-        for (const item of uploads) if (idPattern.test(item.contentDetails?.videoId)) ids.add(item.contentDetails.videoId);
-      } catch { /* The saved catalog is still usable. */ }
+      const sources = [["UU",null],["UULF","videos"],["UUSH","shorts"],["UULV","streams"]] as const;
+      await Promise.all(sources.map(async ([prefix,kind])=>{
+        try {
+          await uploads(prefix,key,id=>{
+            ids.add(id);
+            if(kind && (kind!=="videos" || !formats.has(id))) formats.set(id,kind);
+          });
+        } catch { issues.push(prefix); }
+      }));
       const queue = Array.from(ids);
       async function worker() {
         while (queue.length) {
           const batch = queue.splice(0,50);
           try {
-            const videos = await query("videos", {part:"statistics",id:batch.join(","),fields:"items(id,statistics(viewCount,likeCount))"}, key!);
-            for (const item of videos) {
-              if (batch.includes(item.id) && validCount(item.statistics?.viewCount)) {
-                results.set(item.id,Number(item.statistics.viewCount));
-                if (validCount(item.statistics.likeCount)) likes.set(item.id,Number(item.statistics.likeCount));
-              }
-            }
-            missing += batch.filter(id=>!results.has(id)).length;
+            const page = await query("videos", {
+              part:"snippet,contentDetails,status,liveStreamingDetails,statistics",id:batch.join(","),
+              fields:"items(id,snippet(channelId,publishedAt,title,description,tags,thumbnails,liveBroadcastContent),status(privacyStatus,uploadStatus,embeddable),contentDetails/duration,liveStreamingDetails(actualStartTime,actualEndTime),statistics(viewCount,likeCount))"
+            },key!);
+            for (const item of page.items as Video[]) if(batch.includes(item.id)) found.set(item.id,item);
+            // Failed requests are never interpreted as removed videos.
+            for(const id of batch) if(!found.has(id)) omitted.add(id);
           } catch (e) {
-            failures++;
-            reason = e instanceof Error && /^youtube-\d+$/.test(e.message) ? e.message : "upstream";
+            issues.push(e instanceof Error && /^youtube-\d+$/.test(e.message) ? e.message : "upstream");
           }
         }
       }
       await Promise.all([worker(),worker(),worker(),worker()]);
     }
-    const source = results.size ? "api" : "feed";
-    if (!results.size) {
+    const rows = [];
+    const unavailable = new Set(omitted);
+    for (const [video_id,item] of found) {
+      const meta=publicEntry(item,channel,formats.get(video_id) ?? existing.get(video_id) ?? undefined);
+      if (!meta) {unavailable.add(video_id);continue}
+      const stats=item.statistics;
+      rows.push({video_id,...meta,catalog_at:now,
+        views:validCount(stats?.viewCount) ? Number(stats.viewCount):null,
+        likes:validCount(stats?.likeCount) ? Number(stats.likeCount):null,
+        checked_at:now,likes_checked_at:now});
+    }
+    if (rows.length || (found.size && !issues.length)) {
+      if (rows.length) {
+        const {error} = await table.upsert(rows);
+        if (error) return finish(503,"database-write");
+      }
+      // Keep IDs for a future return to public visibility.
+      const hidden=Array.from(unavailable).filter(id=>existing.get(id));
+      while(hidden.length) {
+        const {error}=await table.update({title:null,views:null,likes:null,thumbnail_url:null,
+          catalog_at:null,checked_at:null,likes_checked_at:null}).in("video_id",hidden.splice(0,100));
+        if(error) return finish(503,"visibility-write");
+      }
+    } else {
       const feed = await latest().catch(()=>new Map<string,number>());
-      for (const [id,views] of feed) results.set(id,views);
+      const fallback=Array.from(feed).filter(([id])=>existing.get(id));
+      if (fallback.length) await table.upsert(fallback.map(([video_id,views])=>({video_id,views,checked_at:now})));
+      issues.push("feed");
     }
-    if (results.size) {
-      const {error} = await table.upsert(Array.from(results,([video_id,views])=>({
-        video_id, views, checked_at:now,
-        ...(source === "api" ? {likes: likes.get(video_id) ?? null, likes_checked_at:now} : {})
-      })));
-      if (error) return finish(503,"database-write");
-    }
-    if (source === "feed") {
-      await table.update({likes:null, likes_checked_at:null}).lt("likes_checked_at",new Date(Date.now()-29*86400000).toISOString());
-    }
-    // Expire old data without dropping archived video IDs.
-    await table.update({views:null,likes:null,checked_at:null,likes_checked_at:null}).lt("checked_at",new Date(Date.now()-29*86400000).toISOString());
-    return finish(results.size ? 200 : 503, [source,results.size,"likes",likes.size,"missing",missing,"failed",failures,reason || (key ? "" : "no-key")].join(" ").trim());
+    const cutoff=new Date(Date.now()-29*86400000).toISOString();
+    await table.update({likes:null,likes_checked_at:null}).lt("likes_checked_at",cutoff);
+    await table.update({title:null,thumbnail_url:null,catalog_at:null}).lt("catalog_at",cutoff);
+    await table.update({views:null,checked_at:null}).lt("checked_at",cutoff);
+    const summary = {catalog:rows.length,formats:formats.size,views:rows.filter(x=>x.views!=null).length,
+      likes:rows.filter(x=>x.likes!=null).length,unavailable:unavailable.size,issues};
+    return finish(rows.length?200:503,JSON.stringify(summary));
   } catch { return finish(503,"refresh-error"); }
 });
