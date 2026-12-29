@@ -166,6 +166,7 @@ export function BonusOfferProvider({ children }: { children: ReactNode }) {
 
   const openBonus = useCallback((requested?: BonusGroup) => {
     if (!publicPath) return;
+    window.dispatchEvent(new Event("redplay:bonus-open"));
     const group = chooseGroup(requested);
     setBonusGroup(group);
     setSelectedGame(group === "Main" ? "Main" : "Essence");

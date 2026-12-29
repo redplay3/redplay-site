@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import SiteAnalytics from "@/components/site-analytics";
 import "./globals.css";
 import { BonusOfferProvider } from "@/components/bonus-offer-provider";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -80,6 +81,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <Script id="redplay-theme-boot" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeBootScript }}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}/>
       <ThemeProvider><BonusOfferProvider>{children}</BonusOfferProvider></ThemeProvider>
+      <SiteAnalytics/>
     </body>
   </html>;
 }

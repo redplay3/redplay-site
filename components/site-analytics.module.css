@@ -1,0 +1,8 @@
+.preferences{background:#11131b;color:#c8cad4;text-align:center;font:14px/1.45 system-ui,sans-serif;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+.preferences button{cursor:pointer;font:inherit;padding:8px 12px}
+.preferences button:hover{text-decoration:underline}
+.notice{position:fixed;z-index:39;left:18px;bottom:18px;width:min(410px,calc(100vw - 36px));padding:18px;border:1px solid #40424d;border-radius:14px;text-align:left;color:#fff;background:#171923;box-shadow:0 8px 32px #0003}
+.notice div{display:flex;gap:10px;margin-top:14px}
+.notice button{flex:1;border:1px solid #616373;background:#292c38;color:#fff;font-weight:650;border-radius:8px;min-height:42px}
+.notice button:hover{background:#434659;text-decoration:none}
+@media(max-width:760px){.notice{bottom:calc(10px + env(safe-area-inset-bottom))}:global(body.bonus-offer-visible) .notice{bottom:calc(var(--bonus-mobile-prompt-height,5rem) + 12px + env(safe-area-inset-bottom))}}
