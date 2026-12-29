@@ -1755,3 +1755,21 @@ body.isFront #home #storyFeed .ownRow.videoRow{position:relative}
  #home #tools .line h2{font-size:clamp(17px,5.1vw,22px)}
  #home #tools .line a{font-size:13px;white-space:nowrap}
 }
+
+/* Public YouTube counts are distinct from the site's article feedback. */
+#home #clips .clip .ytMeta,#cinema #movieGrid article .ytMeta{display:flex;align-items:center;flex-wrap:wrap;gap:3px 0;color:var(--mag-caption);line-height:1.4;font-size:14px;padding:0;margin:5px 0 0}
+.ytMeta>span{white-space:nowrap}
+.ytMeta>span:not(:empty)+span:before{content:"·";margin-inline:7px}
+[data-youtube-views]:empty{display:none}
+.ytNumber{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ytNumber svg{display:inline-block;width:16px;height:12px;flex:none;margin:0 2px 0 0}
+#home .ownMeta .ytNumber{color:#e1e3ed;font-size:13px}
+#home .ownMeta .ytNoun,#home .moreFilm .ytNoun,#cinema .ytNoun{display:none}
+#home #clips .moreFilm .ytMeta{align-self:start;font-size:13px}
+#home .firstFilm .ytMeta .ytNumber{color:var(--ink)}
+@media(max-width:800px){
+ #home #clips .clip .ytMeta,#cinema #movieGrid article .ytMeta{font-size:13px}
+ #home #clips .moreFilm .clip .ytMeta{font-size:12px;margin-top:1px}
+ .ytMeta>span:not(:empty)+span:before{margin-inline:5px}
+}
+@media(max-width:370px){#home .firstFilm .ytNoun{display:none}}

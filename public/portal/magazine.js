@@ -440,11 +440,12 @@ function portalClick(b,e){
 const relatedId=v=>/нокс|nox/i.test(v[1])?4:/барц|bartz/i.test(v[1])?6:/basic|lite/i.test(v[1])?0:/самура/i.test(v[1])?(/main/i.test(v[1])?1:10):/варк|вампир|коре/i.test(v[1])?2:/атрибут/i.test(v[1])?5:null;
 function relatedVideo(v){const j=relatedId(v);return j==null?'':`<a class="filmRead" href="${path(j)}">${I('BookOpen')}<span>${titles[j]}</span>${I('ArrowRight')}</a>`}
 function paintVideos(){
+ queueMicrotask(syncViews);
  const vids=catalog.filter(v=>versionMatch(v,edition)).sort((a,b)=>affinity(b[1])-affinity(a[1])),types=[['videos','Ролики'],['shorts','Shorts'],['streams','Стримы']].filter(([k])=>vids.some(v=>v[2]===k));
  if(!types.some(([k])=>k===filmType))filmType=types[0]?.[0];
  $('videoTypes').innerHTML=types.length<2?'':types.map(([k,l])=>`<button data-film="${k}" aria-pressed="${k===filmType}">${l}</button>`).join('');
  const selected=vids.filter(v=>v[2]===filmType).slice(0,4);
- const item=v=>clip([v[0],shortTitles[v[0]]||v[1],v[2],v[3]]).replace('</b></a>','</b>'+(v[4]?'<small>'+v[4]+'</small>':'')+'</a>');
+ const item=v=>clip([v[0],shortTitles[v[0]]||v[1],v[2],v[3]]).replace('</b></a>','</b>'+videoMeta(v)+'</a>');
  $('clips').innerHTML=selected.length?`<div class="firstFilm">${item(selected[0])}${relatedVideo(selected[0])}</div><div class="moreFilm">${selected.slice(1).map(item).join('')}</div>`:'';
  $('gallery').innerHTML=(edition?'По теме':'Все видео')+' · '+vids.length+' '+I('ArrowUpRight');
  $('videos').hidden=!selected.length;
@@ -891,7 +892,7 @@ async function startPersonal(){
  initializeHub();
  const returning=get('owner')&&get('owner')!==visitorId;
  if(returning)await syncIdentity();
- boot();window.rpReady=true;document.getElementById('rp-fallback').hidden=true;
+ boot();syncViews();window.rpReady=true;document.getElementById('rp-fallback').hidden=true;
  if(returning)startData();else syncIdentity().finally(startData);
  let lastMinute=nowMSK();if(onlinePreview)setInterval(()=>{if(!document.hidden)syncIdentity();bell();if(!$('home').hidden&&!dlg.open&&nowMSK()!==lastMinute){lastMinute=nowMSK();desk()}},30000)
 }
@@ -1116,6 +1117,7 @@ function openCinema(q='',mode='all',context=false){
  if(dlg.open)dlg.close();if(location.pathname!=='/lineage-2/videos')sessionStorage.setItem('rp12:cinema',JSON.stringify(cinema));go('videos');
 }
 function paintCinema(reset=false){
+ queueMicrotask(syncViews);
  document.title='Видео RedPlay · Lineage 2';
  if(reset){cinema.version=edition;cinema.limit=12}
  const c=cinema;
@@ -1140,7 +1142,7 @@ function filterMovies(reset=true){
  let hits=catalog.filter(v=>versionMatch(v,c.version)&&matches(v,c.q)&&(!c.list||playlist[c.list].test(v[1])));
  const watched=activity.watch||[];
  if(c.mode==='history')hits=hits.filter(v=>watched.includes(v[0])).sort((a,b)=>watched.indexOf(a[0])-watched.indexOf(b[0]));
- if(c.mode==='top')hits=hits.filter(v=>v[5]>0).sort((a,b)=>b[5]-a[5]);
+ if(c.mode==='top')hits=hits.filter(v=>Number.isSafeInteger(youtubeCounts[v[0]])).sort((a,b)=>youtubeCounts[b[0]]-youtubeCounts[a[0]]);
  const latest=items=>c.mode==='new'?items.slice(0,24):items;
  $('formatList').innerHTML=type.map(x=>tab(x,c.type,latest(hits.filter(v=>!x[0]||x[0]===v[2])).length)).join('');
  $('formatList').hidden=false;
@@ -1149,9 +1151,8 @@ function filterMovies(reset=true){
  videoFilterLabels();$('filmHeading').textContent=modes.find(x=>x[0]===c.mode)[1]+' · '+filtered.length;
  $('resetFilms').hidden=!(c.q||c.type||c.list||c.version||c.mode!=='all');
  $('movieGrid').innerHTML=filtered.slice(0,c.limit).map(v=>{
- const start=activity.progress?.[v[0]],count=c.mode==='top'&&v[5]?new Intl.NumberFormat('ru-RU',{notation:'compact'}).format(v[5])+' просм.':'';
- return '<article>'+clip(v)+'<small>'+[start?'С '+clockCode(start):'',v[4],count].filter(Boolean).join(' · ')+'</small></article>'
- }).join('')||'<p>'+(c.mode==='history'?'Здесь появятся просмотренные ролики.':'Ничего не найдено. Попробуй изменить запрос или сбросить фильтры.')+'</p>';
+ return '<article>'+clip(v)+videoMeta(v,activity.progress?.[v[0]])+'</article>'
+ }).join('')||'<p>'+(c.mode==='top'&&!Object.keys(youtubeCounts).length?(viewsUnavailable?'Статистика YouTube временно недоступна.':'Загружаем статистику YouTube…'):c.mode==='history'?'Здесь появятся просмотренные ролики.':'Ничего не найдено. Попробуй изменить запрос или сбросить фильтры.')+'</p>';
  $('moreFilms').hidden=filtered.length<=c.limit;
  history.replaceState({...history.state,cinema:{...c}},'',location.href)
 }
@@ -1423,7 +1424,7 @@ function recentMedia(){
  const featured=list.slice(0,2).map(v=>{
   const img=small(covers[v[0]])||'https://i.ytimg.com/vi/'+v[0]+'/mqdefault.jpg';
   const label=v[4]||'RedPlay';
-  return {date:mediaDates[v[0]]||'',html:`<article class="ownRow videoRow"><div class="thumb"><img alt="" src="${img}">${I('Play')}</div><div><div class="ownMeta"><b>Видео</b> · ${clean(label)}${v[3]?' · '+clean(v[3]):''}</div><a data-play="${v[0]}" target="_blank" rel="noopener" href="https://youtu.be/${v[0]}">${clean(videoTitle(v))}</a></div></article>`}
+  return {date:mediaDates[v[0]]||'',html:`<article class="ownRow videoRow"><div class="thumb"><img alt="" src="${img}">${I('Play')}</div><div><div class="ownMeta"><b>Видео</b> · ${clean(label)}${v[3]?' · '+clean(v[3]):''}<span data-youtube-views="${v[0]}">${viewHTML(v[0])}</span></div><a data-play="${v[0]}" target="_blank" rel="noopener" href="https://youtu.be/${v[0]}">${clean(videoTitle(v))}</a></div></article>`}
  });
  const news=visibleTopics().filter(x=>x[4].startsWith('https://redplay.stream/')&&!posts.some(p=>x[4].endsWith(p.path))).slice(0,1);
  for(const x of news)featured.push({date:x[0],html:`<article class="ownRow"><div class="thumb"><img src="${small(art[2])}" alt=""></div><div><div class="ownMeta">Новость · ${dayLabel(x[0],true)}</div><a href="/#news/${keyFor(x)}" data-story="${record(x)}">${x[3]}</a></div></article>`});
@@ -1555,8 +1556,45 @@ if(location.pathname==='/lineage-2/videos'){
 $('storyFeed').querySelector('h2').textContent='Лента RedPlay';
 $('storyTabs').setAttribute('aria-label','Последние публикации, популярные и обсуждаемые материалы');
 
-// Approximate views from the same channel snapshot as the catalog.
-const catalogViews={"O4zZbC2K868":703,"WwTjOiUypAw":2800,"FyG3KIVYBYA":4900,"5YOQqRpu-Uc":3800,"NZhXoHyisBE":2000,"W-MvpZu6t-s":3100,"2tUHoKPee6c":2500,"X0E22PsRvck":1000,"tw6x41pK5h0":1200,"ubVzQxmAKWA":1200,"cZzluZr_aHA":1100,"f1vZ81dBsXQ":877,"ORsuR5ubTas":3200,"6RrZ6FQbdlk":1400,"56BhoFwY2WQ":1500,"UJnWcsxQlQs":2000,"rLc0wTH3Ycc":948,"bLH2rXr13mw":6100,"sKw6csaj2EE":1200,"dOEyO9L6LZc":1600,"yVvhctgk2u0":958,"ll02nCH9wrc":2000,"u0tLwEzTpv8":5500,"rKLCFd-mZBc":2400,"vSGq5HACxF8":4900,"Racro-9sx74":2300,"DGbS0tEacNc":5900,"jXFSir69XVw":1500,"ijuX0BjyvfQ":2600,"VM9WJDhNxmk":4400,"bTcBWOZ3xcs":8400,"VGNzEqdOX74":7200,"lvmiH749u6c":1400,"c96NT_2_MO8":6100,"gnhb8MprWEI":2900,"CKdqf2rUw1k":6000,"hE0kPOalIC0":2400,"IpjqO_8_0-Q":2800,"JUfHAFuvuqE":5700,"HUVsNFdqEgs":2800,"eXb8yeCAmG4":6500,"MBx29frNvAk":7300,"zT6UhPTusio":3500,"5Gk5mmBJQ0A":2400,"NZz-igTHexY":4800,"gRPZGfNbm7I":2400,"Rk1Uw4NDCkc":3000,"HrK9r62gDUk":3600,"zv1iSVxJcvc":1900,"Sb3747s6XJQ":1000,"7fWOyHoOu_Q":3300,"2XJIHu3t-hM":2900,"_ZKupPBONT0":1400,"OFTZJRL9Dbg":2400,"wSL90cQj-sE":2500,"qEYDU4EVpUU":3100,"lO6ZzizOG0w":2800,"UTlEnMb21qk":2700,"Ef0xudWYes4":396,"sZ68BdUJ-IY":994,"-IsiYLJZiGQ":1700,"JHy1sIdwW48":582,"NjbH_usdWS0":521,"DjK3Xy4m3RI":695,"O1_UgZhun_E":3600,"tM4Fghv9rsY":4500,"yVzG4vzIxtA":958,"8md-7c80NNk":1100,"gIiavkdAqso":1500,"_qeKLeVCvPs":3000,"U9r_YhRXiLk":1700,"rjmRpCpRux4":1900,"iTzfRzIF0Yk":5200,"qgUJkWnVUPg":4700,"gGSkAWDSuao":1100,"WRdu3ADXl-s":713,"CAq59JpVv2M":3700,"nrrizaVx1lU":1700,"r8ZYdsKD_WM":2200,"eJQ8OaBT2Ug":4100,"eJzTQR-3CYc":1600,"_s3CJeuOdN4":4100,"_bExAOYFkIw":1200,"nBr3Qev0I8M":934,"n7YIMTHbr5M":4400,"yzFm8EN1ttQ":2300,"Y10Io5D5vc4":1600,"LB0VKNiwKv8":4100,"2nkR12MfjT4":952,"Fa2pRt_rZDM":2100,"ntTvKk36Ai8":897,"PVQxn-FMuDc":1100,"BN88YRUzHJM":539,"AMdlbt_xLsY":1500,"nbMp-7d0eFY":1200,"f_ueJcUYDiw":3200,"ddnCVjTP9aY":1800,"f89AeVIo3_Q":5400,"pX8Ghi09jtY":1400,"htlcr24HcNo":1400,"kym4BPHBs0Q":3200,"xgvFh9IxZyg":3600,"GvaaHlKp4eE":527,"2gqm9Xx6KJI":306,"JByTWu5ACa0":535,"NVoYr09v4zc":3600,"OKvylfTEAwg":352,"0nTlq3JPXTA":583,"jRIYLC5DJq4":606,"l-KxhMtAzn8":9900,"W4pWn2z-SeA":4400,"7Of7R6D44jA":8500,"3gmm3vyyCvE":1100,"Gi0xfb6hiY4":616,"UQ4tOE5oQgY":4700,"nUNft-aeXY8":784,"LZbOQVsEcfM":732,"wIHAJxCTOA4":824,"R339vBYtsIg":1800,"LZ0o51dKQXM":1200,"3WkUUlWE6BI":1300,"0jhTANSBk6o":1400,"jBhGel6sONU":3600,"cjIgzU_Mkos":6300,"Uh_My3Pwm8c":5200,"U9H8VGaTBOM":1200,"js0HkQtbhrg":1100,"7MsVtLokipo":1300,"q2h-rIvdFrU":676,"Y4Plp2Slvwk":1200,"nGioM7VHFqk":921,"stGGBxTux7A":6300,"CDCwECX1NTQ":4400,"4JwA2MpKxgk":897,"gVl1pp9vwoY":1100,"_s89pCIhjok":1300,"aD7qBqa70AY":772,"6OFEmQZom64":2800,"PW4r7drDCk4":776,"MD5MjSPX9xA":997,"M0YPd88Rs7s":988,"CMkTkDlFXPU":4300,"O1mWAf-jaqs":478,"iZ-YGn-r7n8":1800,"eqGpGaUNf-s":816,"GhrU1E-7M58":1300,"NtSqVVNPuQs":1000,"LFeMr7lL-h8":2500,"oOI-CUoZBwM":550,"3aGBrnyBE8c":234,"eLuXcoHEkwY":4200,"6G9J8W22KSA":7000,"-OJ99BnPa6g":1000,"nuZXuIuFsXo":1500,"F1N27NAr5vo":1300,"3wjNWn70-pM":2600,"JZscpeZMDN4":689,"Ky1TKii-8uY":4500,"xDm-7HhVPqw":851,"HDPynM4e_yg":5500,"0wv52GLn1sI":3100,"sWYSv2Lcpp8":631,"H3F9EGWCXoI":669,"MyLeWhh2i9g":1600,"uMLH5YeyYZ0":709,"sWlzzoUBr_I":1100,"VmPU8_1Kmic":1600,"gYdxlazk4_U":2000,"35WewXYHUFo":1800,"Ip7awlEgDsw":369,"MeAzUrec-_E":1500,"WGcLkXavCIA":2300,"Xs-YtiJiAEE":787,"tKwFNFBR4nI":974,"ya-pBNBK7ZE":402,"XrthZEgfZmM":671,"adfM7ZiPM6M":3100,"w5rOXrUAET8":5100,"bSoGiBXMwuc":2600,"8SsfltS4-Z8":1900,"fsDCijYA1oo":1000,"LLa7yHAu6zo":1200,"lsCCEhKDr30":3700,"ckHk6sqfGsc":3200,"Ic4QxNI11Pg":731,"J_ukFlW15gc":1200,"gaDDyiPMB1c":1300,"Cl4utf7fFCk":9500,"PO4y5uawE_k":1300,"beBmsdaw-4Y":2800,"WRmqbJiZGrE":1700,"UXPRMMUXeCA":1700,"YTqbF4aw2dY":1100,"wkn89ZAOcTI":1400,"ehoK0oLBq4s":5600,"Wreh7Tpff0A":4900,"yX_6fzGVM7M":2600,"mH5owQFCe8I":1600,"JGZqttGno4Y":2700,"NRaWA5MjmfM":1300,"wJgXz-1HaEU":4900,"JnHVO7MkYjQ":1200,"zNQ3sqgZGHs":2400,"xYNDA3vkFjQ":3400,"HG-Ow6yBXIU":4000,"SST-ClciYbc":7500,"WYR4hcwT5As":723,"t65ZpkN8qOw":2500,"TICI0eI364k":2700,"vhNCSpMPzqU":1500,"ILuECHz9D4M":1000,"4Z8c0VUtZcg":3800,"stMQJK4ZCFk":2500,"h0OmaN_qPLk":1200,"H9UXoSj2xjw":1600,"PdqvaJ-WKsU":9300,"JWha0lK5ejM":10000,"n8J1EmLyK94":4500,"pmnAmwW8Pxw":3200,"kuCzsMBcWls":3000,"RhNym1dx7mw":12000,"5DzmbVRA_n0":1900,"R7vmDLrqUDk":4100,"4NpRQ5cEOKE":1500,"sc9N5tV7XUQ":1900,"NEHFjhfosmI":9500,"H_E-kBA_9vE":2700,"iE1J02nKN6c":3800,"SZjrADMnnus":4900,"78lgvmWrJi8":2000,"b1YvizkbPM4":8000,"blboi6Nn2mc":2700,"70TcMpfSibM":1400,"JuXrcZQrRGk":2400,"rJFQ7i4n2DE":1300,"oQc-3QFlARc":2000,"QQaxZTmmaw8":2900,"dq4MQfH1dLA":1200,"LC3x5ek6aN8":1300,"QUuczxmT58c":1500,"IFKPfwtfXrk":3200,"hWxlGWSs8KE":2500,"bcuaSYN_OCc":1400,"1Q0S1kx45kE":5400,"WDPnVWnORvc":5100,"573-QbM79c0":11000,"gkKsAEJJq3g":13000,"voluEjnGrGw":8300,"T0JBbuzH6y0":7200,"V7FHrA2h_O0":987,"6J2UHmZVVA4":2000,"x70uROr9aaM":1600,"2vqaAqckIes":15000,"VZ0GZKLZCQ8":4700,"Y0JAoEY0qu8":1600,"WBqP3-aeSqs":17000,"kYlPhPVZUaY":3100,"J581IboYlcU":2800,"Awi06MzIrMA":2000,"qedZqRI3I24":5400,"E6Pb_ZYIJHU":2000,"PhMSPD2jgUs":7600,"-iXYTXTnrm4":4400,"gzfuohbjB7I":1500,"yfC3g_AWlYk":11000,"JP1FVyynGQo":2700,"C2Bh7cEAc4U":3400,"jbuvxKoH828":2800,"1XVF1Rvh7Ig":6500,"240FStvZx-M":12000,"7jmR9wzXYmY":2200,"tlZbwi_GngU":15000,"H0w4LRyeiBY":5200,"xSY5ys87x6E":7400,"Fk4FsFmdP6Q":2800,"nP4MwxJ-qP4":4700,"dlBlJ9SUvNc":2800,"y5IoNzAflVk":2000,"8tVLb_-AXXg":2700,"2mXVeTbR8FI":6600,"efugMzjvNX4":3400,"vu87_vL2Zjw":5400,"YBMpTonFjsw":1400,"z9NSmVeqyHM":4700,"6kZK0nW5lrE":2000,"_DuzlCSyKCU":4600,"PzR_ebBrkZc":5700,"PFEytSkqUnc":2700,"_CGv9Qsq68U":27000,"m5N11hafqWA":2400,"vu5reErqfoI":2000,"GXy2oJK-lrw":4700,"UXLH81vBALQ":1700,"jS5aeHK_rPo":1400,"nuN7v-xkPRU":4300,"TYhPSVWZfiI":2500,"qd_Cut9mPak":31000,"rwfRD0i4WGE":2200,"pb_Z00ScFDo":3800,"v-hicuwGkno":19000,"t4GWnCO1jvE":6700,"wcDYQ_8UO4g":22000,"krilz5cnHGE":2300,"xJu54i00M3U":22000,"SwlO_z-0kbA":1500,"1rk_44mV748":2100,"u4c8-678uh4":2300,"gYaul2P86R4":2300,"-14LOeTVdB0":1800,"TfQNAsFvG08":3000,"xe-TH1__qtc":1400,"W0GvW4oZUPc":5300,"1oclJuhvM7U":1900,"5IjrcneJTuE":2200,"6p_35hG4UdM":2000,"yDOKwe6czsY":3300,"fw8NO-NLT2s":3000,"JspHCcNl-3k":2800,"0EKZO_dVgJc":3300,"ea-uFSAZmn0":2400,"2nFDWO4gsTI":1800,"d3Cg5x2bSzI":3300,"DrnCBwOGUs8":3100,"Unzrro73D34":2500,"ulmZ_mfAraM":9000,"760VzG0ESPw":1200,"mPiQ7M0vOsQ":1400,"kW1CezECWDI":4100,"rJlaJ4xEgIE":3400,"LKrgHhWh--E":1900,"AO9WVulSh-g":4200,"nRc2M0jw4Go":3400,"UZOOGtUy8eI":4300,"fvVi3mVcmnE":3700,"gsOmoxpirY0":2800,"kJvNy36-Kzk":6300,"MpZ2VMMx0hE":3400,"5EG2k6GnSac":2500,"_V3W9Idz-NM":2300,"x04_zuYh0XQ":3500,"9aewKaSfQXk":4700,"YcUUXZprqi8":2600,"j0MuDBA9e9s":3200,"NLv4sV0uiDM":1400,"KYh60vhw4WI":1400,"lM2G1tMFBrY":1500,"zt_s7TGABlM":24000,"5VgZOp0mA2Q":2900,"_9wyX4Mpx8A":1800,"TwdLomjUMvM":10000,"9RTeS6oKCEo":1500,"NoLdvD-2Uc0":20000,"z8yPMChD1Y4":563,"1EmVb8aRkPg":1100,"tYGmluFgIY4":6000,"j-GLDhMA5fs":1700,"RC_7R4HHAl8":1300,"y6uhqCTBRzM":2000,"Z16H6Ox-KbE":3400,"aEZiOk-VD8U":1400,"2mypvrgF5jE":2000,"XfdnVyDSc90":2900,"nO0goAq5COM":6500,"JvxC5Tpy-wk":7400,"Est8o1gC0Cw":1900,"xYa9ths53kg":3100,"PXMBgCfR_SM":948,"KSWpoilraFE":1800,"8TeSA-CRv9g":843,"T6HxQyXII8o":1000,"fiedi7fm1CM":2600,"lZIIOOwa7Z0":2300,"zAKz8OaYbBA":11000,"Y09_3XN09GU":5300,"A0S_WKFzqTg":2200,"MgV2enAyfZw":586,"_Ny6pXzeBWk":2100,"j2FdwmETIFA":1200,"5sjIaBv7DT8":926,"pJ9swy3EU_Y":1100,"4xet0d0yGqU":1900,"REs6N3EKYe4":1800,"N_EevaI4W00":1900,"CgYuWS_3Wy4":1100,"pbLw9R97fEI":2000,"J96JbrI3zSA":2000,"uWUDnhbeHmM":2000,"IhxI0YAsbDU":2400,"7Htf9FIKv4A":1000,"PTelHjDgU6E":2200,"p2ciXzGRvXM":1400,"h5couJhMTsM":3100,"hVF3fQqsY2I":3100,"Vu6n5qT21EQ":2700,"Ex5rLmmGFO8":1700,"LEIXoJI4edM":1200,"J3QIWM0u_4A":2400,"drsjrBK05r0":5000,"wcfEEFvxpsY":159,"QwGstaGCs5U":3600,"F4CwzMdvl6s":732,"T6ILsKouygU":2700,"n3NWv5I4agE":2400,"B7O7PnMHQeM":4600,"PLbtQlVb7AU":3400,"sLvO3eLE7Cg":1200,"zjYBnMn8Zdg":39000,"F7ZyzpRkOsc":326,"1RI9q_T3vFA":1500,"L9kEFjOLN2s":1900,"b-Ke3iKSf0A":266000,"XS-GgkLutAE":37000,"TnqiI2rQUec":52000,"6fsF5VtgU_o":6700,"twqQVWkUcuQ":2300,"X1d9lbiBeR4":8500,"h7CMrUJxMpo":1300,"CrSYPGUkxFM":16000,"KgbiS-SgXG0":15000,"7zSfLmpbn7g":1800,"PZ1RVR9k96g":6300,"nda4HbmSJJc":371000,"-Hc3PP-wkJI":5900,"SwRT2eD6odM":7000,"D8w0CwUDCv4":14000,"McdCWEqLPP4":97000,"V2quSkNEacg":31000,"ZAH2q1rr0TM":691000,"e8Y9MDDnGv0":2700,"xrlqPUkmnso":26000,"74EOiqgsVMw":2900,"OM8FGK3vK5c":8300,"qNYS8xnvdmk":110000,"AZpmyfbFSHU":42000,"a2T7UednsAE":7500,"v8pEppYbabs":76000,"aTkhs0xrAC0":2800,"hBrqZrxcXZg":23000,"zOT6oK0Y07c":11000,"M-gMwDSZrEE":9500,"OWmwvRH6LpY":4100,"L5srltzOTSU":72000,"EXLH-FGn_yg":9700,"BkVzxA-RmWU":3800,"v8NUMh1Yw8o":28000,"V6VDjwVmN_c":7800,"kQp-ctWMAw4":4200,"hvo-C54C2Mg":2500,"izrFTPyDKNs":13000,"YfL5savX4-w":6800,"HHiDiXiMBYQ":1900,"MdpjCAOQ0UU":4900,"kxnxL1G4UG8":2600,"a8e5QV3Gh0k":3100,"AlgQeikWLtE":68000,"X3cVzHu4rNg":33000,"0Uf31c-LNOE":23000,"Uu-GBwWI87w":1700,"NftYopnFMK4":1700,"XrMUt36SQTc":2900,"778zsui7YUM":8200,"L8vTHYw2ZtE":7400,"EaAvhq9MqK8":4500,"Q5gRMWM_6oE":1200,"uaLJ4aO9yFk":4600,"_leQfiVN3GA":3600,"XPiCWxSNEWM":12000,"NOojpWCV4pE":2300,"FStjaePL1Ns":6600,"aRX6AnS1SvY":13000,"4V4AEa2GoOE":2900,"qHT2JmCfK5Y":9000,"aC1FChNd7ns":1400,"6D8RH7pKwV4":1600,"k4ybivb3bJI":2500,"o1VAAjsVZFY":3400,"MovTa2NiiXc":1700,"ZbHu1a83698":1400,"6a_eHjWo4Lo":2100,"U11QSCXB8EU":7000,"L86OwqracWk":1000,"quaegs-ek7Q":1800,"aE_NXz8MpXs":1100,"cLrF7PLzNXQ":1600,"t4oMtZDkeF8":1000,"TpOFrtjisdg":2000,"iUBK28lHod8":1300,"ANjb4-MTnuo":1900,"JR535BIttTY":928,"afsskbXzkv8":15000,"spE8IjjW1js":916,"PJssmvwFmL4":850,"aWDDVFPbg-Q":1100,"Xfge_98SmJc":1400,"h34_JyaJxzo":1500,"FMVS_ViqdI8":1300,"Rw23_jRlT0Q":1100,"nUe5nEUdZu8":1400,"qjxzVOKqBMc":1800,"X8xEvp_CCTE":1200,"NHHn7sxoIRc":773,"2_nIKmjEVdU":1200,"L4lLZBR8FF8":5500,"Ub34LbQFAhE":4300,"Bds6nOFFJis":1100,"muRhKLi38qQ":888,"7LAZqZjPWWc":974,"aU7KUkeogRk":1400,"CJvIVNZGcKk":1000,"VZx2bDYezSs":520,"6TJiylN3kBQ":1000,"PU8DKbpYHwE":261,"r0OD5ejv9PY":1000,"njsifhbDK8k":946,"H86ALueTv1A":1000,"bOHpYI45cZk":1200,"5OZAJVLIaLI":624,"BVdaRP8kQ3o":69000,"ZeDEAAWVQxk":13000,"iDXZby7_UEw":43000,"QpUUFdDEDTw":19000,"NtjYgZo3cqQ":3600,"t8I-NbkUExU":6800,"Th3DbBHRqJU":5700,"vxKe-qTyu6M":2600,"02iuDFOkgl0":2000,"aXSW_-VlxPA":3900,"ovCxJ9CgTrM":4800,"od_VGNZ2FE8":7200,"LAg1e4v9Ysc":2700,"ZBL8iGBSwfE":4700,"wwDkPY4ovuk":1800,"yCPXCzKiSpQ":18000,"lVR3ycUjtHM":46000,"WJR-418TRuY":4200,"NNu8CQJ9wXQ":12000,"65UMUgy9qCg":3200,"4bo5yZ2zr5Y":3100,"2SPLx3kILys":3000,"QvRYnzTdmxg":2200,"8Q-jAbH_Ges":8000,"T4XqtsHZ-kI":6900,"PexRx5jmDgw":2300,"FZ--BfQXBvE":3900,"FDKITvh1yXE":5800,"p43Ow6RmtsE":3900,"cnIvx5GrFLE":870,"R93uviTdRTg":1900,"ST1VPF3jVD8":921,"J1OLx9ydAa4":1300,"q6FB4gaSLuA":2200,"GcPrvZK_MY0":2600,"Cy_zgfNDQMI":2400,"EbcXHYcULbg":5800,"ylBvUtKsZZo":9600,"qoP67wk9biM":9300,"axse2mqqqPk":5100,"5gVkfyptITE":4200,"FfcDVKJZUR0":3100,"-NLoLQRdt0M":2100,"2Ihol_XWqhg":2000,"kjo1dTNTgbo":11000,"lddE7D2rUpg":5200,"6viyuBTW9wg":355,"zG2EupLt3g8":734,"KFy76PgURpk":2900,"Az6H4CnTf9o":3700,"H2jd90PCEQc":5500,"lyUkbx6apco":6200,"xoA4YQxA0k4":2100,"8ezWNHZ0es4":2300,"TFAZaESPPg4":6700,"bo_yiD8kNxY":4100,"ohBMmKezdoM":810,"de4q0a95DTY":2100,"aVOSinSIsHs":4800,"68sP7WJt-9U":1600,"w4-T0jN6nCE":4500,"v4-NIIg6TXY":1600,"MunRmSutIx8":3900,"pbfvB1_kKBs":1200,"FHe2u3-964Q":8300,"dFvvSeZ_K6Y":3800,"4MCPclp9Onw":4200,"9G_Szn3620U":7400,"MeNyA4DGKOg":5800,"jwFSRFQlPpQ":2800,"ZFW2QJiEsno":13000,"4K3GqWOYhdk":3400,"EaK9MMkJNWo":3200,"S3zh_GpH0F8":1600,"4nXaxF6H6rI":5100,"6mZcRRrWhTY":7400,"Z2s_UJg2OTA":4800,"uwMmJhNrSWU":5600,"rugLgeokVlk":3700,"HYfrdTcHdQE":3600,"KyxV8pC5xcM":10000,"8oLYCJgQgf8":710,"gK9LVuZFOVw":8600,"i_JnLacT4dM":16000,"VPUnQ5eKfvM":11000,"k69HnsDfvIE":3300,"_dZtrzZxxU0":5600,"Auugf_glwLo":4700,"5-oY0eo6kZU":7100,"cG9QaSG1xww":3300,"L2MOv5GwV-M":4200,"lWoACTOdhyY":3500,"xbW1K2BHsoI":6400,"10yHHGQpDao":11000,"WqxYGoihN8I":2000,"NwpFMHeD05g":2100,"q6B6wnTkMfQ":2300,"cD-Hk2PhruI":1900,"3HfNXLztXew":53000,"PLYT-7d0-mM":6100,"DP1i86XPRQw":5700,"XiIiboD74do":8600,"vvbJsiAh4MY":9500,"XksSNvOo0zw":4600,"z8pyEYpGTQs":27000,"sXBbclM2qp4":4600,"2vGuyvBXdgM":3200,"wcnOILx389Y":5100,"Jqmn_VaX50Q":9800,"1HUM061_SLk":17000,"RHSz3OiZy_4":22000,"nq-Y9zjwt0k":10000,"WMYBkNiNmBE":986,"e_SBythmZyU":20000,"gNk0Wm-R4TY":13000,"TOBSMFb9-MM":15000,"4478zNeOUNs":12000,"XYV2ya9Zd8g":4700,"ZRcGNX9d2xE":43000,"EwRg-ac46q0":2100,"vjGA0eSLrBw":14000,"xyLKjk08vC0":7400,"5tEZSdrLBF4":64000,"pk47VKhlZQc":60000,"MH2hNnPNe9s":2000,"S0DclLAz8j8":2400,"K4g95vNfWTY":829,"S2tfU5hBdUo":3600,"E5WWpBz7OHY":301000,"qbpMwBVAiww":18000,"Vf8tSTUNp74":13000,"LRkDcXWQbiQ":1700,"TdP2Wncjcv4":2700,"JIWgq33TtgQ":1800,"8zZUtDTOVZk":1000};
-for(const v of catalog)if(catalogViews[v[0]])v[5]=catalogViews[v[0]];
+// Statistics are collected on the server twice an hour. Never count a RedPlay page view here.
+let youtubeCounts={}, nextViewsCheck=0, loadingViews=false, viewsUnavailable=false;
+const viewFormatter=new Intl.NumberFormat('ru-RU');
+const viewEnding=new Intl.PluralRules('ru-RU');
+function viewHTML(id){
+ const n=youtubeCounts[id];
+ if(!Number.isSafeInteger(n)||n<0)return '';
+ const noun=({one:'просмотр',few:'просмотра'})[viewEnding.select(n)]||'просмотров';
+ const count=viewFormatter.format(n).replaceAll(' ','&nbsp;'),label=count+' '+noun+' на YouTube';
+ return '<span class="ytNumber" title="'+label+'" aria-label="'+label+'" role="img"><svg viewBox="0 0 24 17" aria-hidden="true"><rect width="24" height="17" rx="5" fill="#e21432"/><path fill="white" d="M10 4.5 17 8.5 10 12.5Z"/></svg>'+count+'<span class="ytNoun">'+noun+'</span></span>'
+}
+function videoMeta(v,start){
+ const parts=[start?'С '+clockCode(start):'',v[4]].filter(Boolean);
+ return '<small class="ytMeta"><span data-youtube-views="'+v[0]+'">'+viewHTML(v[0])+'</span>'+parts.map(part=>'<span>'+clean(part)+'</span>').join('')+'</small>'
+}
+async function syncViews(){
+ if(document.hidden||loadingViews||Date.now()<nextViewsCheck||($('home').hidden&&$('cinema').hidden))return;
+ loadingViews=true;
+ try{
+  const res=await fetch('/api/youtube/views',{signal:AbortSignal.timeout(9000)});
+  if(!res.ok)throw Error('views');
+  const {views}=await res.json();
+  if(!views||!Object.keys(views).length)throw Error('no data');
+  youtubeCounts=views;viewsUnavailable=false;
+  for(const slot of document.querySelectorAll('[data-youtube-views]')){
+   const id=slot.dataset.youtubeViews;
+   slot.innerHTML=viewHTML(id)
+  }
+  if(!$('cinema').hidden&&cinema.mode==='top'&&!document.querySelector('.rpPlayer'))filterMovies(false);
+  const halfHour=1800000;
+  nextViewsCheck=(Math.floor((Date.now()-90000)/halfHour)+1)*halfHour+90000
+ }catch{
+  viewsUnavailable=true;nextViewsCheck=Date.now()+60000;
+  if(!$('cinema').hidden&&cinema.mode==='top'&&!Object.keys(youtubeCounts).length)filterMovies(false)
+ }
+ finally{loadingViews=false}
+}
+document.addEventListener('visibilitychange',syncViews);
+window.addEventListener('online',syncViews);
+setInterval(syncViews,30000);
 startPersonal();
 })();
