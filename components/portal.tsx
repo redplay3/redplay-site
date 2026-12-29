@@ -2,12 +2,14 @@ import {articleCoverUrl} from "@/lib/articles/cover";
 import ReaderDock from "./reader-dock";
 import ReaderTools from "./reader-tools";
 import type {ReactNode} from "react";
+import { homeClasses } from "@/lib/portal/home-classes";
 import shell from "@/lib/portal/shell.json";
 import PortalBoot from "./portal-boot";
 import {PageFeedback} from "@/components/page-feedback";
 
 type Item = { edition:string; category:string; slug:string; title:string; cover?:{src?:string}|null };
 
+const homeShell = shell.replace('<section id="gifts"', homeClasses + '<section id="gifts"');
 const footerStart = shell.indexOf('<div class="siteEnd">');
 const auxiliaryShell = shell.slice(0,footerStart).replace('<main class="wrap" id="home"', '<main hidden class="wrap" id="home"').replace('class="wrap sub"', 'class="wrap sub" hidden');
 
@@ -28,7 +30,7 @@ export default function Portal({children, articles=[], article, tools, reader=fa
       <div dangerouslySetInnerHTML={{__html:reader ? auxiliaryShell.replace('<main hidden id="reader"></main>', "") : auxiliaryShell}}/>
       <div id="rp-content">{children}</div>
       <div dangerouslySetInnerHTML={{__html:shell.slice(footerStart)}}/>
-    </div> : <div id="rp-magazine" dangerouslySetInnerHTML={{__html:shell}}/>}
+    </div> : <div id="rp-magazine" dangerouslySetInnerHTML={{__html:current==="/"?homeShell:shell}}/>}
     <div id="rp-fallback" hidden={!!children}>
       {!children && <h1>{article?.title || "Lineage 2 — публикации RedPlay"}</h1>}
       {articles.map(a=><p key={a.slug}><a href={`/lineage-2/${a.edition}/${a.category}/${a.slug}`}>{a.title}</a></p>)}

@@ -6,7 +6,10 @@ export const editions = [
   "Special",
 ];
 export const keys = ["all", "main", "essence", "basic", "special"];
-export const heroes = [["samurai", "Самурай", "самура|samurai", "1"]];
+export const heroes = [
+  ["samurai", "Самурай", "самура|samurai", "1"],
+  ["warg", "Варг", "варг|warg|wolf waker", "1"],
+];
 export const classes = (e: number) =>
   heroes.filter((h) => !e || h[3].includes(String(e)));
 export const heroMatch = (text: string, id: string) => {

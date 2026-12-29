@@ -1,3 +1,4 @@
+import "./home-classes.css";
 import Portal from "@/components/portal";
 import { createPublicClient } from "@/lib/supabase/public";
 

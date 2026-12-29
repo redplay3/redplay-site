@@ -233,6 +233,7 @@ function renderRoute(){
  document.title=active==='home'?'RedPlay · Lineage 2':'Публикации | RedPlay';
  if(pageIndex>=0){readPage(pageIndex);markWide();discussion();articleOpened()}else if(active==='cinema'){paintCinema()}else{view();if(active==='archive')archive()}
  window.scrollTo({top:0,behavior:'instant'});if(pageIndex>=0&&num&&sections[+num-1])sections[+num-1].scrollIntoView({behavior:'instant'});
+ if(active==='home'&&location.hash==='#classes')requestAnimationFrame(()=>{if(location.hash==='#classes')$('classes')?.scrollIntoView({behavior:'instant',block:'start'})});
  if(pageIndex>=0&&!num&&location.hash){
   const id=location.hash.slice(1);
   const target=$(id)||sections.find(s=>s.dataset.chapterId===id);

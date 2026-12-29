@@ -1,10 +1,9 @@
 "use client";
 import { useState, useEffect } from "react";
 import type { Bridge, Entry, Video, Store, Profile } from "@/lib/realm/model";
+import { Warg } from "./warg";
 import { Samurai } from "./samurai";
 import { Tools } from "./tools";
-const path = "/lineage-2/classes/main/samurai";
-const storage = "redplay:samurai:workshop:v1";
 function prefs(): Profile {
   try {
     return (
@@ -15,7 +14,17 @@ function prefs(): Profile {
     return { edition: 0, hero: "", server: "" };
   }
 }
-export default function Guide({ items }: { items: Entry[] }) {
+export default function Guide({
+  items,
+  id,
+}: {
+  items: Entry[];
+  id: "warg" | "samurai";
+}) {
+  const path = "/lineage-2/classes/main/" + id;
+  const storage = "redplay:" + id + ":workshop:v1";
+  const title = id === "warg" ? "Варг" : "Самурай";
+  const Card = id === "warg" ? Warg : Samurai;
   const [profile, setProfile] = useState<Profile>({
     edition: 0,
     hero: "",
@@ -69,7 +78,7 @@ export default function Guide({ items }: { items: Entry[] }) {
         radio.dispatchEvent(new Event("change", { bubbles: true }));
       }
       const input = f.querySelector<HTMLInputElement>("[name=hero]");
-      if (input) input.value = "Самурай";
+      if (input) input.value = title;
       f.querySelector<HTMLInputElement>("[name=server]")?.focus();
       f.closest("dialog")?.addEventListener(
         "close",
@@ -84,7 +93,7 @@ export default function Guide({ items }: { items: Entry[] }) {
       ctrl.abort();
       document.removeEventListener("click", select);
     };
-  }, []);
+  }, [storage, title]);
   const me: Bridge = {
     profile,
     registered: false,
@@ -112,13 +121,13 @@ export default function Guide({ items }: { items: Entry[] }) {
       {tools ? (
         <>
           <a className="r-crumb" href={path + "#equipment"}>
-            ← Самурай в Lineage 2 Main
+            ← {title} в Lineage 2 Main
           </a>
           <h1>Сборки и замеры фарма</h1>
-          <Tools e={1} id="samurai" me={me} />
+          <Tools e={1} id={id} me={me} />
         </>
       ) : (
-        <Samurai items={items} me={me} loading="" all={videos} />
+        <Card items={items} me={me} loading="" all={videos} />
       )}
     </>
   );

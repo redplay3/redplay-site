@@ -43,7 +43,7 @@ import s from "./samurai.module.css";
 
 const assets = "/portal/samurai/",
   guide = paths[1];
-const classIndex = "/lineage-2/publications";
+const classIndex = "/#classes";
 const workshop = "?view=tools";
 const sections = [
   ["builds", "Сборки"],
@@ -132,7 +132,7 @@ function Hero({ mine }: { mine: boolean }) {
   return (
     <>
       <div className={s.path}>
-        <a href={classIndex}>Публикации</a>
+        <a href={classIndex}>Классы</a>
         <ChevronRight size={14} />
         Lineage 2 Main
         <ChevronRight size={14} />
@@ -591,7 +591,6 @@ export function Samurai({ me, items, all, loading }: Props) {
   const docs = items.filter(
     (a) =>
       a.versions.includes(1) &&
-      a.parts.length &&
       (heroMatch(a.title, "samurai") ||
         a.parts.some((p) => heroMatch(p.name, "samurai"))),
   );
@@ -632,7 +631,7 @@ export function Samurai({ me, items, all, loading }: Props) {
             [paths[8] + "#chapter-3", "Варг или Самурай до 105-го"],
             [paths[5], "Атрибут стихий"],
             ["/lineage-2/main/updates/replica", "Обновление Replica"],
-            ["#media", "Видео о Самурае"],
+            ["/lineage-2/classes/main/warg", "Варг в Main"],
             ["#spots", "Подбор спота"],
           ].map(([href, label]) => (
             <a key={href} href={href}>

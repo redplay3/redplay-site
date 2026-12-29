@@ -1,0 +1,216 @@
+.wolf .moon {
+  background: linear-gradient(150deg, #69c5ff, #345494ac 55%, #2787f000 88%);
+  box-shadow: 0 0 100px #168eff45;
+}
+.wolf .moon:after,
+.wolf .moon:before {
+  border-color: #bcdeff54;
+}
+.wolf .beast {
+  width: 57%;
+  right: 0;
+  top: -2%;
+  filter: drop-shadow(0 9px 17px #09182691);
+}
+.group {
+  margin-top: 22px;
+}
+.group > strong {
+  font-size: 15px;
+}
+.group > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.group button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border: var(--hair);
+  background: var(--paper);
+  border-radius: 12px;
+  text-align: left;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 660;
+  font-size: 15px;
+  cursor: pointer;
+  line-height: 1.18;
+  transition:
+    background 0.18s,
+    border-color 0.18s;
+}
+.group img,
+.duo img {
+  border-radius: 8px;
+  box-shadow: 0 1px 4px #0c12232e;
+}
+.group button small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.group button svg {
+  margin-left: auto;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.group button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, var(--paper));
+}
+@media (hover: hover) {
+  .group button:hover {
+    border-color: var(--accent);
+  }
+}
+.duo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+.duo span {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 550;
+  margin-left: auto;
+}
+.explain {
+  border-top: var(--hair);
+  padding: 16px 0 0;
+  margin-top: 16px;
+}
+:global(#rp-content) .explain p {
+  margin: 6px 0 12px;
+  font-size: 15px;
+}
+@media (max-width: 1100px) {
+  .group button {
+    font-size: 14px;
+    gap: 7px;
+    padding: 10px;
+  }
+  .group button img {
+    width: 31px;
+    height: 31px;
+  }
+}
+@media (max-width: 740px) {
+  .wolf .beast {
+    width: 435px;
+    right: -2%;
+    top: -4%;
+  }
+}
+@media (max-width: 520px) {
+  .wolf .beast {
+    width: 380px;
+    top: 0;
+    right: calc(50% - 194px);
+  }
+  .group button {
+    font-size: 13px;
+    padding: 9px 7px;
+    position: relative;
+  }
+  .group button svg {
+    display: none;
+  }
+  .group button[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 0.5px var(--accent);
+  }
+  .group button small {
+    font-size: 12px;
+  }
+  .group img {
+    flex-shrink: 0;
+  }
+  .group > div {
+    gap: 6px;
+  }
+}
+@media (max-width: 360px) {
+  .group button {
+    font-size: 12px;
+  }
+  .group button img {
+    width: 25px;
+    height: 25px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .group button {
+    transition: none;
+  }
+}
+
+.scale,
+.route {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 5%;
+  margin: 20px 0;
+}
+.scale small {
+  display: block;
+  color: var(--muted);
+  margin: 6px 0;
+  font-size: 14px;
+}
+.scale dl {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  margin: 12px 0 0;
+  text-align: center;
+}
+.scale dl div {
+  background: var(--wash);
+  padding: 10px 0;
+  border-radius: 7px;
+}
+.scale dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.scale dd {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 730;
+}
+.route > div {
+  grid-template-columns: 73px 1fr;
+}
+.route > div > b {
+  width: 74px;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+@media (max-width: 780px) {
+  .scale,
+  .route {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 430px) {
+  .scale dt {
+    font-size: 11px;
+  }
+  .scale dd {
+    font-size: 14px;
+  }
+  .route > div > b {
+    font-size: 12px;
+    width: 59px;
+  }
+  .route > div {
+    grid-template-columns: 59px minmax(0, 1fr);
+  }
+}
