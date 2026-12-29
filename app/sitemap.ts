@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/lineage-2/online`, changeFrequency: "hourly", priority: 0.7 },
     { url: `${SITE_URL}/lineage-2/videos`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/lineage-2/tests`, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${SITE_URL}/lineage-2/classes/main/samurai`, changeFrequency: "weekly", priority: 0.9 },
     ...redplayTests.filter((test) => test.status === "published").map((test) => ({ url: `${SITE_URL}/lineage-2/tests/${test.slug}`, changeFrequency: "monthly" as const, priority: 0.8 })),
   ];
 
