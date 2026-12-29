@@ -5,14 +5,14 @@ import { Eye, ThumbsDown, ThumbsUp } from "lucide-react";
 import { createPublicClient } from "@/lib/supabase/public";
 import styles from "./page-feedback.module.css";
 
-type Props = { pageKey: string; initialViews?: number; label?: string };
+type Props = { countView?: boolean; pageKey: string; initialViews?: number; label?: string };
 type Stats = { views: number; likes: number; dislikes: number; mine: -1 | 0 | 1 };
 const count = new Intl.NumberFormat("ru-RU", { notation: "compact", maximumFractionDigits: 1 });
 const full = new Intl.NumberFormat("ru-RU");
 const day = 86400000;
 let temporaryId: string | undefined;
 
-export async function request(pageKey: string, choice: number | null) {
+export async function request(pageKey: string, choice: number | null, countView = true) {
   const client = createPublicClient();
   if (!client) throw Error("Unavailable");
   const key = "redplay:view:" + pageKey;
@@ -23,7 +23,7 @@ export async function request(pageKey: string, choice: number | null) {
     localStorage.setItem("redplay:voter", id);
     last = Number(localStorage.getItem(key)) || 0;
   } catch { /* Private browsing can block storage. */ }
-  const register = ["redplay.stream","www.redplay.stream"].includes(location.hostname) && choice === null && Date.now() - last >= day;
+  const register = countView && ["redplay.stream","www.redplay.stream"].includes(location.hostname) && choice === null && Date.now() - last >= day;
   const { data, error } = await client.rpc("page_feedback", {
     p_page_key: pageKey, p_voter: id, p_choice: choice, p_view: register,
   });
@@ -38,25 +38,25 @@ export function PageFeedback(props: Props) {
   return <Panel key={props.pageKey} {...props}/>;
 }
 
-function Panel({ pageKey, initialViews, label }: Props) {
+function Panel({ pageKey, initialViews, label, countView = true }: Props) {
   const [stats, setStats] = useState<Stats>();
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(true);
 
   useEffect(() => {
     let active = true;
-    request(pageKey, null).then(result => {
+    request(pageKey, null, countView).then(result => {
       if (active) setStats(result);
     }).catch(() => { if (active) setFailed(true); })
       .finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
-  }, [pageKey]);
+  }, [pageKey, countView]);
 
   async function send(choice: number | null) {
     if (busy) return;
     setBusy(true);
     setFailed(false);
-    try { setStats(await request(pageKey, choice)); }
+    try { setStats(await request(pageKey, choice, countView)); }
     catch { setFailed(true); }
     finally { setBusy(false); }
   }

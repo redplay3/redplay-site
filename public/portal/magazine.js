@@ -215,7 +215,7 @@ function renderRoute(){
   document.title=standaloneTitle;
   $('track').hidden=true;
   const tests=location.pathname.startsWith('/lineage-2/tests');
-  const selected=tests?'[data-open="tests"]':location.pathname==='/lineage-2/online'?null:'[data-nav="archive"]';
+  const selected=tests?'[data-nav="tests"]':location.pathname==='/lineage-2/online'?null:'[data-nav="archive"]';
   document.querySelectorAll('header nav .current').forEach(el=>el.classList.remove('current'));
   if(selected)document.querySelector('header nav '+selected)?.classList.add('current');
   return
@@ -438,7 +438,7 @@ function portalClick(b,e){
  return false
 }
 const relatedId=v=>/нокс|nox/i.test(v[1])?4:/барц|bartz/i.test(v[1])?6:/basic|lite/i.test(v[1])?0:/самура/i.test(v[1])?(/main/i.test(v[1])?1:10):/варк|вампир|коре/i.test(v[1])?2:/атрибут/i.test(v[1])?5:null;
-function relatedVideo(v){const j=relatedId(v);return j==null?'':`<a class="filmRead" href="${path(j)}">${I('BookOpen')} ${titles[j]} ${I('ArrowRight')}</a>`}
+function relatedVideo(v){const j=relatedId(v);return j==null?'':`<a class="filmRead" href="${path(j)}">${I('BookOpen')}<span>${titles[j]}</span>${I('ArrowRight')}</a>`}
 function paintVideos(){
  const vids=catalog.filter(v=>versionMatch(v,edition)).sort((a,b)=>affinity(b[1])-affinity(a[1])),types=[['videos','Ролики'],['shorts','Shorts'],['streams','Стримы']].filter(([k])=>vids.some(v=>v[2]===k));
  if(!types.some(([k])=>k===filmType))filmType=types[0]?.[0];
@@ -450,9 +450,16 @@ function paintVideos(){
  $('videos').hidden=!selected.length;
 }
 function toolStrip(){
- const links=[['FlaskConical','Самурай или Диверсант?','Сравнить опыт на трёх спотах','href="'+directory.at(-4).path+'"',[0,2,4]],['Calculator','Атрибут стихий','Таблицы и калькулятор для Main','href="'+path(5)+'"',[0,1]],['Swords','Где фармить Диверсантом','Замеры дохода на разных спотах','href="'+site+directory.at(-3).path+'" target="_blank" rel="noopener"',[0,2,4]],['List','Кем стартовать','Аден и Руна · выбор класса','href="'+path(9)+'"',[1]]];
+ const testThumb=id=>'<div class="thumb"><img alt="" src="https://i.ytimg.com/vi/'+id+'/mqdefault.jpg" loading="lazy"></div>';
+ const links=[
+  [testThumb('HrK9r62gDUk'),'Самурай или Диверсант?','Сравнить опыт на трёх спотах',directory.at(-4).path,[0,2,4]],
+  [thumb(5),'Атрибут стихий','Таблицы и калькулятор для Main',path(5),[0,1]],
+  [testThumb('zT6UhPTusio'),'Где фармить Диверсантом','Замеры дохода на разных спотах',directory.at(-3).path,[0,2,4]],
+  [thumb(9),'Кем стартовать','Аден и Руна · выбор класса',path(9),[1]]
+ ];
  const picks=links.filter(x=>x[4].includes(edition));
- $('tools').hidden=!picks.length;$('tools').innerHTML='<div class="line"><h2>Тесты и инструменты</h2><a href="/lineage-2/tests">Все тесты '+I('ArrowUpRight')+'</a></div><div>'+picks.map(([icon,name,txt,attrs])=>{const tag=attrs.startsWith('href')?'a':'button';return `<${tag} ${attrs}>${I(icon)}<span><b>${name}</b>${txt}</span>${I('ChevronRight')}</${tag}>`}).join('')+'</div>'
+ $('tools').hidden=!picks.length;
+ $('tools').innerHTML='<div class="line"><h2>Тесты и инструменты</h2><a href="/lineage-2/tests">Все тесты '+I('ArrowUpRight')+'</a></div><div>'+picks.map(([image,name,txt,href])=>'<a href="'+href+'">'+image+'<span><b>'+name+'</b>'+txt+'</span></a>').join('')+'</div>'
 }
 const go=h=>{
  const url=address(h);
@@ -992,7 +999,7 @@ function noteOpened(x,a,id){
 function todayPanel(){
  const next=activeEvents()[0],up=activeLaunches()[0],r=get('resume'),newCount=visibleTopics().filter(isNew).length;
  const rows=[];
- if(!profileOn()&&r&&library[r.idx]&&pool().includes(r.idx))rows.push('<a href="'+chapterPath(r.idx,r.part+1)+'">'+I('BookOpen')+' Продолжить · '+clean(r.label||titles[r.idx])+'</a>');
+ if(!profileOn()&&r&&library[r.idx]&&pool().includes(r.idx))rows.push('<a href="'+chapterPath(r.idx,r.part+1)+'">'+I('BookOpen')+'<span>Продолжить · '+clean(r.label||titles[r.idx])+'</span></a>');
  if(next)rows.push('<button data-ag="e'+actions.indexOf(next)+'">'+I('Timer')+next[3]+' · до '+dayLabel(next[0],true)+'</button>');
  if(up)rows.push('<button data-ag="u'+launches.indexOf(up)+'">'+I('CalendarDays')+up[3]+' · '+dayLabel(up[0],true)+'</button>');
  if(rows.length&&!prefs.edition&&innerWidth<=680)rows.push('<button data-rp="settings">'+I('SlidersHorizontal')+'Настроить ленту</button>');if(newCount)rows.unshift('<button data-open="feed">Новых материалов · '+newCount+'</button>');
@@ -1322,8 +1329,7 @@ function newsLinks(x,rel){
 }
 function giftPanel(el){
  if(el===$('gifts')){
- const r=bonus.rewards.Main;
- el.innerHTML=`<button class="giftBar" data-open="bonus"><img alt="" src="${r.emblem}"><span><strong>Бонусы RedPlay</strong><small>Main · Essence · Special Project</small></span><span class="prizes">${r.items.slice(0,4).map(x=>'<img src="'+x.icon+'" alt="">').join('')}</span><b>Выбрать версию ${I('ChevronRight')}</b></button>`;return
+ el.innerHTML=`<button class="giftBar" data-open="bonus"><span><strong>Бонусы RedPlay</strong><small>Main · Essence · Special Project</small></span><b>Выбрать версию ${I("ChevronRight")}</b></button>`;return
  }
  const idx=({1:0,2:1,4:2})[prefs.edition];
  if(idx!=null&&edition===prefs.edition)return showGift(idx);
