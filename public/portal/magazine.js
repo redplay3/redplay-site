@@ -215,6 +215,7 @@ function renderRoute(){
  $('toast').classList.remove('show');if(dlg.open)dlg.close();if($('zoom').open)$('zoom').close();
  if($('rp-content')){
   document.title=standaloneTitle;
+  if($('page-discussion'))discussion();
   $('track').hidden=true;
   const tests=location.pathname.startsWith('/lineage-2/tests');
   const selected=tests?'[data-nav="tests"]':location.pathname==='/lineage-2/online'?null:'[data-nav="archive"]';
@@ -806,12 +807,28 @@ function drawPoll(){
  box.innerHTML=`<small>Опрос RedPlay</small><h3>${clean(p.title)}</h3>${p.options.map((x,j)=>`<button data-rp="vote" data-k="${j}" aria-pressed="${p.mine===j}" style="--pc:${p.mine<0?0:100*p.counts[j]/sum}%"><span>${p.mine===j?I('Check'):''} ${clean(x)}</span><b>${p.mine<0?'':Math.round(100*p.counts[j]/sum)+'%'}</b></button>`).join('')}<span aria-live="polite">Голосов · ${sum}${p.mine>=0?' · Выбор можно изменить':''}</span>`;
 
 }
+let threadSequence=0;
 async function discussion(d={}){
- const box=$('discussion');if(!box||!onlinePreview)return;
+ const box=$('discussion')||$('page-discussion');if(!box||!onlinePreview)return;
+ const path=box.dataset.path||posts[pageIndex]?.path;
+ if(!path)return;
+ const seq=++threadSequence;
  try{
-  const rows=await api('comments',{path:posts[pageIndex].path,...d});if(box!==$('discussion'))return;pullScores();
-  box.innerHTML=`<h2>Обсуждение <small>${rows.length}</small></h2>${me.name?'<form id="commentForm" class="rpForm"><textarea name="body" maxlength="1200" required placeholder="Поделись опытом" aria-label="Комментарий"></textarea><p role="alert"></p><button class="rpPrimary">Отправить</button></form>':'<button class="rpPrimary" data-rp="login">Войти и оставить комментарий</button>'}${rows.map(c=>`<div class="rpComment"><b>${clean(c.name)}</b><small>${new Date(c.time).toLocaleString('ru-RU')}</small><p>${clean(c.body)}</p><button data-rp="heart" data-id="${c.id}" aria-pressed="${c.mine}">${I('Heart')} ${c.likes}</button></div>`).join('')}`
- }catch(e){if(d.body)throw e;box.textContent='Обсуждение временно недоступно'}
+  const rows=await api('comments',{path,...d});if(!box.isConnected||seq!==threadSequence)return;
+  if(!box.dataset.path)pullScores();
+  if(d.body)window.dispatchEvent(new CustomEvent('rp:thread-changed',{detail:path}));
+  const draft=box.querySelector('textarea')?.value;
+  const jump=location.hash==='#comments'&&!box.dataset.jumped;
+  if(jump)box.dataset.jumped='1';
+  box.innerHTML=`<h2>${box.dataset.path?'Комментарии':'Обсуждение'} <small>${rows.length===100?"100+":rows.length}</small></h2>${me.name?'<form id="commentForm" class="rpForm"><textarea name="body" maxlength="1200" required placeholder="Поделись опытом" aria-label="Комментарий"></textarea><p role="alert"></p><button class="rpPrimary">Отправить</button></form>':'<button class="rpPrimary" data-rp="login">Войти и оставить комментарий</button>'}${rows.map(c=>`<div class="rpComment"><b>${clean(c.name)}</b><small>${new Date(c.time).toLocaleString('ru-RU')}</small><p>${clean(c.body)}</p><button data-rp="heart" data-id="${c.id}" aria-pressed="${c.mine}">${I('Heart')} ${c.likes}</button></div>`).join('')}`
+  if(draft&&!d.body&&box.querySelector('textarea'))box.querySelector('textarea').value=draft;
+  if(jump)requestAnimationFrame(()=>{if(box.isConnected)box.scrollIntoView({block:'start',behavior:'instant'})});
+ }catch(e){if(d.body||d.like)throw e;
+  if(box.isConnected&&seq===threadSequence){
+    box.innerHTML='<h2>Комментарии</h2><p role="alert">Обсуждение временно недоступно.</p><button type="button" class="rpPrimary">Повторить</button>';
+    box.querySelector('button').onclick=()=>discussion()
+  }
+ }
 }
 function refreshHome(){
  if(!$('cinema').hidden){paintCinema(false);return}if(!$('home').hidden&&!document.querySelector('.rpPlayer'))view();
@@ -826,7 +843,8 @@ async function syncIdentity(){
    for(const k of ['pendingProfile','resume','votes','saved','notify','delivered','edition','currentName'])set(k,null);
    saved.clear();Object.keys(votes).forEach(k=>delete votes[k]);edition=0;set('owner',next.id)
   }
-  identityLoaded=true;set('owner',next.id);me=next;if(stamp===epoch)acceptScores(next.ratings);prefs=me.prefs||defaults;set('currentName',prefs.nickname||'');syncActivity(next.activity);
+  const wasSigned=!!me.name;
+  identityLoaded=true;set('owner',next.id);me=next;if($('page-discussion')&&wasSigned!==!!me.name)discussion();if(stamp===epoch)acceptScores(next.ratings);prefs=me.prefs||defaults;set('currentName',prefs.nickname||'');syncActivity(next.activity);
   if(changed&&!history.state?.rp12){edition=prefs.edition;slot=0;set('edition',edition)}
   await restoreSaved();bell();if(changed&&window.rpReady)refreshHome();else if(window.rpReady&&!$('home').hidden)personalHome()
  }catch{}

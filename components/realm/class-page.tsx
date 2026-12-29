@@ -1,3 +1,4 @@
+import "./guide-controls.css";
 import Portal from "@/components/portal";
 import { PageFeedback } from "@/components/page-feedback";
 import Guide from "@/components/realm/class-live";
@@ -42,8 +43,12 @@ export default async function ClassPage({ id }: { id: "samurai" | "warg" }) {
       <link rel="stylesheet" href="/portal/samurai/layout.css" />
       <main className="wrap realm">
         <Guide id={id} items={await related(id)} />
-        <PageFeedback pageKey={path} />
+        <PageFeedback mirrorId="class-score-top" pageKey={path} />
       </main>
+      <section id="page-discussion" className="wrap" data-path={path} aria-label="Комментарии" tabIndex={-1}>
+        <h2>Комментарии</h2>
+        <p role="status">Загружаем обсуждение…</p>
+      </section>
     </Portal>
   );
 }

@@ -7,7 +7,8 @@
 }
 #classes .rp-cards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: clamp(12px, 1.6vw, 24px);
 }
 #classes .rp-class {
@@ -16,15 +17,16 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-height: clamp(140px, 12vw, 188px);
+  justify-content: space-between;
+  min-height: clamp(165px, 13vw, 206px);
   border-radius: 16px;
-  padding: 24px 5%;
   color: white;
-  text-decoration: none;
   background:
-    radial-gradient(circle at 76% 25%, var(--glow) 0, transparent 55%),
+    radial-gradient(
+      circle at 76% 25%,
+      var(--glow, #7091c595) 0,
+      transparent 55%
+    ),
     linear-gradient(90deg, #10111a 25%, #11141dd1 60%, #11131b77),
     url(/game-main.webp) center/cover;
 }
@@ -34,127 +36,227 @@
 #classes .rp-warg {
   --glow: #477dc7bf;
 }
+#classes .rp-guide {
+  padding: 22px 5% 4px;
+  color: white;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  justify-content: center;
+}
+#classes .rp-guide:after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
 #classes .rp-class img {
   position: absolute;
   z-index: -2;
-  width: 57%;
+  width: 59%;
   height: auto;
   right: 0;
   top: -3%;
   transition: transform 0.35s ease;
 }
 #classes .rp-samurai img {
-  width: 64%;
+  width: 66%;
   right: -5%;
-  top: -6%;
+  top: -5%;
 }
 #classes .rp-class:before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    #0c0e17b0 10%,
-    #10121a77 38%,
-    transparent 66%
-  );
+  background:
+    linear-gradient(90deg, #0c0e17c0 10%, #10121a77 38%, transparent 66%),
+    linear-gradient(0deg, #0e111b80, transparent 35%);
 }
 #classes .rp-class strong {
   font-size: clamp(26px, 2.4vw, 38px);
   line-height: 1.08;
   font-weight: 800;
   letter-spacing: -0.04em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 0;
 }
-#classes .rp-class span {
-  margin-top: 8px;
+#classes .rp-weapon {
+  margin-top: 5px;
   font-size: clamp(13px, 1.15vw, 16px);
   color: #ececf3;
   font-weight: 550;
 }
-#classes .rp-class b {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 14px;
-  margin-top: 18px;
-  font-weight: 680;
+#classes .rp-home-feedback {
+  align-self: flex-start;
+  position: relative;
+  z-index: 1;
+  margin: 2px 0 8px 5%;
+  min-height: 42px;
 }
-#classes .rp-class svg {
-  transition: transform 0.22s ease;
+#classes [role="group"] {
+  margin: 0;
+  color: #fff;
+  gap: 4px;
 }
-#classes .rp-class:focus-visible {
-  outline: 3px solid var(--red);
-  outline-offset: 3px;
+#classes [role="group"] > span {
+  background: transparent;
+  padding: 0;
+  gap: 5px;
+}
+#classes [role="group"] > span > span,
+#classes [role="group"] > span > button {
+  min-width: 44px;
+  height: 42px;
+  padding: 0 7px;
+  color: #f8f9ff;
+  border-radius: 10px;
+}
+#classes [role="group"] > span > span {
+  padding-left: 0;
+  color: #d5d7e2;
+  min-width: 36px;
+}
+#classes [role="group"] button:hover {
+  background: #ffffff26;
+}
+#classes [role="group"] button[aria-pressed="true"] {
+  background: #d41036;
+}
+#classes .rp-guide:focus-visible {
+  outline: none;
+}
+#classes .rp-guide:focus-visible:after {
+  outline: 3px solid #9cc7ff;
+  outline-offset: -4px;
+  border-radius: 15px;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  #classes .rp-class:hover img {
-    transform: scale(1.045);
-  }
-  #classes .rp-class:hover svg {
-    transform: translateX(5px);
+  #classes .rp-guide:hover img {
+    transform: scale(1.05);
   }
 }
 @media (max-width: 760px) {
   #classes .rp-cards {
     gap: 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    grid-auto-columns: minmax(174px, calc(50% - 5px));
+    scrollbar-width: thin;
   }
   #classes .rp-class {
-    height: clamp(178px, 51vw, 218px);
-    border-radius: 13px;
-    padding: 14px;
+    min-height: clamp(230px, 61vw, 265px);
+    border-radius: 14px;
+    scroll-snap-align: start;
+  }
+  #classes .rp-guide {
+    padding: 12px 12px 0;
     justify-content: flex-end;
   }
   #classes .rp-class img {
-    width: 115%;
+    width: 116%;
     right: -6%;
     top: 0;
     max-width: none;
   }
   #classes .rp-samurai img {
-    width: 134%;
+    width: 137%;
     right: -9%;
-    top: -2%;
+    top: -1%;
   }
   #classes .rp-class:before {
     background: linear-gradient(
       0deg,
-      #090a13 1%,
-      #080a13e3 20%,
-      #090d1877 40%,
-      transparent 68%
+      #090a13 10%,
+      #080a13ea 28%,
+      #090d1877 48%,
+      transparent 70%
     );
   }
   #classes .rp-class strong {
-    font-size: clamp(22px, 6vw, 28px);
+    font-size: clamp(21px, 6vw, 28px);
+    margin-top: 5px;
+    gap: 5px;
   }
-  #classes .rp-class span {
-    font-size: 13px;
+  #classes .rp-weapon {
+    font-size: 12px;
     margin-top: 4px;
   }
-  #classes .rp-class b {
-    position: absolute;
-    right: 12px;
-    bottom: 37px;
-    font-size: 0;
-    gap: 0;
+  #classes .rp-home-feedback {
+    margin: 0 0 3px 11px;
+  }
+  #classes [role="group"] > span {
+    gap: 3px;
+  }
+  #classes [role="group"] > span > span,
+  #classes [role="group"] > span > button {
+    padding: 0 4px;
+    font-size: 12px;
+    gap: 4px;
+    height: 44px;
+  }
+  #classes [role="group"] > span > span {
+    padding-left: 0;
+  }
+  #classes [role="group"] svg {
+    width: 15px;
   }
   #home #classes {
     margin: 18px 0 24px;
   }
   #classes .line {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 }
-@media (max-width: 360px) {
-  #classes .rp-class {
-    padding: 10px;
+@media (max-width: 370px) {
+  #home #classes .line h2 {
+    font-size: 19px;
   }
-  #classes .rp-class span {
+}
+
+@media(max-width:760px){
+  #home #classes .rp-home-feedback {
+    margin-left: 4px;
+    margin-right: 4px;
+    max-width: calc(100% - 8px);
+  }
+  #home #classes [role="group"] > span {
+    gap: 0;
+  }
+  #home #classes [role="group"] > span > span,
+  #home #classes [role="group"] > span > button,
+  #home #classes [role="group"] > span > a {
+    min-width: 39px;
+    padding: 0 3px;
+    gap: 3px;
     font-size: 12px;
   }
-  #classes .rp-class b {
-    right: 9px;
-    bottom: 32px;
+  #home #classes [role="group"] > span > span {
+    min-width: 30px;
+  }
+  #home #classes [role="group"] > span > button {
+    min-width: 42px;
+  }
+  #home #classes [role="group"] > span > a {
+    height: 44px;
+  }
+}
+#home #classes .rp-home-feedback [role="group"] > span {
+  flex-wrap: wrap;
+}
+#home #classes .rp-home-feedback [role="group"] {
+  max-width: 100%;
+}
+@media (max-width: 760px) {
+  #home #classes .rp-home-feedback [role="group"] > span {
+    row-gap: 0;
+  }
+  #home #classes .rp-home-feedback [role="group"] > span > button,
+  #home #classes .rp-home-feedback [role="group"] > span > a {
+    min-width: 41px;
   }
 }

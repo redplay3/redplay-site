@@ -5,7 +5,7 @@ import type {ReactNode} from "react";
 import { homeClasses } from "@/lib/portal/home-classes";
 import shell from "@/lib/portal/shell.json";
 import PortalBoot from "./portal-boot";
-import {PageFeedback} from "@/components/page-feedback";
+import {PageFeedback, HomeScores} from "@/components/page-feedback";
 
 type Item = { edition:string; category:string; slug:string; title:string; cover?:{src?:string}|null };
 
@@ -40,6 +40,7 @@ export default function Portal({children, articles=[], article, tools, reader=fa
       </section>)}
     </div>
     {!article && (!children || current==="/lineage-2/tests") && <div id="rp-footer-feedback"><PageFeedback pageKey={current}/></div>}
+    {!children && current==="/" && <HomeScores/>}
     <ReaderDock current={current}/>
     {tools && <ReaderTools>{tools}</ReaderTools>}
     <PortalBoot home={current==="/"} article={article} covers={covers}/>

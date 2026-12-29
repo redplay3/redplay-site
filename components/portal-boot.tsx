@@ -35,7 +35,7 @@ export default function PortalBoot({article,covers,home}:{home:boolean;covers:Re
     }
     Object.assign(window,{rpSite:{article,covers,defaultArticleCover,updateTheme,vote,snapshot,poll:calendar.poll}});
     const script=document.createElement("script");
-    script.src="/portal/magazine.js?v=12.8";script.id="redplay-edition";
+    script.src="/portal/magazine.js?v=12.11";script.id="redplay-edition";
     document.body.appendChild(script);
     return unsubscribe;
   },[article,covers]);

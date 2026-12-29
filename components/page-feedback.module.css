@@ -65,3 +65,7 @@
 :global(#rp-content) .bar button:hover:not(:disabled,[aria-pressed=true]){background:var(--line)}
 :global(#rp-content) .bar button[aria-pressed=true]{background:#cb1638;color:white}
 :global(#rp-content) .bar button:focus-visible{outline-color:var(--red)}
+.talk{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:48px;min-height:38px;padding-inline:9px;border-radius:10px;text-decoration:none;color:inherit;font-size:inherit}
+.talk:hover,.talk:focus-visible{color:#fff;background:#414558}
+.talk:focus-visible{outline:2px solid #ff3959}
+@media(max-width:740px){.talk{min-height:44px;padding-inline:6px}}
