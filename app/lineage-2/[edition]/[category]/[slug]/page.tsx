@@ -5,6 +5,7 @@ import magazinePaths from "@/lib/portal/paths.json";
 import type { Metadata } from "next";
 import { ArticleHeroCover } from "@/components/article-hero-cover";
 import { articleCoverUrl } from "@/lib/articles/cover";
+import { usesSoloTemplate } from "@/lib/articles/solo-2027";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ArrowUpRight, Bell, CalendarDays, ChevronRight, Clock3, Send, Video as Youtube } from "lucide-react";
@@ -148,6 +149,17 @@ export default async function PublishedArticlePage({ params }: { params: Promise
       },
     ],
   };
+
+  if (usesSoloTemplate(article)) {
+    const { default: SoloTemplate } = await import("@/components/solo-2027/template");
+    return <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}/>
+      <RememberEditionPreference edition={article.edition}/>
+      <SoloTemplate article={article} current={canonicalPath}>
+        <ArticleViewCount pageKey={canonicalPath} initialViews={initialViews}/>
+      </SoloTemplate>
+    </>;
+  }
 
   const tools = sections.flatMap(s=>s.blocks).filter(b=>b.type==="skill-catalog" || b.type==="attribute-tools");
   if (magazinePaths.includes(canonicalPath) && sections.length) {

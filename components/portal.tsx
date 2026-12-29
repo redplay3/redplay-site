@@ -30,7 +30,7 @@ export default function Portal({children, articles=[], article, tools, current="
       <div dangerouslySetInnerHTML={{__html:shell.slice(footerStart)}}/>
     </div> : <div id="rp-magazine" dangerouslySetInnerHTML={{__html:shell}}/>}
     <div id="rp-fallback" hidden={!!children}>
-      <h1>{article?.title || "Lineage 2 — публикации RedPlay"}</h1>
+      {!children && <h1>{article?.title || "Lineage 2 — публикации RedPlay"}</h1>}
       {articles.map(a=><p key={a.slug}><a href={`/lineage-2/${a.edition}/${a.category}/${a.slug}`}>{a.title}</a></p>)}
       {article && Array.isArray(article.content) && article.content.map((s,i)=><section key={i}>
         <h2>{s.label}</h2>{Array.isArray(s.blocks) && s.blocks.map((block:{text?:string}, j:number)=>

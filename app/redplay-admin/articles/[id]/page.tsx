@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArticleEditor } from "@/components/admin/article-editor";
 import { createClient } from "@/lib/supabase/server";
 import { AdminTopbar } from "@/components/admin/admin-topbar";
+import { soloPreviewPath, usesSoloTemplate } from "@/lib/articles/solo-2027";
 
 export default async function EditArticlePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -14,6 +15,15 @@ export default async function EditArticlePage({ params }: { params: Promise<{ id
   const { data: article } = await supabase.from("articles").select("*").eq("id", id).single();
   if (!article) notFound();
 
-  return <main className="admin-shell"><AdminTopbar/><div className="admin-wrap"><div className="admin-head"><div><h1>Редактирование</h1><p>Изменения сохраняются в истории, поэтому предыдущую версию можно будет восстановить.</p></div></div><ArticleEditor initial={article}/></div></main>;
+  return <main className="admin-shell"><AdminTopbar/><div className="admin-wrap">
+    <div className="admin-head">
+      <div><h1>Редактирование</h1><p>Изменения сохраняются в истории, поэтому предыдущую версию можно будет восстановить.</p></div>
+      {article.status === "draft" && usesSoloTemplate(article) &&
+        <a className="admin-primary" href={soloPreviewPath} target="_blank" rel="noopener noreferrer">
+          Посмотреть сохранённый черновик ↗
+        </a>}
+    </div>
+    <ArticleEditor initial={article}/>
+  </div></main>;
 }
 

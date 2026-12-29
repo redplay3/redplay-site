@@ -22,6 +22,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/redplay-admin/:path*"],
+  matcher: ["/redplay-admin/:path*", "/preview/solo-2027/saved"],
 };
 
