@@ -75,16 +75,16 @@ export default function SoloGuide({article, renderBlock, children}:{
         {article.cover.src===folder+"cover.webp" && <source media="(max-width:650px)" srcSet={folder+"cover-mobile.webp"}/>}
         <img src={article.cover.src} width="1526" height="505" alt={article.cover.alt} fetchPriority="high"/>
       </picture>
-      <header className="sg-title">
+      <div className="sg-title">
         <div><h1>{article.title.replace("Lineage 2 Main","Lineage\u00a02\u00a0Main")}</h1>
-          <p>RedPlay · {article.date} · {article.minutes} мин</p>
+          <p><span className="sg-author">RedPlay</span> · {article.date} · {article.minutes} мин</p>
         </div>
         <div><p>{article.description}</p>
           <a className="sg-action" href="#pick-solo">Подобрать класс ↓</a>
           <a href="#solo-rating">Сравнить классы</a>
           <a className="sg-jump" href="#solo-tiers">Тир на 40 профессий</a>
         </div>
-      </header>
+      </div>
       <Picker destinations={destinations}/>
       {start && <section id={start.id} className="sg-lead"><h2>{start.label==="Быстрый выбор"?"Варг, ФС или Самурай?":start.label}</h2><div>
         {blocks(start.blocks.filter(b=>b.id!=="start-2"||b.type!=="table"))}
