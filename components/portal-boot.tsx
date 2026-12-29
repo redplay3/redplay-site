@@ -5,9 +5,10 @@ import {createPublicClient} from "@/lib/supabase/public";
 import {request as vote} from "./page-feedback";
 import {subscribeToTheme, updateTheme} from "./theme-provider";
 import {articleCoverUrl,defaultArticleCover} from "@/lib/articles/cover";
+import HomeOnline from "./home-online";
 import calendar from "@/lib/portal/calendar.json";
 
-export default function PortalBoot({article,covers}:{covers:Record<string,string>;article?:{title:string;content:unknown;updated?:string}}){
+export default function PortalBoot({article,covers,home}:{home:boolean;covers:Record<string,string>;article?:{title:string;content:unknown;updated?:string}}){
   useEffect(()=>{
     // Resolve bookmarks from the retired homepage before mounting the magazine.
     if(location.pathname==="/" && location.hash==="#pulse"){
@@ -34,9 +35,9 @@ export default function PortalBoot({article,covers}:{covers:Record<string,string
     }
     Object.assign(window,{rpSite:{article,covers,defaultArticleCover,updateTheme,vote,snapshot,poll:calendar.poll}});
     const script=document.createElement("script");
-    script.src="/portal/magazine.js?v=12.2";script.id="redplay-edition";
+    script.src="/portal/magazine.js?v=12.3";script.id="redplay-edition";
     document.body.appendChild(script);
     return unsubscribe;
   },[article,covers]);
-  return null;
+  return home ? <HomeOnline/> : null;
 }

@@ -169,7 +169,7 @@ export default async function PublishedArticlePage({ params }: { params: Promise
       <ArticleHeroCover src={cover} alt={article.cover?.alt || article.title}/><div className="article-hero-shade"/>
       <div className="relative z-10 mx-auto flex min-h-[600px] max-w-[1460px] items-end px-4 pb-12 pt-28 sm:px-6 lg:px-8 lg:pb-14"><div className="w-full min-w-0 max-w-5xl">
         <div className="article-hero-copy">
-          <div className="article-breadcrumb"><a href="/">Главная</a><ChevronRight size={14}/><a href={categoryPath}>{edition}</a><ChevronRight size={14}/><a href={categoryPath}>{category}</a></div>
+          <div className="article-breadcrumb"><a href="/lineage-2/publications">Публикации</a><ChevronRight size={14}/><a href={"/lineage-2/"+article.edition}>{edition}</a><ChevronRight size={14}/><a href={categoryPath}>{category}</a></div>
           <div className="flex flex-wrap items-center gap-3"><span className="article-label">{article.label || category}</span><span className="article-meta"><CalendarDays size={14}/> {formatDate(article.published_at)}</span><span className="article-meta"><Clock3 size={14}/> {formatReadingTime(articleReadingMinutes(sections))}</span><ArticleViewCount pageKey={canonicalPath} initialViews={initialViews}/></div>
           <h1><span>{article.title}</span></h1><p className="article-deck">{article.description}</p>
         </div>

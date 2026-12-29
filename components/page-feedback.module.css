@@ -58,3 +58,10 @@
 }
 @media(prefers-reduced-motion:reduce) { .bar button { transition:none; } }
 
+
+:global(#rp-content) .bar{background:var(--s);color:var(--ink);border-radius:10px}
+:global(#rp-content) .views{color:var(--ink)}
+:global(#rp-content) .bar button{border-radius:8px}
+:global(#rp-content) .bar button:hover:not(:disabled,[aria-pressed=true]){background:var(--line)}
+:global(#rp-content) .bar button[aria-pressed=true]{background:#cb1638;color:white}
+:global(#rp-content) .bar button:focus-visible{outline-color:var(--red)}

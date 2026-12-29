@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, FlaskConical, MapPinned, Swords } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import FeedCover from "../feed-cover";
+import { youtubeVideoId } from "@/lib/tests/video";
 import type { TestEdition, TestKind, TestRecord } from "@/lib/tests/types";
 import styles from "@/app/lineage-2/tests/tests.module.css";
 
@@ -26,22 +28,19 @@ export function TestsCatalog({ tests }: { tests: TestRecord[] }) {
     <div className={styles.filters} role="group" aria-label="Фильтр тестов">
       {filters.map((item) => <button key={item.id} type="button" className={filter === item.id ? styles.activeFilter : ""} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}
     </div>
-    <div className={styles.catalogGrid}>
-      {visible.map((test) => <a className={styles.testCard} href={`/lineage-2/tests/${test.slug}`} key={test.id}>
-        <div className={styles.cardTop}>
-          <div className={styles.cardBadges}><span className={styles.testNumber}><FlaskConical size={15}/>{test.number}</span><span className={`${styles.editionBadge} ${test.edition === "main" ? styles.editionMain : styles.editionEssence}`}>{editionLabels[test.edition]}</span></div>
-          <span className={test.status === "published" ? styles.publishedBadge : styles.draftBadge}>
-            {test.status === "published" ? "Опубликовано" : "Черновик"}
-          </span>
-        </div>
-        <div className={styles.cardIcon}>{test.kind === "class-comparison" ? <Swords/> : <MapPinned/>}</div>
-        <p className={styles.cardQuestion}>{test.question}</p>
-        <h2>{test.shortTitle}</h2>
-        <p className={styles.cardAnswer}>{test.answer}</p>
-        <div className={styles.cardMeta}><span>{test.sampleLabel}</span><span>{test.kind === "class-comparison" ? "Класс vs класс" : "Локация vs локация"}</span></div>
-        <div className={styles.cardDecision}><small>Помогает решить</small><strong>{test.decisions.map((item) => item.choice).join(" / ")}</strong></div>
-        <span className={styles.openTest}>Открыть тест <ArrowRight size={16}/></span>
-      </a>)}
+    <div className={styles.testList}>
+      {visible.map((test,i) => {
+        const video=youtubeVideoId(test.video.url);
+        return <a className={styles.testRow} href={`/lineage-2/tests/${test.slug}`} key={test.id}>
+          <FeedCover src={video?`https://i.ytimg.com/vi/${video}/hqdefault.jpg`:"/game-essence.webp"} first={i===0}/>
+          <div>
+            <div className={styles.testInfo}><span>{editionLabels[test.edition]}</span>{test.sampleLabel}</div>
+            <h2>{test.shortTitle}</h2>
+            <p>{test.question}</p>
+            <span className={styles.testAction}>Смотреть замеры <ChevronRight size={16}/></span>
+          </div>
+        </a>;
+      })}
     </div>
   </>;
 }

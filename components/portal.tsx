@@ -22,7 +22,7 @@ export default function Portal({children, articles=[], article, tools, current="
   return <>
     {/* Isolate magazine styles from the editor and standalone game tools. */}
     {/* eslint-disable-next-line @next/next/no-css-tags */}
-    <link rel="stylesheet" href="/portal/magazine.css?v=12.2" />
+    <link rel="stylesheet" href="/portal/magazine.css?v=12.3" />
     <div id="consent-position"/>
     {children ? <div id="rp-magazine" className="rp-standalone">
       <div dangerouslySetInnerHTML={{__html:auxiliaryShell}}/>
@@ -40,6 +40,6 @@ export default function Portal({children, articles=[], article, tools, current="
     {!article && !children && <div id="rp-footer-feedback"><PageFeedback pageKey={current}/></div>}
     <ReaderDock current={current}/>
     {tools && <ReaderTools>{tools}</ReaderTools>}
-    <PortalBoot article={article} covers={covers}/>
+    <PortalBoot home={current==="/"} article={article} covers={covers}/>
   </>;
 }

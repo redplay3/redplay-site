@@ -280,7 +280,7 @@ function chart(j=0){
 function openPanel(which){if(smartPanel(which))return;
  if(which==='publications'){if(dlg.open)dlg.close();go('publications');return}if(which==='tests'){dlg.className='tests';$('dialogbody').replaceChildren($('test'));if(!dlg.open)dlg.showModal();return}if($('test')&&$('dialogbody').contains($('test')))$('park').append($('test'));const body=$('dialogbody');dlg.className=which;dlg.scrollTop=0;
  if(which==='videos'){openCinema();return}if(which==='menu'){
- body.innerHTML='<h2>RedPlay</h2>'+document.querySelector('nav').innerHTML+'<button data-rp="settings">Моя Lineage 2</button><button data-open="saved">Сохранённое</button><button id="swap">Сменить тему</button>';
+ body.innerHTML='<h2>RedPlay</h2>'+document.querySelector('header nav').innerHTML+'<a href="/lineage-2/online">Онлайн серверов</a><button data-rp="settings">Моя Lineage 2</button><button data-open="saved">Сохранённое</button><button id="swap">Сменить тему</button>';
  $('swap').onclick=e=>{e.preventDefault();$('theme').click();dlg.close()};
  }else if(which==='bonus'){giftPanel(body,edition===2?1:edition===4?2:0);
 
@@ -746,7 +746,7 @@ function personalHome(){
 function settings(){
  modalBody('myL2',`<div class="rpBanner"><small>REDPLAY</small><h2>Моя Lineage 2</h2><span>${prefs.edition?clean(profileName()):'Выбери, что появится на главной'}</span></div>
  <form id="settingsForm" class="rpForm"><fieldset><legend>Версия игры</legend><div class="segments">${editions.map((x,i)=>`<label><input type="radio" name="edition" value="${i}" ${prefs.edition===i?'checked':''}><span>${x}</span></label>`).join('')}</div></fieldset>
- <div class="rpFields"><label>Сервер<input name="server" list="servers" autocomplete="off" maxlength="38" placeholder="Например, Руна" value="${clean(prefs.server)}"></label><label>Класс<input name="hero" list="classes" autocomplete="off" maxlength="42" placeholder="Например, Самурай" value="${clean(prefs.hero)}"></label></div>
+ <div class="rpFields"><label>Сервер<input name="server" list="servers" autocomplete="off" maxlength="38" placeholder="Руна" value="${clean(prefs.server)}"></label><label>Класс<input name="hero" list="classes" autocomplete="off" maxlength="42" placeholder="Самурай" value="${clean(prefs.hero)}"></label></div>
  <datalist id="servers"></datalist><datalist id="classes"></datalist>
  <fieldset><legend>Уведомления</legend><label class="rpToggle"><input type="checkbox" name="patches" ${prefs.patches?'checked':''}>Патчноуты и выход обновлений</label><label class="rpToggle"><input type="checkbox" name="ends" ${prefs.ends?'checked':''}>За 3 дня до конца события</label></fieldset>
  <p role="alert"></p><button class="rpPrimary">Применить</button></form>

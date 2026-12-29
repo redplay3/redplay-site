@@ -54,3 +54,48 @@
 .scenarioCard:target{outline:2px solid var(--mag-accent)}
 .scenarioHead .metricJump{display:inline-block;padding-block:7px;color:var(--red);font-size:14px;font-weight:650}
 .scenarioHead .metricJump:hover{text-decoration:underline}
+
+/* Use the same article index and reading surfaces as the rest of the magazine. */
+:global(#rp-content) .page{background:var(--paper);color:var(--ink);min-height:70vh}
+.page .catalogHero,.page .detailHero{background:var(--paper);color:var(--ink)}
+.page .catalogHero:before,.page .detailHero:before{display:none}
+.page .catalogHeroInner,.page .catalogWrap,.page .detailHeroInner{width:min(1040px,92%);margin:auto;padding:0}
+.page .catalogHero .catalogHeroInner,.page .detailHeroInner{padding:32px 0 0}
+.page .catalogHero .catalogHeroInner h1,.page .detailHero .detailHeroInner h1{margin:0;color:var(--ink);font-size:clamp(32px,4vw,48px);line-height:1.12;letter-spacing:-.04em;font-weight:750}
+.page .catalogHero .catalogHeroInner p,.page .detailHeroInner>p{color:var(--mag-caption);font-size:17px;line-height:1.45;margin:10px 0}
+.page .catalogSection{padding:4px 0 10px;background:var(--paper)}
+.page .filters{padding:0;gap:10px 20px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.page .filters button{padding:8px 0 10px;border:none;border-bottom:3px solid transparent;color:var(--mag-caption);font-size:15px;background:transparent;border-radius:0;font-weight:600;box-shadow:none}
+.page .filters button[aria-pressed=true]{color:var(--ink);border-color:var(--red)}
+.page .filters button:hover,.testRow:hover h2{color:var(--red)}
+.testList{display:grid}
+.testRow{display:grid;grid-template-columns:clamp(200px,24vw,314px) minmax(0,1fr);gap:26px;align-items:center;padding:24px 0}
+.testRow+.testRow{border-top:1px solid var(--line)}
+.testRow img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+.testInfo{display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px;font-size:14px;color:var(--mag-caption)}
+.testInfo span{color:var(--red);font-weight:650;text-transform:none}
+.testRow h2{font-size:clamp(21px,2.2vw,28px);letter-spacing:-.03em;line-height:1.14;margin:6px 0;color:var(--ink)}
+.testRow p{font-size:16px;line-height:1.45;color:var(--mag-caption)}
+.testAction{display:inline-flex;align-items:center;gap:6px;color:var(--red);font-weight:650;font-size:14px;margin-top:9px}
+.page .detailHeroInner .breadcrumb,.page .detailHeroInner .breadcrumb a{color:var(--red);font-size:14px;font-weight:600}
+.page .detailHeroInner .heroMeta{margin:16px 0;flex-wrap:wrap;gap:7px}
+.page .detailHeroInner .heroMeta>span{color:var(--ink);font-size:14px;background:var(--s);border:0;letter-spacing:0;font-weight:600;text-transform:none}
+.page .detailHeroInner .heroAnswer{color:var(--ink);background:var(--s);margin:16px 0 0;padding:18px 20px;gap:9px;border-radius:8px}
+.page .detailHeroInner .heroAnswer strong{color:var(--ink);font-size:17px;font-weight:600;line-height:1.45}
+.page .detailHeroInner .heroAnswer small{color:var(--red);font-size:14px;text-transform:none;letter-spacing:0}
+.page .detailLayout{max-width:1100px;padding-top:32px}
+.page .contentSection{margin-top:40px}
+.page .sectionIntro h2{font-size:clamp(24px,2.5vw,32px);line-height:1.16;letter-spacing:-.03em}
+.page .sectionIntro p,.page .methodGrid p{font-size:16px;line-height:1.5;color:var(--mag-caption)}
+.page .decisionPanel,.page .metricBlock{border-radius:14px;box-shadow:none;border:1px solid var(--line)}
+@media(max-width:700px){
+ .page .catalogHeroInner,.page .catalogWrap,.page .detailHeroInner{width:calc(100% - 32px)}
+ .page .catalogHero .catalogHeroInner,.page .detailHeroInner{padding-top:18px}
+ .page .catalogHero .catalogHeroInner h1,.page .detailHero .detailHeroInner h1{font-size:30px}
+ .page .catalogHero .catalogHeroInner p{font-size:16px;margin-top:6px}
+ .page .filters{justify-content:space-between;gap:5px}
+ .page .filters button{font-size:clamp(12px,3.7vw,14px);min-height:44px}
+ .testRow{grid-template-columns:minmax(0,1fr);gap:12px;padding:20px 0}
+ .testInfo,.page .detailHeroInner .heroMeta>span{font-size:13px}
+ .page .detailHeroInner .heroAnswer{padding:14px}
+}

@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- RedPlay initializes the magazine once per document. */
+import { youtubeVideoId } from "@/lib/tests/video";
 import Portal from "@/components/portal";
 import { PageFeedback } from "@/components/page-feedback";
 import Image from "next/image";
@@ -20,20 +21,6 @@ const editionLabels: Record<TestEdition, string> = {
   main: "MAIN",
   "essence-special": "ESSENCE · SPECIAL",
 };
-
-function youtubeVideoId(value?: string) {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    if (url.hostname === "youtu.be") return url.pathname.split("/").filter(Boolean)[0] || null;
-    if (["youtube.com", "www.youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(url.hostname)) {
-      return url.searchParams.get("v") || url.pathname.match(/\/(?:embed|shorts|live)\/([^/?#]+)/)?.[1] || null;
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
 
 function formatValue(value: number | null, metric: "xp" | "adena") {
   if (value === null) return "Нет исходных данных";
@@ -66,7 +53,7 @@ export function TestDetail({ test }: { test: TestRecord }) {
   return <Portal current={"/lineage-2/tests/"+test.slug}><main className={styles.page}>
 
     <section className={styles.detailHero}><div className={styles.detailHeroInner}>
-      <div className={styles.breadcrumb}><a href="/">Главная</a><ChevronRight size={13}/><a href="/lineage-2/tests">RedPlay Tests</a><ChevronRight size={13}/><span>{test.number}</span></div>
+      <div className={styles.breadcrumb}><a href="/">Главная</a><ChevronRight size={13}/><a href="/lineage-2/tests">Тесты</a></div>
       <div className={styles.heroMeta}><span><FlaskConical size={15}/>{test.number}</span><span className={`${styles.editionBadge} ${test.edition === "main" ? styles.editionMain : styles.editionEssence}`}>{editionLabels[test.edition]}</span><span><Clock3 size={15}/>{test.sampleLabel}</span></div>
       <h1>{test.title}</h1>
       <p>{test.question}</p>
@@ -87,7 +74,7 @@ export function TestDetail({ test }: { test: TestRecord }) {
         </section>
 
         <section id="method" className={styles.contentSection}>
-          <div className={styles.sectionIntro}><span>02 · Методика</span><h2>Что именно сравнивали</h2><p>Здесь отделены условия эксперимента от красивых, но бесполезных процентов.</p></div>
+          <div className={styles.sectionIntro}><span>02 · Методика</span><h2>Что именно сравнивали</h2><p>Условия охоты и длительность каждой серии.</p></div>
           <div className={styles.evidenceLegend}><EvidenceBadge kind="measurement"/><EvidenceBadge kind="calculation"/><EvidenceBadge kind="interpretation"/></div>
           <div className={styles.methodGrid}>{test.method.map((item, index) => <div key={item}><span>{String(index + 1).padStart(2, "0")}</span><p>{item}</p></div>)}</div>
           <div className={styles.entityLinks}><Link2 size={17}/><div>{test.relations.map((ref) => <span key={`${ref.type}-${ref.id}`}><small>{ref.type === "class" ? "Класс" : "Локация"}</small>{ref.name}</span>)}</div></div>
@@ -95,7 +82,7 @@ export function TestDetail({ test }: { test: TestRecord }) {
         </section>
 
         <section id="results" className={styles.contentSection}>
-          <div className={styles.sectionIntro}><span>03 · Результаты</span><h2>Опыт и адена отвечают на разные вопросы</h2><p>Все значения «в час» — нормализация короткого замера, а не запись полного часа охоты.</p></div>
+          <div className={styles.sectionIntro}><span>03 · Результаты</span><h2>Опыт и адена за час</h2><p>Показатели пересчитаны на час. Длительность замера указана над каждым графиком.</p></div>
           <div className={styles.metricBlock}><div className={styles.metricHead}><div><Target size={20}/><span><small>Темп прокачки</small><strong>Опыт / час</strong></span></div><EvidenceBadge kind="calculation"/></div><ResultBars test={test} metric="xp"/></div>
           <div className={styles.metricBlock}><div className={styles.metricHead}><div><Database size={20}/><span><small>Валовая экономика</small><strong>Адена / час</strong></span></div><EvidenceBadge kind="calculation"/></div><ResultBars test={test} metric="adena"/></div>
         </section>
@@ -113,7 +100,7 @@ export function TestDetail({ test }: { test: TestRecord }) {
         </section>}
 
         <section id="fit" className={styles.contentSection}>
-          <div className={styles.sectionIntro}><span>05 · Применимость</span><h2>Насколько это похоже на ваш случай</h2><p>Чем больше совпадений, тем полезнее тест как ориентир. Это не калькулятор гарантированного результата.</p></div>
+          <div className={styles.sectionIntro}><span>05 · Применимость</span><h2>Что влияет на результат</h2><p>Чем больше совпадений, тем полезнее тест как ориентир. Это не калькулятор гарантированного результата.</p></div>
           <div className={styles.fitList}>{test.applicability.map((item) => <div key={item}><Check size={17}/><span>{item}</span></div>)}</div>
         </section>
 
