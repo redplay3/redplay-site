@@ -6,3 +6,10 @@
 .notice button{flex:1;border:1px solid #616373;background:#292c38;color:#fff;font-weight:650;border-radius:8px;min-height:42px}
 .notice button:hover{background:#434659;text-decoration:none}
 @media(max-width:760px){.notice{bottom:calc(10px + env(safe-area-inset-bottom))}:global(body.bonus-offer-visible) .notice{bottom:calc(var(--bonus-mobile-prompt-height,5rem) + 12px + env(safe-area-inset-bottom))}}
+
+.inlineNotice{background:#20212b;color:#eef0f6;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 24px;padding:7px 16px;font:14px/1.35 "Segoe UI",sans-serif}
+.inlineNotice p{margin:0}
+.inlineNotice div{display:flex;gap:10px}
+.inlineNotice button{display:block;padding:0 15px;min-height:36px;border-radius:7px;background:#333643;border:1px solid #606577;color:#fff;font-weight:600}
+.inlineNotice button:hover{background:#444959}
+@media(max-width:720px){.inlineNotice{font-size:13px;text-align:center;padding:8px 16px}.inlineNotice button{min-height:40px}.notice{bottom:calc(72px + env(safe-area-inset-bottom))}}

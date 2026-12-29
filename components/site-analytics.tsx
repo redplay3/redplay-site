@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import css from "./site-analytics.module.css";
 
@@ -114,12 +115,14 @@ export default function SiteAnalytics() {
     if (value === "no" && started) location.reload();
   }
   if (!choice || !allowedPath(path)) return null;
+  const position = choice==="ask" ? document.getElementById("consent-position") : null;
+  const notice = <section className={position ? css.inlineNotice : css.notice} aria-label="Аналитика сайта">
+    <p>Разрешить cookie Google Аналитики для статистики посещений RedPlay?</p>
+    <div><button type="button" onClick={() => choose("no")}>Отказаться</button>
+    <button type="button" onClick={() => choose("yes")}>Разрешить</button></div>
+  </section>;
   return <div className={css.preferences}>
     <button type="button" onClick={() => setSettings(true)}>Настройки аналитики</button>
-    {(choice === "ask" || settings) && <section className={css.notice} aria-label="Аналитика сайта">
-      <p>Разрешить Google Аналитике использовать cookie, чтобы мы видели, какие статьи читают и откуда приходят на RedPlay?</p>
-      <div><button type="button" onClick={() => choose("no")}>Отказаться</button>
-      <button type="button" onClick={() => choose("yes")}>Разрешить</button></div>
-    </section>}
+    {(choice === "ask" || settings) && (position ? createPortal(notice,position) : notice)}
   </div>;
 }

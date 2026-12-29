@@ -1,5 +1,6 @@
 "use client";
 
+import {articleCoverUrl,defaultArticleCover} from "@/lib/articles/cover";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -49,9 +50,8 @@ function fromLocation(): Filters {
   return { q: params.get("q") || "", edition: editions.some(e => e.value === ed) ? ed : "all", category: articleCategories.some(c => c.value === category) ? category : "all" };
 }
 function Cover({ article, variant }: { article: CatalogArticle; variant: "lead" | "side" | "row" }) {
-  const fallback = `/game-${article.edition === "special-project" ? "special" : article.edition}.webp`;
   const [failed, setFailed] = useState(false);
-  const src = !failed && article.cover?.src ? article.cover.src : fallback;
+  const src = failed ? defaultArticleCover : articleCoverUrl(article.cover);
   const sizes = variant === "lead"
     ? "(max-width: 700px) calc(100vw - 36px), (max-width: 1050px) 55vw, 800px"
     : variant === "side"
@@ -126,4 +126,3 @@ export function PublicationsCatalog({ articles }: { articles: CatalogArticle[] }
     </section>
   </>;
 }
-

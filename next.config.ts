@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/news/:key", destination: "/#news/:key", permanent: false },
       {
         source: "/publications/main-replica",
         destination: "/lineage-2/main/updates/replica",

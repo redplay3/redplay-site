@@ -3,7 +3,8 @@ import magazinePaths from "@/lib/portal/paths.json";
 /* eslint-disable @next/next/no-img-element -- game CTA art remains a CSS-positioned decorative image; hero LCP images use next/image. */
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import { ArticleHeroCover } from "@/components/article-hero-cover";
+import { articleCoverUrl } from "@/lib/articles/cover";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ArrowLeft, ArrowUpRight, Bell, CalendarDays, ChevronRight, Clock3, Send, Video as Youtube } from "lucide-react";
@@ -80,7 +81,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const titleSource = article.seo?.title?.trim() || article.title;
   const title = /redplay/i.test(titleSource) ? titleSource : articleSeoTitle(titleSource, article.edition);
   const description = article.seo?.description?.trim() || article.description;
-  const cover = article.cover?.src || fallbackCovers[article.edition];
+  const cover = articleCoverUrl(article.cover);
   const keywords = [...new Set([...(article.seo?.keywords || []), ...(article.tags || []), ...editionSeo[article.edition].keywords, ...categorySeo[article.category].keywords])];
   return {
     title: { absolute: title },
@@ -114,7 +115,7 @@ export default async function PublishedArticlePage({ params }: { params: Promise
   const taggedTargets = (article.tags || []).filter((tag) => tag === "Essence" || tag === "Special Project");
   const articleTargets: ArticleEdition[] = article.edition === "main" ? ["main"] : taggedTargets.length ? taggedTargets.map((tag) => tag === "Essence" ? "essence" : "special-project") : [article.edition];
   const audienceTargets = articleTargets.filter((target): target is "essence" | "special-project" => target !== "main");
-  const cover = article.cover?.src || fallbackCovers[article.edition];
+  const cover = articleCoverUrl(article.cover);
   const toc = sections.map((section) => ({ id: section.id, label: section.label }));
   const canonicalPath = `/lineage-2/${article.edition}/${article.category}/${article.slug}`;
   const initialViews = await getArticleViewCount(canonicalPath);
@@ -149,10 +150,12 @@ export default async function PublishedArticlePage({ params }: { params: Promise
     ],
   };
 
-  if (magazinePaths.includes(canonicalPath) && sections.length && !sections.some(s=>s.blocks.some(b=>["skill-catalog","attribute-tools"].includes(b.type)))) {
+  const tools = sections.flatMap(s=>s.blocks).filter(b=>b.type==="skill-catalog" || b.type==="attribute-tools");
+  if (magazinePaths.includes(canonicalPath) && sections.length) {
     return <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}/>
-      <Portal current={canonicalPath} article={{title:article.title,content:sections}}/>
+      <Portal current={canonicalPath} article={{title:article.title,content:sections,updated:article.updated_at,cover:article.cover}}
+        tools={tools.length ? <ArticleBlockRenderer blocks={tools}/> : undefined}/>
     </>;
   }
 
@@ -172,8 +175,7 @@ export default async function PublishedArticlePage({ params }: { params: Promise
     </div></header>
 
     <section className="article-hero">
-      <Image src={cover} alt="" className="article-hero-backdrop" aria-hidden="true" fill sizes="100vw" priority/>
-      <Image src={cover} alt={article.cover?.alt || article.title} className="article-hero-image" fill sizes="(max-width: 1500px) 100vw, 82vw" priority/><div className="article-hero-shade"/>
+      <ArticleHeroCover src={cover} alt={article.cover?.alt || article.title}/><div className="article-hero-shade"/>
       <div className="relative z-10 mx-auto flex min-h-[600px] max-w-[1460px] items-end px-4 pb-12 pt-28 sm:px-6 lg:px-8 lg:pb-14"><div className="w-full min-w-0 max-w-5xl">
         <div className="article-hero-copy">
           <div className="article-breadcrumb"><Link href="/">Главная</Link><ChevronRight size={14}/><Link href={categoryPath}>{edition}</Link><ChevronRight size={14}/><Link href={categoryPath}>{category}</Link></div>
@@ -209,4 +211,3 @@ export default async function PublishedArticlePage({ params }: { params: Promise
     <footer className="article-footer"><div className="mx-auto flex max-w-[1500px] flex-col gap-5 px-4 py-9 text-sm text-white/38 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"><div className="flex items-center gap-3"><span className="redplay-mark small">R</span><strong className="text-white">REDPLAY</strong><span>Игровой портал</span></div><div className="flex gap-5"><a href="https://www.youtube.com/@iRedP" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://t.me/redplay2022" target="_blank" rel="noopener noreferrer">Telegram</a></div><p>Lineage II – товарный знак NCSOFT.</p></div></footer>
   </main>;
 }
-
