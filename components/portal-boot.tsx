@@ -3,11 +3,13 @@
 import {useEffect} from "react";
 import {createPublicClient} from "@/lib/supabase/public";
 import {request as vote} from "./page-feedback";
+import {subscribeToTheme, updateTheme} from "./theme-provider";
 import calendar from "@/lib/portal/calendar.json";
 
 export default function PortalBoot({article}:{article?:{title:string;content:unknown}}){
   useEffect(()=>{
-    if(document.getElementById("redplay-edition")) return;
+    const unsubscribe = subscribeToTheme(() => window.dispatchEvent(new Event("rp:theme")));
+    if(document.getElementById("redplay-edition")) return unsubscribe;
     const client=createPublicClient();
     async function snapshot(){
       if (!client) throw Error();
@@ -19,10 +21,11 @@ export default function PortalBoot({article}:{article?:{title:string;content:unk
       if(!news.data||!week.data||!articles.data) throw Error();
       return {news:news.data,week:week.data,articles:articles.data,events:calendar.events,time:Date.now(),reviews:{},cover:null,videoTime:Math.floor(Date.now()/1800000)};
     }
-    Object.assign(window,{rpSite:{article,vote,snapshot,poll:calendar.poll}});
+    Object.assign(window,{rpSite:{article,updateTheme,vote,snapshot,poll:calendar.poll}});
     const script=document.createElement("script");
-    script.src="/portal/magazine.js?v=11";script.id="redplay-edition";
+    script.src="/portal/magazine.js?v=11.1";script.id="redplay-edition";
     document.body.appendChild(script);
+    return unsubscribe;
   },[article]);
   return null;
 }

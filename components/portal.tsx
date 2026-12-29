@@ -10,7 +10,7 @@ export default function Portal({articles=[], article, current="/"}:{
   return <>
     {/* Isolate magazine styles from the editor and standalone game tools. */}
     {/* eslint-disable-next-line @next/next/no-css-tags */}
-    <link rel="stylesheet" href="/portal/magazine.css?v=11" />
+    <link rel="stylesheet" href="/portal/magazine.css?v=11.1" />
     <div id="rp-magazine" dangerouslySetInnerHTML={{__html:shell}}/>
     <div id="rp-fallback">
       <h1>{article?.title || "Lineage 2 — публикации RedPlay"}</h1>

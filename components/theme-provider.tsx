@@ -42,6 +42,7 @@ function applyTheme(mode: ThemeMode, pathname: string): ResolvedTheme {
 
 function readMode(): ThemeMode {
   const storedMode = window.localStorage.getItem(STORAGE_KEY);
+  if (!storedMode && window.localStorage.getItem("redplay:portal:dark") === "true") return "dark";
   if (storedMode === "system") return "auto";
   return isThemeMode(storedMode) ? storedMode : "auto";
 }
@@ -53,7 +54,7 @@ function themeSnapshot() {
   return `${mode}:${resolved}`;
 }
 
-function subscribeToTheme(listener: () => void) {
+export function subscribeToTheme(listener: () => void) {
   let boundaryTimer = 0;
   const handleThemeChange = () => listener();
   const syncAutomaticTheme = () => {
@@ -67,24 +68,29 @@ function subscribeToTheme(listener: () => void) {
       scheduleNextBoundary();
     }, nextThemeBoundaryDelay());
   };
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    applyTheme(readMode(), window.location.pathname);
+    listener();
+  };
   const handleVisibilityChange = () => {
     if (!document.hidden) syncAutomaticTheme();
   };
   scheduleNextBoundary();
   window.addEventListener(CHANGE_EVENT, handleThemeChange);
   window.addEventListener("focus", syncAutomaticTheme);
-  window.addEventListener("storage", syncAutomaticTheme);
+  window.addEventListener("storage", handleStorage);
   document.addEventListener("visibilitychange", handleVisibilityChange);
   return () => {
     window.clearTimeout(boundaryTimer);
     window.removeEventListener(CHANGE_EVENT, handleThemeChange);
     window.removeEventListener("focus", syncAutomaticTheme);
-    window.removeEventListener("storage", syncAutomaticTheme);
+    window.removeEventListener("storage", handleStorage);
     document.removeEventListener("visibilitychange", handleVisibilityChange);
   };
 }
 
-function updateTheme(mode: ThemeMode) {
+export function updateTheme(mode: ThemeMode) {
   window.localStorage.setItem(STORAGE_KEY, mode);
   applyTheme(mode, window.location.pathname);
   window.dispatchEvent(new Event(CHANGE_EVENT));

@@ -240,8 +240,16 @@ function openPanel(which){if(smartPanel(which))return;
  }
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;$('q')?.focus()
 }
-function theme(dark){document.documentElement.classList.toggle('dark',dark);$('theme').innerHTML=I(dark?'Sun':'Moon');set('dark',dark)}
-$('theme').onclick=()=>theme(!document.documentElement.classList.contains('dark'));
+function paintTheme(){
+ const dark=document.documentElement.dataset.theme==='dark';
+ const button=$('theme');
+ if(!button)return;
+ button.innerHTML=I(dark?'Sun':'Moon');
+ button.title=dark?'Включить светлую тему':'Включить тёмную тему';
+ button.setAttribute('aria-label',button.title)
+}
+window.addEventListener('rp:theme',paintTheme);
+$('theme').onclick=()=>window.rpSite.updateTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 $('close').onclick=()=>dlg.close();
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,a');if(b?.dataset.rp)return;if(!b)return;const t=b.dataset;
@@ -255,7 +263,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(!dlg.open&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)&&e.key==='/'){e.preventDefault();openPanel('all')}});
 $('test').insertAdjacentHTML('beforeend',directory.slice(-3).map(x=>'<a class="testlink" href="'+site+x.path+'">'+x.title+I('ChevronRight')+'</a>').join(''));
-initPlayer();theme(!!get('dark'));chart();
+initPlayer();paintTheme();chart();
 
 
 

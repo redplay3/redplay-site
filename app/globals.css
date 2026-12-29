@@ -366,3 +366,34 @@ html[data-theme="dark"] .telegram-callout p{color:#bdd7e4}
 
 @media(max-width:1000px){.latest-entry-image{left:5%!important;width:95%!important;object-position:62% 50%}.latest-entry-title{font-size:clamp(2.7rem,6.2vw,4.5rem)}}
 @media(max-width:760px){.latest-entry-image{left:0!important;width:100%!important;opacity:.68;object-position:68% 38%;mask-image:none;-webkit-mask-image:none}.latest-entry-shade{background:linear-gradient(0deg,#080a0fff 0%,#080a0ff0 62%,#080a0f83 100%),linear-gradient(90deg,#080a0fc9,transparent)}.latest-entry-title{font-size:clamp(2.25rem,11vw,3.5rem);-webkit-line-clamp:5}.latest-entry-description{-webkit-line-clamp:3}}
+
+/* Keep the article tools and edition pages legible on their own surfaces. */
+:root{
+  --rp-reading-caption:#515969;
+  --rp-reading-link:#b71131;
+  --rp-reading-action:#c91434;
+}
+html[data-theme="dark"]{
+  --rp-reading-caption:#bcc2d0;
+  --rp-reading-link:#ff879a;
+}
+.article-header .article-back,.catalog-header .catalog-back,
+.catalog-page .article-breadcrumb,.article-hero .article-meta,
+.article-page .article-side-card p{color:#c8cdd9}
+.article-page .article-hero-copy .article-meta{color:#e4e7ee;text-shadow:0 1px 4px #080911}
+.article-header .article-play,.article-page .article-side-card a,
+.article-page .article-label,.article-page .article-cta a{background:var(--rp-reading-action);color:#fff}
+.article-header .article-play:hover,.article-page .article-side-card a:hover,
+.article-page .article-cta a:hover{background:#a90f2b}
+.catalog-page .catalog-articles p,.catalog-page .catalog-categories p,
+.catalog-page .catalog-related>span,
+.article-page .article-toc .article-toc-toggle,
+.article-page .article-toc nav button,
+.article-page .article-toc nav button span{color:var(--rp-reading-caption)}
+.article-page .article-status p{color:var(--rp-reading-caption)!important}
+.catalog-page .catalog-title span,.catalog-page .catalog-articles>a>span,
+.catalog-page .catalog-categories :is(small,span),
+.article-page .article-status :is(a,span),
+.article-page .article-toc nav button:is(:hover,.is-active),
+.article-page .article-toc nav button:is(:hover,.is-active) span{color:var(--rp-reading-link)}
+.article-page .article-toc nav button:is(:hover,.is-active){border-color:var(--rp-reading-link)}

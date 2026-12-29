@@ -27,3 +27,19 @@
 :global(html[data-theme="dark"]) .barTrack{background:#343945}
 
 @media(max-width:640px){.headerInner :global(.theme-switcher){margin-left:auto}.previewPill{display:none}}
+
+.principles span{color:#c8cdd9}
+.catalogHeading>p,.cardQuestion,.toc a,.statsTable th{color:var(--rp-reading-caption)}
+.catalogHeading span,.sectionIntro>span,.testNumber,.openTest,.toc a:hover,
+.decisionGrid strong,.methodGrid>div>span,.scenarioHead>strong,.historyList>div>span{color:var(--rp-reading-link)}
+.filters button.activeFilter,.filters button.activeFilter:hover{
+  border-color:var(--rp-reading-action);
+  background:var(--rp-reading-action);color:#fff
+}
+:global(html[data-theme="dark"]) .filters button:not(.activeFilter){
+  color:var(--rp-reading-caption);background:var(--rp-surface);border-color:var(--rp-border)
+}
+.filters button:not(.activeFilter):hover,
+:global(html[data-theme="dark"]) .filters button:not(.activeFilter):hover{
+  color:var(--rp-reading-link);border-color:currentColor
+}
