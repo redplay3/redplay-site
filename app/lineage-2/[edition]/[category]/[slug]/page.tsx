@@ -1,3 +1,5 @@
+import Portal from "@/components/portal";
+import magazinePaths from "@/lib/portal/paths.json";
 /* eslint-disable @next/next/no-img-element -- game CTA art remains a CSS-positioned decorative image; hero LCP images use next/image. */
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -146,6 +148,13 @@ export default async function PublishedArticlePage({ params }: { params: Promise
       },
     ],
   };
+
+  if (magazinePaths.includes(canonicalPath) && sections.length && !sections.some(s=>s.blocks.some(b=>["skill-catalog","attribute-tools"].includes(b.type)))) {
+    return <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}/>
+      <Portal current={canonicalPath} article={{title:article.title,content:sections}}/>
+    </>;
+  }
 
   const isAttributeGuide = article.edition === "main" && article.slug === "atribut-stihiy";
 

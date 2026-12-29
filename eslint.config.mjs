@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "public/portal/magazine.js",
   ]),
   {
     files: ["public/guides/attribute/{core,data}.js"],

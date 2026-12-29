@@ -21,6 +21,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/lineage-2/main/updates/replica`, lastModified: new Date("2026-09-12"), changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/lineage-2/publications`, changeFrequency: "daily", priority: 0.95 },
+    { url: `${SITE_URL}/lineage-2/videos`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/lineage-2/tests`, changeFrequency: "weekly", priority: 0.85 },
     ...redplayTests.filter((test) => test.status === "published").map((test) => ({ url: `${SITE_URL}/lineage-2/tests/${test.slug}`, changeFrequency: "monthly" as const, priority: 0.8 })),
   ];

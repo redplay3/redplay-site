@@ -12,7 +12,7 @@ const full = new Intl.NumberFormat("ru-RU");
 const day = 86400000;
 let temporaryId: string | undefined;
 
-async function request(pageKey: string, choice: number | null) {
+export async function request(pageKey: string, choice: number | null) {
   const client = createPublicClient();
   if (!client) throw Error("Unavailable");
   const key = "redplay:view:" + pageKey;
@@ -23,7 +23,7 @@ async function request(pageKey: string, choice: number | null) {
     localStorage.setItem("redplay:voter", id);
     last = Number(localStorage.getItem(key)) || 0;
   } catch { /* Private browsing can block storage. */ }
-  const register = choice === null && Date.now() - last >= day;
+  const register = ["redplay.stream","www.redplay.stream"].includes(location.hostname) && choice === null && Date.now() - last >= day;
   const { data, error } = await client.rpc("page_feedback", {
     p_page_key: pageKey, p_voter: id, p_choice: choice, p_view: register,
   });

@@ -165,7 +165,7 @@ export function BonusOfferProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const openBonus = useCallback((requested?: BonusGroup) => {
-    if (!publicPath) return;
+    if (document.getElementById("rp-magazine") || !publicPath) return;
     window.dispatchEvent(new Event("redplay:bonus-open"));
     const group = chooseGroup(requested);
     setBonusGroup(group);
@@ -229,7 +229,7 @@ export function BonusOfferProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!publicPath) return;
+    if (!publicPath || document.getElementById("rp-magazine")) return;
 
     const now = Date.now();
     const dismissedAt = Number(readStorage(window.localStorage, STORAGE_KEYS.seen) || 0);

@@ -1,3 +1,4 @@
+import Portal from "@/components/portal";
 import { PageFeedback } from "@/components/page-feedback";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -40,8 +41,9 @@ async function getArticles() {
   }
 }
 
-export default async function PublicationsPage() {
+export default async function PublicationsPage({searchParams}:{searchParams:Promise<{classic?:string}>}) {
   const articles = await getArticles();
+  if ((await searchParams).classic !== "1") return <Portal current="/lineage-2/publications" articles={articles}/>;
   return <main className={styles.page}>
     <header className={styles.header}><div className={styles.wrap}><Link href="/" className="article-logo" aria-label="RedPlay — главная"><span className="redplay-mark small">R</span><strong>REDPLAY</strong></Link><Link href="/" className={styles.back}><ArrowLeft size={16}/> На главную</Link><ThemeSwitcher/></div></header>
     <div className={styles.wrap}>
