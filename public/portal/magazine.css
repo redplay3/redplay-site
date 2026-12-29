@@ -1408,3 +1408,35 @@ body.isFront #home #storyFeed .ownRow.videoRow{position:relative}
 #player #screen .videoBar a svg{margin:0}
 #player #screen .videoBar a:hover,#player #screen .filmRead:hover{color:#ffa6b6}
 #player #screen .filmRead{border:0}
+
+/* Shared navigation around independent RedPlay tools and editorial pages. */
+#rp-content h1{max-width:100%}
+#rp-content .rp-online{width:min(810px,92%);margin:clamp(28px,5vw,62px) auto 48px;min-height:65vh}
+.rp-online h1{color:var(--ink);font-size:clamp(29px,4.4vw,48px);margin:0 0 24px;letter-spacing:-.045em}
+.rp-versions,.rp-source,.rp-sum{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rp-versions{justify-content:flex-start;margin-bottom:20px}
+.rp-versions button{font-weight:650;font-size:15px;color:var(--ink);padding:10px 18px;border-radius:24px;min-height:44px}
+.rp-versions button:hover{background:var(--s)}
+.rp-versions button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.rp-servers{background:var(--rp12-surface);border:1px solid var(--rp12-ring);border-radius:18px;padding:0 clamp(16px,3vw,32px);font-variant-numeric:tabular-nums}
+.rp-sum{padding:22px 0 18px}
+.rp-sum span,.rp-source,.rp-servers p{font-size:14px;color:var(--mag-caption)}
+.rp-sum strong{display:block;font-size:clamp(36px,4.5vw,48px);line-height:1.18;letter-spacing:-.035em}
+.rp-sum button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--s)}
+.rp-sum button:hover,.rp-source a{color:var(--red)}
+.rp-sum button:disabled{opacity:.6}
+.rp-servers p{padding-bottom:24px}
+.rp-server{display:grid;grid-template-columns:135px 1fr 100px;gap:18px;align-items:center;min-height:60px;border-top:1px solid var(--line);font-weight:600}
+.rp-server>div,.rp-server i{height:7px;border-radius:7px;background:var(--s)}
+.rp-server i{display:block;background:var(--mag-accent)}
+.rp-server b{text-align:right}
+.rp-source{flex-wrap:wrap;margin:16px 0 32px}
+@media(max-width:600px){
+ .rp-versions{gap:2px;justify-content:space-between}
+ .rp-versions button{padding:8px clamp(7px,2.4vw,14px);font-size:clamp(13px,3.65vw,15px)}
+ .rp-server{grid-template-columns:1fr auto;row-gap:8px;padding:13px 0;font-size:15px}
+ .rp-server>div{grid-row:2;grid-column:1/-1}
+ .rp-server>div,.rp-server i{height:5px}
+ .rp-source{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){.rp-server i{transition:width .25s ease-out}}

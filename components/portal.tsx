@@ -8,8 +8,11 @@ import {PageFeedback} from "@/components/page-feedback";
 
 type Item = { edition:string; category:string; slug:string; title:string; cover?:{src?:string}|null };
 
-export default function Portal({articles=[], article, tools, current="/"}:{
-  articles?:Item[]; tools?:ReactNode; article?:{title:string;content:unknown;updated?:string;cover?:{src?:string}|null}; current?:string
+const footerStart = shell.indexOf('<div class="siteEnd">');
+const auxiliaryShell = shell.slice(0,footerStart).replace('<main class="wrap" id="home"', '<main hidden class="wrap" id="home"').replace('class="wrap sub"', 'class="wrap sub" hidden');
+
+export default function Portal({children, articles=[], article, tools, current="/"}:{
+  children?: ReactNode; articles?:Item[]; tools?:ReactNode; article?:{title:string;content:unknown;updated?:string;cover?:{src?:string}|null}; current?:string
 }) {
   const covers: Record<string,string> = {};
   for (const item of articles) {
@@ -19,10 +22,14 @@ export default function Portal({articles=[], article, tools, current="/"}:{
   return <>
     {/* Isolate magazine styles from the editor and standalone game tools. */}
     {/* eslint-disable-next-line @next/next/no-css-tags */}
-    <link rel="stylesheet" href="/portal/magazine.css?v=12.1" />
+    <link rel="stylesheet" href="/portal/magazine.css?v=12.2" />
     <div id="consent-position"/>
-    <div id="rp-magazine" dangerouslySetInnerHTML={{__html:shell}}/>
-    <div id="rp-fallback">
+    {children ? <div id="rp-magazine" className="rp-standalone">
+      <div dangerouslySetInnerHTML={{__html:auxiliaryShell}}/>
+      <div id="rp-content">{children}</div>
+      <div dangerouslySetInnerHTML={{__html:shell.slice(footerStart)}}/>
+    </div> : <div id="rp-magazine" dangerouslySetInnerHTML={{__html:shell}}/>}
+    <div id="rp-fallback" hidden={!!children}>
       <h1>{article?.title || "Lineage 2 — публикации RedPlay"}</h1>
       {articles.map(a=><p key={a.slug}><a href={`/lineage-2/${a.edition}/${a.category}/${a.slug}`}>{a.title}</a></p>)}
       {article && Array.isArray(article.content) && article.content.map((s,i)=><section key={i}>
@@ -30,7 +37,7 @@ export default function Portal({articles=[], article, tools, current="/"}:{
           typeof block.text==="string" ? <p key={j}>{block.text}</p> : null)}
       </section>)}
     </div>
-    {!article && <div id="rp-footer-feedback"><PageFeedback pageKey={current}/></div>}
+    {!article && !children && <div id="rp-footer-feedback"><PageFeedback pageKey={current}/></div>}
     <ReaderDock current={current}/>
     {tools && <ReaderTools>{tools}</ReaderTools>}
     <PortalBoot article={article} covers={covers}/>

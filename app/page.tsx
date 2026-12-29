@@ -1,5 +1,4 @@
 import Portal from "@/components/portal";
-import HomePage, { type PublishedArticle } from "./home-client";
 import { createPublicClient } from "@/lib/supabase/public";
 
 // Articles are edited directly in Supabase, outside Next.js' cache lifecycle.
@@ -8,7 +7,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export default async function Home({searchParams}:{searchParams:Promise<{classic?:string}>}) {
+export default async function Home() {
   const supabase = createPublicClient();
   const { data } = supabase
     ? await supabase
@@ -19,6 +18,5 @@ export default async function Home({searchParams}:{searchParams:Promise<{classic
         .limit(20)
     : { data: null };
 
-  if ((await searchParams).classic !== "1") return <Portal articles={data || []}/>;
-  return <HomePage initialArticles={(data || []) as PublishedArticle[]} />;
+  return <Portal articles={data || []}/>;
 }

@@ -1,22 +1,24 @@
 import { NextResponse } from "next/server";
 
-const fallback = {
+const serverNames = {
   Main: [
-    { name: "Blackbird", online: 4703 }, { name: "Elcardia", online: 4902 },
-    { name: "Hatos", online: 4155 }, { name: "Cadmus 2023", online: 3063 },
-    { name: "Aden", online: 4339 }, { name: "Rune", online: 4183 },
+    "Blackbird", "Elcardia",
+    "Hatos", "Cadmus 2023",
+    "Aden", "Rune",
   ],
   "Special Project": [
-    { name: "Wolf1", online: 1813 }, { name: "Wolf2", online: 2047 }, { name: "Eva1", online: 1943 },
-    { name: "Eva2", online: 1690 }, { name: "Samurai1", online: 1728 }, { name: "Samurai2", online: 1438 },
+    "Wolf1", "Wolf2", "Eva1",
+    "Eva2", "Samurai1", "Samurai2",
   ],
   Essence: [
-    { name: "Amethyst", online: 1038 }, { name: "Peach", online: 1937 }, { name: "Lilac", online: 1506 },
+    "Amethyst", "Peach", "Lilac",
   ],
 };
 
 export async function GET() {
-  const groups = structuredClone(fallback);
+  const groups = Object.fromEntries(Object.entries(serverNames).map(([edition,names]) =>
+    [edition, names.map(name => ({name, online: null as number | null}))]
+  ));
   let live = false;
 
   try {
@@ -38,11 +40,11 @@ export async function GET() {
           if (count !== undefined) { server.online = count; found += 1; }
         }
       }
-      live = found >= 6;
+      live = found > 0;
     }
   } catch {}
 
   return NextResponse.json({ groups, updatedAt: new Date().toISOString(), live }, {
-    headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" },
+    headers: { "Cache-Control": live ? "public, s-maxage=300, stale-while-revalidate=600" : "no-store" },
   });
 }

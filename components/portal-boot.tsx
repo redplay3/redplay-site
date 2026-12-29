@@ -9,6 +9,16 @@ import calendar from "@/lib/portal/calendar.json";
 
 export default function PortalBoot({article,covers}:{covers:Record<string,string>;article?:{title:string;content:unknown;updated?:string}}){
   useEffect(()=>{
+    // Resolve bookmarks from the retired homepage before mounting the magazine.
+    if(location.pathname==="/" && location.hash==="#pulse"){
+      location.replace("/lineage-2/online");
+      return;
+    }
+    const url=new URL(location.href);
+    if(url.searchParams.has("classic")){
+      url.searchParams.delete("classic");
+      history.replaceState(history.state,"",url);
+    }
     const unsubscribe = subscribeToTheme(() => window.dispatchEvent(new Event("rp:theme")));
     if(document.getElementById("redplay-edition")) return unsubscribe;
     const client=createPublicClient();
@@ -24,7 +34,7 @@ export default function PortalBoot({article,covers}:{covers:Record<string,string
     }
     Object.assign(window,{rpSite:{article,covers,defaultArticleCover,updateTheme,vote,snapshot,poll:calendar.poll}});
     const script=document.createElement("script");
-    script.src="/portal/magazine.js?v=12.1";script.id="redplay-edition";
+    script.src="/portal/magazine.js?v=12.2";script.id="redplay-edition";
     document.body.appendChild(script);
     return unsubscribe;
   },[article,covers]);

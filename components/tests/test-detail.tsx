@@ -1,9 +1,9 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- RedPlay initializes the magazine once per document. */
+import Portal from "@/components/portal";
 import { PageFeedback } from "@/components/page-feedback";
 import Image from "next/image";
-import Link from "next/link";
-import { AlertTriangle, ArrowLeft, Check, ChevronRight, Clock3, Database, Film, FlaskConical, History, Link2, Scale, ShieldCheck, Target, X } from "lucide-react";
+import { AlertTriangle, Check, ChevronRight, Clock3, Database, Film, FlaskConical, History, Link2, Scale, ShieldCheck, Target, X } from "lucide-react";
 import { ArticleVideoEmbed } from "@/components/article-video-embed";
-import { ThemeSwitcher } from "@/components/theme-provider";
 import type { EvidenceKind, TestEdition, TestRecord } from "@/lib/tests/types";
 import styles from "@/app/lineage-2/tests/tests.module.css";
 
@@ -45,8 +45,8 @@ function ResultBars({ test, metric }: { test: TestRecord; metric: "xp" | "adena"
   const values = test.scenarios.flatMap((scenario) => test.contenders.filter((contender) => !scenario.contenderIds || scenario.contenderIds.includes(contender.id)).map((contender) => scenario.values[contender.id]?.[metric === "xp" ? "xpPerHour" : "adenaPerHour"] || 0));
   const max = Math.max(...values, 1);
   return <div className={styles.resultScenarios}>
-    {test.scenarios.map((scenario) => <section className={styles.scenarioCard} key={`${scenario.id}-${metric}`}>
-      <div className={styles.scenarioHead}><div><span>{scenario.durationMinutes} минут · пересчёт на час</span><h3>{scenario.name}</h3></div><strong>+{metric === "xp" ? scenario.xpDeltaPercent : scenario.adenaDeltaPercent ?? "—"}%</strong></div>
+    {test.scenarios.map((scenario) => <section id={metric+"-"+scenario.id} className={styles.scenarioCard} key={`${scenario.id}-${metric}`}>
+      <div className={styles.scenarioHead}><div><span>{scenario.durationMinutes} минут · пересчёт на час</span><h3>{scenario.name}</h3><a className={styles.metricJump} href={'#'+(metric==='xp'?'adena':'xp')+'-'+scenario.id}>{metric==='xp'?'Адена за час ↓':'Опыт за час ↑'}</a></div><strong>+{metric === "xp" ? scenario.xpDeltaPercent : scenario.adenaDeltaPercent ?? "—"}%</strong></div>
       <div className={styles.bars}>
         {test.contenders.filter((contender) => !scenario.contenderIds || scenario.contenderIds.includes(contender.id)).map((contender) => {
           const value = scenario.values[contender.id]?.[metric === "xp" ? "xpPerHour" : "adenaPerHour"] ?? null;
@@ -63,16 +63,10 @@ function ResultBars({ test, metric }: { test: TestRecord; metric: "xp" | "adena"
 
 export function TestDetail({ test }: { test: TestRecord }) {
   const videoId = youtubeVideoId(test.video.url);
-  return <main className={styles.page}>
-    <header className={styles.header}><div className={styles.headerInner}>
-      <Link href="/" className={styles.brand}><span>R</span><strong>REDPLAY</strong></Link>
-      <Link href="/lineage-2/tests" className={styles.back}><ArrowLeft size={16}/> Все тесты</Link>
-      <span className={styles.previewPill}>RedPlay Tests</span>
-      <ThemeSwitcher/>
-    </div></header>
+  return <Portal current={"/lineage-2/tests/"+test.slug}><main className={styles.page}>
 
     <section className={styles.detailHero}><div className={styles.detailHeroInner}>
-      <div className={styles.breadcrumb}><Link href="/">Главная</Link><ChevronRight size={13}/><Link href="/lineage-2/tests">RedPlay Tests</Link><ChevronRight size={13}/><span>{test.number}</span></div>
+      <div className={styles.breadcrumb}><a href="/">Главная</a><ChevronRight size={13}/><a href="/lineage-2/tests">RedPlay Tests</a><ChevronRight size={13}/><span>{test.number}</span></div>
       <div className={styles.heroMeta}><span><FlaskConical size={15}/>{test.number}</span><span className={`${styles.editionBadge} ${test.edition === "main" ? styles.editionMain : styles.editionEssence}`}>{editionLabels[test.edition]}</span><span><Clock3 size={15}/>{test.sampleLabel}</span></div>
       <h1>{test.title}</h1>
       <p>{test.question}</p>
@@ -134,5 +128,5 @@ export function TestDetail({ test }: { test: TestRecord }) {
         </section>
       </article>
     </div>
-  </main>;
+  </main></Portal>;
 }

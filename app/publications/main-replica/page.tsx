@@ -1,8 +1,9 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- RedPlay initializes the magazine once per document. */
+import Portal from "@/components/portal";
 /* eslint-disable @next/next/no-img-element -- legacy editorial composition relies on intrinsic game-art cropping; migrate section-by-section. */
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
-  ArrowLeft, ArrowUpRight, CalendarDays, ChevronRight, CircleAlert,
+  ArrowUpRight, CalendarDays, ChevronRight, CircleAlert,
   Bell, Clock3, Crosshair, Gem, Globe2, Layers3, Map, Send, Shield,
   Sparkles, Swords, Video as Youtube,
 } from "lucide-react";
@@ -10,7 +11,6 @@ import { ArticleNavigation } from "@/components/article-navigation";
 import { ArticleSharePanel, ArticleViewCount } from "@/components/article-engagement";
 import { ArticleVideoEmbed } from "@/components/article-video-embed";
 import { RememberEditionPreference } from "@/components/remember-edition-preference";
-import { ThemeSwitcher } from "@/components/theme-provider";
 import { getArticleViewCount } from "@/lib/articles/views";
 import { absoluteUrl, safeJsonLd, SITE_URL } from "@/lib/seo";
 
@@ -233,17 +233,9 @@ export default async function ReplicaArticle() {
     ],
   };
 
-  return <main className="article-page">
+  return <Portal current="/lineage-2/main/updates/replica"><main className="article-page">
     <RememberEditionPreference edition="main"/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}/>
-    <header className="article-header"><div className="article-header-inner mx-auto flex h-[68px] max-w-[1460px] items-center gap-5 px-4 sm:px-6 lg:px-8">
-      <Link href="/" className="article-logo"><span className="redplay-mark small">R</span><strong>REDPLAY</strong></Link>
-      <span className="hidden h-6 w-px bg-white/12 sm:block"/>
-      <Link href="/" className="article-back"><ArrowLeft size={16}/> На главную</Link>
-      <nav className="ml-auto hidden items-center gap-6 text-sm font-bold text-white/55 md:flex"><a href="#replica">Реплика</a><a href="#classes">Классы</a><a href="#zones">Зоны</a><a href="#items">Предметы</a></nav>
-      <ThemeSwitcher/>
-      <a href={mainLink} target="_blank" rel="sponsored noopener noreferrer" className="article-play">Играть в Main <ArrowUpRight size={15}/></a>
-    </div></header>
 
     <section className="article-hero">
       <img src="/replica-hero.webp" alt="" className="article-hero-backdrop" aria-hidden="true"/>
@@ -252,7 +244,7 @@ export default async function ReplicaArticle() {
       <div className="relative z-10 mx-auto flex min-h-[600px] max-w-[1460px] items-end px-4 pb-12 pt-28 sm:px-6 lg:px-8 lg:pb-14">
         <div className="max-w-5xl">
           <div className="article-hero-copy">
-            <div className="article-breadcrumb"><Link href="/">Главная</Link><ChevronRight size={14}/><Link href="/lineage-2/main/updates">Main</Link><ChevronRight size={14}/><Link href="/lineage-2/main/updates">Обновления</Link></div>
+            <div className="article-breadcrumb"><a href="/">Главная</a><ChevronRight size={14}/><a href="/lineage-2/main/updates">Main</a><ChevronRight size={14}/><a href="/lineage-2/main/updates">Обновления</a></div>
             <div className="flex flex-wrap items-center gap-3"><span className="article-label">Большое обновление</span><span className="article-meta"><CalendarDays size={14}/> 13 сентября 2026</span><span className="article-meta"><Clock3 size={14}/> 25 минут</span><ArticleViewCount pageKey={canonicalPath} initialViews={initialViews}/></div>
             <h1><span>Replica для Lineage 2 Main: межсерверные вторжения, Вершина Богов и 13 новых агатионов</span></h1>
             <p className="article-deck">14 октября мир Lineage 2 Main должен измениться заметнее, чем кажется по сухим строкам патчноута. Разбираем, где появится новый контент, кого затронет баланс и к чему стоит подготовиться заранее.</p>
@@ -437,7 +429,7 @@ export default async function ReplicaArticle() {
         <section className="article-next">
           <div className="article-next-head"><span>Продолжить с RedPlay</span><h2>Выбери следующий шаг</h2><p>Открой другие обновления, посмотри живой разбор или получай быстрые новости.</p></div>
           <div className="article-next-primary">
-            <Link className="next-section" href="/lineage-2/main/updates"><span className="article-next-card-icon"><Bell size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>Lineage 2 Main</small><strong>Все обновления и патчноуты</strong></span></Link>
+            <a className="next-section" href="/lineage-2/main/updates"><span className="article-next-card-icon"><Bell size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>Lineage 2 Main</small><strong>Все обновления и патчноуты</strong></span></a>
             <a className="next-youtube" href="https://www.youtube.com/@iRedP" target="_blank" rel="noopener noreferrer"><span className="article-next-card-icon"><Youtube size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>YouTube</small><strong>Видео и живые разборы</strong></span></a>
             <a className="next-telegram" href="https://t.me/redplay2022" target="_blank" rel="noopener noreferrer"><span className="article-next-card-icon"><Send size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>Telegram</small><strong>Новости и обсуждение</strong></span></a>
           </div>
@@ -448,6 +440,5 @@ export default async function ReplicaArticle() {
 
       <aside className="article-side"><div className="article-side-card"><span>Lineage 2 Main</span><strong>Начни с бонусом RedPlay</strong><p>Для новых аккаунтов и игроков, которые не заходили более 90 дней.</p><a href={mainLink} target="_blank" rel="sponsored noopener noreferrer">Играть <ArrowUpRight size={15}/></a></div><a className="article-social" href="https://www.youtube.com/@iRedP" target="_blank" rel="noopener noreferrer">Разборы на YouTube <ArrowUpRight size={15}/></a><a className="article-social" href="https://t.me/redplay2022" target="_blank" rel="noopener noreferrer">Новости в Telegram <ArrowUpRight size={15}/></a></aside>
     </div>
-    <footer className="article-footer"><div className="mx-auto flex max-w-[1500px] flex-col gap-5 px-4 py-9 text-sm text-white/38 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8"><div className="flex items-center gap-3"><span className="redplay-mark small">R</span><strong className="text-white">REDPLAY</strong><span>Игровой портал</span></div><div className="flex gap-5"><a href="https://www.youtube.com/@iRedP" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://t.me/redplay2022" target="_blank" rel="noopener noreferrer">Telegram</a></div><p>Lineage II – товарный знак NCSOFT.</p></div></footer>
-  </main>;
+  </main></Portal>;
 }

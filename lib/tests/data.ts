@@ -308,6 +308,11 @@ export const redplayTestAliases: Record<string, string> = {
   "diversant-earth-fairies-vs-land-of-shadows-long-test": "diversant-farm-location-map-1520",
 };
 
+export const testSections: Record<string,string> = {
+  "diversant-toi-9-vs-toi-11": "#xp-toi-9-vs-toi-11-control",
+  "diversant-earth-fairies-vs-land-of-shadows-long-test": "#xp-earth-fairies-vs-land-of-shadows-long",
+};
+
 export function getRedplayTest(slug: string) {
   const resolvedSlug = redplayTestAliases[slug] || slug;
   return redplayTests.find((test) => test.slug === resolvedSlug) || null;

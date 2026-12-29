@@ -176,7 +176,9 @@ function readPage(i){
 
 function notifyReader(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
 async function copyValue(v){try{await navigator.clipboard.writeText(v);notifyReader('Скопировано')}catch{window.prompt('Скопируй текст',v)}}
-function handleAction(b,e){if(portalClick(b,e))return true;
+function handleAction(b,e){
+ if(b.closest('#rp-content'))return false;
+ if(portalClick(b,e))return true;
  const t=b.dataset;
  if(t.expand!==undefined){if(test&&dlg.contains(test))park.append(test);dlg.className='expanded';$('dialogbody').innerHTML='<h2>Таблица <span class="expandedTip">· Листай вбок ↔</span></h2>'+b.nextElementSibling.outerHTML;dlg.showModal();dlg.scrollTop=0;dlg.querySelector('.tableBox')?.focus({preventScroll:true});return true}
  if(t.zoom!==undefined){const m=$('zoom'),x=b.querySelector('img');m.querySelector('img').src=x.src;m.querySelector('img').alt=x.alt;m.querySelector('div').textContent=x.alt;m.showModal();return true}
@@ -193,7 +195,7 @@ function handleAction(b,e){if(portalClick(b,e))return true;
  if(target>=0&&!e.metaKey&&!e.ctrlKey){e.preventDefault();if(dlg.open)dlg.close();go('read/'+library[target].slug);return true}
  if(e.ctrlKey||e.metaKey)return false;
   if(h.startsWith('#')&&$('reader').contains(b)&&$(h.slice(1))){e.preventDefault();$(h.slice(1)).scrollIntoView({block:'start'});return true}
-  if(h.startsWith('#')&&b.id!=='swap'){e.preventDefault();if(dlg.open)dlg.close();go(h.slice(1));return true}
+  if(/^#(?:home|videos|publications|read\/.*|event\/.*|news\/.*)$/.test(h)&&b.id!=='swap'){e.preventDefault();if(dlg.open)dlg.close();go(h.slice(1));return true}
  }
  return false
 }
@@ -206,8 +208,18 @@ function progressRead(){
  const a=document.querySelector('.contents .readingNow');if(a){let box=a.parentElement;if(a.offsetTop<box.scrollTop||a.offsetTop+a.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=a.offsetTop-box.clientHeight/3}}
 }
 function markWide(){document.querySelectorAll('#storyText .tableUnit').forEach(unit=>{const box=unit.querySelector('.tableBox');pinCells(box);unit.classList.remove('wide');const wide=box.scrollWidth>box.clientWidth+2;unit.classList.toggle('wide',wide);if(wide&&innerWidth<=780)adaptiveTable(unit,box)})}
+const standaloneTitle=document.title;
 function renderRoute(){
  $('toast').classList.remove('show');if(dlg.open)dlg.close();if($('zoom').open)$('zoom').close();
+ if($('rp-content')){
+  document.title=standaloneTitle;
+  $('track').hidden=true;
+  const tests=location.pathname.startsWith('/lineage-2/tests');
+  const selected=tests?'[data-open="tests"]':location.pathname==='/lineage-2/online'?null:'[data-nav="archive"]';
+  document.querySelectorAll('header nav .current').forEach(el=>el.classList.remove('current'));
+  if(selected)document.querySelector('header nav '+selected)?.classList.add('current');
+  return
+ }
  const [h,slug,num]=routeFromUrl().slice(1).split('/');
  pageIndex=h==='read'?library.findIndex(x=>x.slug===slug):-1;
  const active=pageIndex>=0?'reader':h==='publications'?'archive':h==='videos'?'cinema':'home';
@@ -227,7 +239,7 @@ function renderRoute(){
  progressRead();
 }
 function boot(){
- $('zoom').onclick=()=> $('zoom').close();history.scrollRestoration='manual';window.addEventListener('popstate',()=>route(true));
+ $('zoom').onclick=()=> $('zoom').close();if(!$('rp-content'))history.scrollRestoration='manual';window.addEventListener('popstate',()=>route(true));
  window.addEventListener('scroll',progressRead,{passive:true});window.addEventListener('resize',()=>{progressRead();markWide()});route(!!history.state?.rp12)
 }
 
@@ -238,7 +250,7 @@ const $=s=>document.getElementById(s), site=location.origin,I=n=>icons[n], dlg=$
 const titles=["Basic и Lite: что осталось от Classic?","Самурай с нуля в Lineage 2 Main","Как изменился баланс классов в Корее","Forged in Battle: что изменилось в октябре","Нокс Одала: умения и смена класса","Атрибут стихий: гайд и калькулятор","Повелитель Барц: умения и заточка","Берсерк: метки, защита и урон","Семь классов для прокачки до 105-го","Кем стартовать на Адене и Руне","Самурай в Essence: полный гайд","Полководец и Авангард после обновления","Искатель Удачи: спойл и Lucky Box","Маэстро: умения и крафт","Forged in Battle: классы и умения"];
 const editions=['Все версии','Main','Essence','Basic и Lite','Special'];
 const publicationIds=[5,6,11,4,7,8,9,10,12,13,14,1,2,3,0],testPath='/lineage-2/tests/';
-const directory=posts.map((x,i)=>({...x,i})).concat(['Самурай против Диверсанта','Где фармить Диверсантом','Башня Дерзости: девятый или одиннадцатый этаж','Феи и Земля Теней: длинный замер'].map((title,i)=>({title,group:'Тесты',path:testPath+['samurai-vs-diversant-equal-boost','diversant-farm-location-map-1520','diversant-toi-9-vs-toi-11','diversant-earth-fairies-vs-land-of-shadows-long-test'][i]})));
+const directory=posts.map((x,i)=>({...x,i})).concat(['Самурай против Диверсанта','Где фармить Диверсантом','Башня Дерзости: девятый или одиннадцатый этаж','Феи и Земля Теней: длинный замер'].map((title,i)=>({title,group:'Тесты',path:testPath+['samurai-vs-diversant-equal-boost','diversant-farm-location-map-1520','diversant-farm-location-map-1520#xp-toi-9-vs-toi-11-control','diversant-farm-location-map-1520#xp-earth-fairies-vs-land-of-shadows-long'][i]})));
 const get=k=>{try{return JSON.parse(localStorage.getItem('redplay:portal:'+k))}catch{return null}},set=(k,v)=>{try{localStorage.setItem('redplay:portal:'+k,JSON.stringify(v))}catch{}};
 for(const k of [3,10,14])posts[k].group='Essence и Special';const saved=new Set(get('saved')||[]),votes=get('votes')||{};let edition=get('edition')||0,slot=0;
 const pool=()=>ranked([[1,0,2,3,4,5,6,7,8,9,10,11,12,13,14],[1,4,5,7,8,9],[2,3,6,10,11,12,13,14],[0],[3,10,14]][edition]);
@@ -456,6 +468,7 @@ async function route(restore=false){
  clearTimeout(viewTimer);stopVideo();const num=++opening,s=restore?history.state:null;
  if(s?.rp12){sortBy=s.sortBy||0;extraStories=!!s.extraStories}if(s?.cinema)cinema={...s.cinema};if(s?.edition!=null){edition=s.edition;slot=s.slot;filmType=s.filmType;topic=s.topic;phrase=s.phrase}
  if($('player').open)$('player').close();
+ if(location.pathname==='/' && location.hash==='#pulse'){location.replace('/lineage-2/online');return}
  const slug=routeFromUrl().split('/')[1],j=library.findIndex(b=>b.slug===slug);
  if(j>=0&&!library[j].content){
    if(posts[j].path!==location.pathname||!publicSite.article){location.replace(address(routeFromUrl().slice(1)));return}
@@ -908,7 +921,7 @@ function initializeHub(){
  dlg.addEventListener('close',()=>{
   if(!dlg.open&&dlg.classList.contains('note')&&!history.state?.panel&&/^#(news|event)\//.test(location.hash)){
    history.replaceState(history.state,'',location.pathname+location.search);
-   document.title='RedPlay · Lineage 2'
+   document.title=$('rp-content')?standaloneTitle:'RedPlay · Lineage 2'
   }
  });
  document.addEventListener('click',e=>{if(e.target.closest('[data-open="bonus"]'))dispatchEvent(new Event('redplay:bonus-open'))});

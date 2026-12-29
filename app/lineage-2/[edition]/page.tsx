@@ -1,13 +1,13 @@
+/* eslint-disable @next/next/no-html-link-for-pages -- RedPlay initializes the magazine once per document. */
+import Portal from "@/components/portal";
 import { PageFeedback } from "@/components/page-feedback";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft, ArrowRight, ChevronRight, Database } from "lucide-react";
+import { ArrowRight, ChevronRight, Database } from "lucide-react";
 import { notFound } from "next/navigation";
 import { articleCategories, buildArticlePath } from "@/lib/articles/catalog";
 import type { ArticleCategory, ArticleEdition } from "@/lib/articles/types";
 import { absoluteUrl, categorySeo, editionSeo, safeJsonLd, SITE_URL } from "@/lib/seo";
 import { createPublicClient } from "@/lib/supabase/public";
-import { ThemeSwitcher } from "@/components/theme-provider";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -58,14 +58,13 @@ export default async function EditionPage({ params }: { params: Promise<Params> 
     ],
   };
 
-  return <main className="catalog-page">
+  return <Portal current={"/lineage-2/"+rawEdition}><main className="catalog-page">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}/>
-    <header className="catalog-header"><div className="catalog-wrap"><Link href="/" className="article-logo"><span className="redplay-mark small">R</span><strong>REDPLAY</strong></Link><Link href="/" className="catalog-back"><ArrowLeft size={16}/> На главную</Link><ThemeSwitcher className="catalog-theme-switcher"/></div></header>
-    <section className="catalog-hero"><div className="catalog-wrap"><div className="article-breadcrumb"><Link href="/">Главная</Link><ChevronRight size={14}/><span>{info.shortLabel}</span></div><p className="catalog-kicker">База знаний RedPlay</p><h1>{info.label}</h1><p>{info.description}</p><PageFeedback pageKey={`/lineage-2/${rawEdition}`}/>
+    <section className="catalog-hero"><div className="catalog-wrap"><div className="article-breadcrumb"><a href="/">Главная</a><ChevronRight size={14}/><span>{info.shortLabel}</span></div><p className="catalog-kicker">База знаний RedPlay</p><h1>{info.label}</h1><p>{info.description}</p><PageFeedback pageKey={`/lineage-2/${rawEdition}`}/>
       <div className="catalog-tags">{info.keywords.map((keyword) => <span key={keyword}>{keyword}</span>)}</div></div></section>
     <div className="catalog-wrap catalog-content">
-      <section><div className="catalog-title"><Database size={19}/><div><span>Выбери тему</span><h2>Разделы {info.shortLabel}</h2></div></div><div className="catalog-categories">{articleCategories.map((category) => <Link key={category.value} href={`/lineage-2/${rawEdition}/${category.value}`}><small>{categorySeo[category.value].keywords[0]}</small><strong>{categorySeo[category.value].title}</strong><p>{categorySeo[category.value].description}</p><span>Открыть <ArrowRight size={14}/></span></Link>)}</div></section>
-      <section><div className="catalog-title"><div><span>Последние публикации</span><h2>Новые материалы</h2></div></div>{articles.length ? <div className="catalog-articles">{articles.map((article) => <Link key={article.id} href={buildArticlePath(article.edition, article.category, article.slug)}><span>{categorySeo[article.category].label}</span><h3>{article.title}</h3><p>{article.description}</p><small>{new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric" }).format(new Date(article.published_at || article.updated_at))}</small></Link>)}</div> : <div className="catalog-empty">Первый материал уже готовится. Пока выбери нужный раздел базы знаний.</div>}</section>
+      <section><div className="catalog-title"><Database size={19}/><div><span>Выбери тему</span><h2>Разделы {info.shortLabel}</h2></div></div><div className="catalog-categories">{articleCategories.map((category) => <a key={category.value} href={`/lineage-2/${rawEdition}/${category.value}`}><small>{categorySeo[category.value].keywords[0]}</small><strong>{categorySeo[category.value].title}</strong><p>{categorySeo[category.value].description}</p><span>Открыть <ArrowRight size={14}/></span></a>)}</div></section>
+      <section><div className="catalog-title"><div><span>Последние публикации</span><h2>Новые материалы</h2></div></div>{articles.length ? <div className="catalog-articles">{articles.map((article) => <a key={article.id} href={buildArticlePath(article.edition, article.category, article.slug)}><span>{categorySeo[article.category].label}</span><h3>{article.title}</h3><p>{article.description}</p><small>{new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric" }).format(new Date(article.published_at || article.updated_at))}</small></a>)}</div> : <div className="catalog-empty">Первый материал уже готовится. Пока выбери нужный раздел базы знаний.</div>}</section>
     </div>
-  </main>;
+  </main></Portal>;
 }

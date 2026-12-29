@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { TestDetail } from "@/components/tests/test-detail";
-import { getRedplayTest, redplayTestAliases, redplayTests } from "@/lib/tests/data";
+import { getRedplayTest, redplayTestAliases, redplayTests, testSections } from "@/lib/tests/data";
 
 type Params = { slug: string };
 
@@ -24,6 +24,6 @@ export default async function TestPage({ params }: { params: Promise<Params> }) 
   const slug = (await params).slug;
   const test = getRedplayTest(slug);
   if (!test) notFound();
-  if (test.slug !== slug) redirect(`/lineage-2/tests/${test.slug}`);
+  if (test.slug !== slug) redirect(`/lineage-2/tests/${test.slug}${testSections[slug] || ""}`);
   return <TestDetail test={test}/>;
 }

@@ -23,7 +23,7 @@ export default function ReaderDock({current}:{current:string}){
   const videos=current==="/lineage-2/videos";
   return <nav aria-label="Быстрый доступ" ref={bar} className="readerDock">
     <a href="/" aria-current={current==="/"?"page":undefined}><House/>Главная</a>
-    <a href="/lineage-2/publications" aria-current={current!=="/"&&!videos?"page":undefined}><LibraryBig/>Публикации</a>
+    <a href="/lineage-2/publications" aria-current={current.startsWith("/lineage-2/")&&!videos&&!current.startsWith("/lineage-2/tests")&&current!=="/lineage-2/online"?"page":undefined}><LibraryBig/>Публикации</a>
     <a href="/lineage-2/videos" aria-current={videos?"page":undefined}><CirclePlay/>Видео</a>
     <button data-open="bonus"><Gift/>Бонусы</button>
     <button data-rp="settings"><UserRound/>Профиль</button>
