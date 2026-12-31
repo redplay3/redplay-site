@@ -8,6 +8,7 @@ export const editions = [
 export const keys = ["all", "main", "essence", "basic", "special"];
 export const heroes = [
   ["samurai", "Самурай", "самура|samurai", "1"],
+  ["spectral-master", "Владыка Теней Веньо", "владык[аиу] теней|сумм?онер|spectral master|веньо|(^| )фс( |$)", "1"],
   ["warg", "Варг", "варг|warg|wolf waker", "1"],
 ];
 export const classes = (e: number) =>

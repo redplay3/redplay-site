@@ -1,0 +1,645 @@
+:global(#rp-content) .guide {
+  color: var(--ink);
+  padding-bottom: 40px;
+  --rule: 1px solid var(--line);
+}
+:global(#rp-content) .crumb,
+:global(#rp-content) .nav,
+:global(#rp-content) .actions,
+:global(#rp-content) .tabs,
+:global(#rp-content) .calc,
+:global(#rp-content) .rows > div,
+:global(#rp-content) .rows label,
+:global(#rp-content) .pick label,
+:global(#rp-content) .actions a,
+:global(#rp-content) .nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+:global(#rp-content) .crumb {
+  font-size: 14px;
+  margin: 18px 0;
+  gap: 7px;
+}
+:global(#rp-content) .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 83% 44%, #92503677, transparent 36%),
+    linear-gradient(107deg, #090b14 18%, #1f2139a8),
+    url(/game-main.webp) center/cover;
+  border-radius: 20px;
+  color: white;
+  padding: clamp(28px, 4vw, 62px);
+}
+:global(#rp-content) .hero img {
+  position: absolute;
+  z-index: -1;
+  width: 59%;
+  right: -2%;
+  top: -4%;
+  pointer-events: none;
+}
+:global(#rp-content) .hero > div {
+  max-width: 49%;
+}
+:global(#rp-content) .hero strong {
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  color: #ffd5bf;
+}
+:global(#rp-content) .guide .hero h1 {
+  color: white;
+  font-size: clamp(44px, 5.25vw, 80px);
+  font-weight: 820;
+  line-height: 0.99;
+  letter-spacing: -0.055em;
+  margin: 20px 0;
+}
+:global(#rp-content) .guide p {
+  font-size: 17px;
+  line-height: 1.62;
+  margin: 12px 0 19px;
+  max-width: 78ch;
+}
+:global(#rp-content) .hero p {
+  color: #f5f3ff;
+  max-width: 46ch;
+}
+:global(#rp-content) .actions,
+:global(#rp-content) .tabs,
+:global(#rp-content) .calc {
+  flex-wrap: wrap;
+}
+:global(#rp-content) .actions a,
+:global(#rp-content) .tabs button {
+  padding: 0 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  min-height: 46px;
+  font-weight: 700;
+  font-size: 15px;
+}
+:global(#rp-content) .actions a {
+  color: white;
+  background: #ffffff20;
+  border: 1px solid #ffffff28;
+  gap: 8px;
+}
+:global(#rp-content) .actions a:first-child {
+  background: #d80d32;
+  border-color: transparent;
+}
+:global(#rp-content) .nav {
+  overflow: auto;
+  white-space: nowrap;
+  gap: 25px;
+  min-height: 62px;
+  border-bottom: var(--rule);
+  scrollbar-width: thin;
+  font-weight: 600;
+}
+:global(#rp-content) .nav button {
+  margin-left: auto;
+  color: var(--red);
+  cursor: pointer;
+}
+:global(#rp-content) .guide section,
+:global(#rp-content) .guide [id="clips"] {
+  scroll-margin-top: 90px;
+  padding: 34px 0;
+  border-bottom: var(--rule);
+}
+:global(#rp-content) .guide h2 {
+  font-size: clamp(27px, 2.7vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  margin: 10px 0 25px;
+}
+:global(#rp-content) .guide h3 {
+  font-weight: 750;
+  font-size: 23px;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  margin: 22px 0 12px;
+}
+:global(#rp-content) .split {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 5%;
+}
+:global(#rp-content) .split aside,
+:global(#rp-content) .calc {
+  background: var(--s);
+  padding: 24px;
+  border-radius: 14px;
+  border: var(--rule);
+}
+:global(#rp-content) .split aside h3,
+:global(#rp-content) .split > div > h3:first-child {
+  margin-top: 0;
+}
+:global(#rp-content) .guide small {
+  font-size: 14px;
+  line-height: 1.5;
+  display: block;
+  color: var(--mag-caption);
+  margin-top: 12px;
+}
+:global(#rp-content) .tabs {
+  gap: 5px;
+}
+:global(#rp-content) .tabs button {
+  background: var(--s);
+  font-size: 15px;
+  color: var(--ink);
+}
+:global(#rp-content) .tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+:global(#rp-content) .guide select {
+  border: var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 8px 10px;
+  min-height: 44px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+:global(#rp-content) .pick label {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+:global(#rp-content) .pick {
+  padding: 12px 0;
+  border-bottom: var(--rule);
+}
+:global(#rp-content) .pick div {
+  margin-top: 8px;
+}
+:global(#rp-content) .spot {
+  padding: 10px 0;
+  border-top: var(--rule);
+}
+:global(#rp-content) .calc label {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+}
+:global(#rp-content) .calc output {
+  margin-left: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+:global(#rp-content) .calc strong {
+  font-size: 32px;
+  font-weight: 800;
+}
+:global(#rp-content) .rows {
+  max-height: 375px;
+  overflow: auto;
+}
+:global(#rp-content) .rows > div {
+  min-height: 54px;
+  border-bottom: var(--rule);
+  padding: 8px 0;
+}
+:global(#rp-content) .rows label {
+  flex: 1;
+  cursor: pointer;
+}
+:global(#rp-content) .rows small {
+  margin: 0;
+}
+:global(#rp-content) .rows input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: #d80d32;
+}
+:global(#rp-content) .rows a {
+  min-width: 115px;
+  text-align: right;
+  font-size: 14px;
+}
+:global(#rp-content) .rows a,
+:global(#rp-content) .guide details a,
+:global(#rp-content) .split aside a {
+  color: var(--red);
+  font-weight: 650;
+}
+:global(#rp-content) .guide summary {
+  cursor: pointer;
+  padding: 18px 0;
+  font-weight: 650;
+  font-size: 18px;
+}
+:global(#rp-content) .guide details {
+  border-bottom: var(--rule);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(#rp-content) .in {
+    animation: fade 0.2s ease-out;
+  }
+  :global(#rp-content) .actions a:hover {
+    transform: translateY(-2px);
+  }
+  :global(#rp-content) .actions a {
+    transition: transform 0.18s;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0.5;
+    transform: translateY(5px);
+  }
+}
+@media (max-width: 930px) {
+  :global(#rp-content) .split {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  :global(#rp-content) .hero > div {
+    max-width: 60%;
+  }
+  :global(#rp-content) .hero img {
+    right: -12%;
+    width: 68%;
+  }
+  :global(#rp-content) .actions a {
+    font-size: 14px;
+    padding: 0 10px;
+  }
+}
+@media (max-width: 700px) {
+  :global(#rp-content) .crumb {
+    font-size: 12px;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  :global(#rp-content) .hero {
+    padding: clamp(155px, 46vw, 260px) 16px 19px;
+  }
+  :global(#rp-content) .hero img {
+    width: 100%;
+    right: -8%;
+    top: -1%;
+  }
+  :global(#rp-content) .hero:before {
+    content: "";
+    inset: 0;
+    position: absolute;
+    z-index: -1;
+    background: linear-gradient(
+      0deg,
+      #0a0c17 35%,
+      #0a0c1799 60%,
+      transparent 83%
+    );
+  }
+  :global(#rp-content) .hero > div {
+    max-width: 100%;
+  }
+  :global(#rp-content) .guide .hero h1 {
+    font-size: clamp(32px, 9.6vw, 54px);
+    margin: 9px 0;
+  }
+  :global(#rp-content) .guide p {
+    font-size: 16px;
+  }
+  :global(#rp-content) .guide .hero p {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  :global(#rp-content) .actions {
+    gap: 6px;
+  }
+  :global(#rp-content) .actions a {
+    font-size: 13px;
+    gap: 4px;
+    justify-content: center;
+    padding: 0 8px;
+    flex: auto;
+  }
+  :global(#rp-content) .tabs button {
+    padding: 0 8px;
+    font-size: 14px;
+    flex: auto;
+  }
+  :global(#rp-content) .nav {
+    font-size: 14px;
+    gap: 16px;
+  }
+  :global(#rp-content) .guide section {
+    padding: 22px 0;
+  }
+  :global(#rp-content) .split aside,
+  :global(#rp-content) .calc {
+    padding: 15px;
+  }
+  :global(#rp-content) .calc output {
+    margin-left: 0;
+    font-size: 14px;
+    gap: 5px;
+  }
+  :global(#rp-content) .calc strong {
+    font-size: 24px;
+  }
+  :global(#rp-content) .calc label {
+    flex: 1;
+  }
+  :global(#rp-content) .rows > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 5px;
+    font-size: 14px;
+  }
+  :global(#rp-content) .rows label {
+    grid-row: span 2;
+    gap: 6px;
+  }
+  :global(#rp-content) .rows a {
+    min-width: 0;
+    font-size: 12px;
+  }
+  :global(#rp-content) .rows b {
+    text-align: right;
+  }
+  :global(#rp-content) .pick label {
+    gap: 6px;
+  }
+  :global(#rp-content) .pick select {
+    max-width: 100%;
+  }
+}
+
+:global(#rp-content) .nav > * {
+  flex: none;
+}
+:global(#rp-content) .hero p {
+  color: #f6f6fb;
+}
+:global(#rp-content) .pick label {
+  display: flex;
+}
+:global(#rp-content) .rows label {
+  display: flex;
+}
+:global(#rp-content) .rows small {
+  margin: 0;
+}
+:global(#rp-content) .rows input {
+  margin: 0;
+}
+@media (max-width: 700px) {
+  :global(#rp-content) .calc output {
+    width: 100%;
+  }
+  :global(#rp-content) .calc label {
+    flex: 1 1 38%;
+  }
+  :global(#rp-content) .calc select {
+    width: 100%;
+  }
+  :global(#rp-content) .nav {
+    overflow-x: auto;
+  }
+  :global(#rp-content) .tabs button {
+    padding-inline: 6px;
+  }
+}
+:global(#rp-content) .slots {
+  margin: 18px 0;
+}
+:global(#rp-content) .slots > div {
+  display: grid;
+  grid-template-columns: minmax(180px, 24%) 1fr;
+  gap: 24px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-top: var(--rule);
+  line-height: 1.55;
+}
+:global(#rp-content) .slots dt {
+  font-weight: 740;
+  letter-spacing: -0.01em;
+}
+:global(#rp-content) .slots dd {
+  margin: 0;
+  max-width: 77ch;
+}
+:global(#rp-content) .advice {
+  padding: 18px 22px;
+  border-radius: 0 12px 12px 0;
+  border-left: 4px solid #d80d32;
+  background: var(--s);
+}
+:global(#rp-content) .advice p {
+  margin: 5px 0 0;
+}
+:global(#rp-content) .guide section p a {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:global(#rp-content) .trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+:global(#rp-content) .trio article {
+  border: var(--rule);
+  border-radius: 15px;
+  overflow: hidden;
+}
+:global(#rp-content) .art {
+  position: relative;
+  isolation: isolate;
+  min-height: 178px;
+  display: flex;
+  align-items: flex-end;
+  padding: 18px;
+  color: #fafaff;
+  font-weight: 600;
+  font-size: 13px;
+  background: linear-gradient(105deg, #0b0b16 15%, #433858);
+}
+:global(#rp-content) .trio article:nth-child(2) .art {
+  background: linear-gradient(105deg, #16121a 15%, #904326);
+}
+:global(#rp-content) .trio article:nth-child(3) .art {
+  background: linear-gradient(105deg, #0b101b 15%, #1f6383);
+}
+:global(#rp-content) .art img {
+  position: absolute;
+  top: -3%;
+  right: -4%;
+  width: 76%;
+  z-index: -2;
+}
+:global(#rp-content) .art:after {
+  content: "";
+  inset: 0;
+  position: absolute;
+  z-index: -1;
+  background: linear-gradient(0deg, #070917e8 1%, transparent 70%);
+}
+:global(#rp-content) .art h3 {
+  color: white;
+  font-size: clamp(22px, 1.9vw, 29px);
+  margin: 4px 0 0;
+}
+:global(#rp-content) .bio {
+  padding: 18px;
+}
+:global(#rp-content) .bio > div {
+  display: flex;
+  gap: 13px;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-weight: 580;
+}
+:global(#rp-content) .bio b {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mag-caption);
+}
+:global(#rp-content) .bio h4 {
+  font-weight: 760;
+  font-size: 18px;
+  padding-top: 15px;
+  margin-top: 16px;
+  border-top: var(--rule);
+}
+:global(#rp-content) .bio p {
+  font-size: 16px;
+  line-height: 1.48;
+  margin: 10px 0;
+}
+:global(#rp-content) .code {
+  margin: 16px 0;
+  display: flex;
+  gap: 15px;
+  justify-content: space-between;
+  align-items: flex-start;
+  background: #10121b;
+  color: white;
+  padding: 20px;
+  border-radius: 13px;
+}
+:global(#rp-content) .code pre {
+  font:
+    15px/1.7 Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: none;
+  margin: 0;
+  padding: 0;
+  color: white;
+}
+:global(#rp-content) .code button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 8px;
+  padding: 0 16px;
+  background: #2d3243;
+  color: #fff;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 650;
+}
+:global(#rp-content) .code button:hover {
+  background: #444c61;
+}
+:global(#rp-content) .nav {
+  gap: 18px;
+  font-size: 15px;
+}
+@media (max-width: 1000px) {
+  :global(#rp-content) .trio {
+    grid-template-columns: 1fr;
+  }
+  :global(#rp-content) .art img {
+    max-width: 320px;
+  }
+  :global(#rp-content) .trio article {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+  }
+  :global(#rp-content) .art img {
+    width: 114%;
+  }
+}
+@media (max-width: 700px) {
+  :global(#rp-content) .slots > div {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  :global(#rp-content) .trio article {
+    display: block;
+  }
+  :global(#rp-content) .art img {
+    width: 79%;
+  }
+  :global(#rp-content) .code {
+    flex-direction: column;
+    padding: 15px;
+  }
+  :global(#rp-content) .code pre {
+    font-size: 14px;
+  }
+  :global(#rp-content) .tabs button {
+    min-width: calc(50% - 6px);
+  }
+  :global(#rp-content) .nav {
+    font-size: 14px;
+  }
+  :global(#rp-content) .guide section:target {
+    scroll-margin-top: 76px;
+  }
+}
+:global(#rp-content) .art {
+  overflow: hidden;
+}
+:global(#rp-content) .code pre {
+  white-space: pre;
+  overflow-x: auto;
+  max-width: 100%;
+  width: 100%;
+  padding-bottom: 5px;
+  scrollbar-width: thin;
+}
+:global(#rp-content) .code button {
+  flex: none;
+}
+@media (max-width: 700px) {
+  :global(#rp-content) .code pre {
+    font-size: 13px;
+  }
+  :global(#rp-content) .code {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 700px) {
+  :global(#rp-content) .guide section[id="equipment"] .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  :global(#rp-content) .guide section[id="equipment"] .tabs button {
+    min-width: 0;
+    font-size: 14px;
+    padding: 0 4px;
+  }
+}

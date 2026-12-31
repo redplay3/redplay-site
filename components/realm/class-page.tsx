@@ -34,7 +34,7 @@ async function related(id: string): Promise<Entry[]> {
     ];
   });
 }
-export default async function ClassPage({ id }: { id: "samurai" | "warg" }) {
+export default async function ClassPage({ id }: { id: "samurai" | "warg" | "spectral-master" }) {
   const path = "/lineage-2/classes/main/" + id;
   return (
     <Portal current={path}>

@@ -2,6 +2,7 @@
 const guides = [
   ["samurai", "Самурай", "Одноручный меч", "/portal/samurai/samurai.webp"],
   ["warg", "Варг", "Кастеты", "/portal/classes/warg.webp"],
+  ["spectral-master", "Владыка Теней", "Призыватель Веньо", "/articles/main-solo-2027/wynn-spectral-master.webp"],
 ] as const;
 export const homeClasses = `<section id="classes" aria-labelledby="rp-class-heading">
 <div class="line"><h2 id="rp-class-heading">Классы Lineage 2 Main</h2></div>

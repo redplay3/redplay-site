@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import type { Bridge, Entry, Video, Store, Profile } from "@/lib/realm/model";
+import { Spectral } from "./spectral";
 import { Warg } from "./warg";
 import { Samurai } from "./samurai";
 import { Tools } from "./tools";
@@ -19,12 +20,18 @@ export default function Guide({
   id,
 }: {
   items: Entry[];
-  id: "warg" | "samurai";
+  id: "warg" | "samurai" | "spectral-master";
 }) {
   const path = "/lineage-2/classes/main/" + id;
   const storage = "redplay:" + id + ":workshop:v1";
-  const title = id === "warg" ? "Варг" : "Самурай";
-  const Card = id === "warg" ? Warg : Samurai;
+  const title =
+    id === "spectral-master"
+      ? "Владыка Теней Веньо"
+      : id === "warg"
+        ? "Варг"
+        : "Самурай";
+  const Card =
+    id === "spectral-master" ? Spectral : id === "warg" ? Warg : Samurai;
   const [profile, setProfile] = useState<Profile>({
     edition: 0,
     hero: "",
