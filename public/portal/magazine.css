@@ -369,7 +369,13 @@ html{--paper:#fbfbfc;--red:#c11630;--mag-accent:#da1736;--mag-caption:#5b606c}ht
 
 
 #recentPosts{margin-top:28px}#recentPosts h2{margin-bottom:12px}
-#recentPosts a{padding:11px 0;display:flex;align-items:center;gap:12px}#recentPosts span{font-size:15px;color:var(--red);flex:none}
+#recentPosts a{padding:11px 0;display:flex;align-items:center;gap:12px}#recentPosts a>span{font-size:15px;color:var(--red);flex:none}
+#rp-magazine .pageWrap.article-ending{max-width:1160px;margin-bottom:36px}
+.article-ending .article-followup{max-width:820px;margin-inline:auto}
+.article-ending .smallGift:hover,.article-ending .smallGift:focus-visible{color:var(--red)}
+.article-ending .smallGift svg{width:19px;height:19px}
+.article-ending #discussion{margin-top:0}
+@media(max-width:760px){#rp-magazine .pageWrap.article-ending{width:calc(100% - 32px)}}
 #recentPosts b{font-size:19px;letter-spacing:-.025em}#recentPosts a:hover b{color:var(--red)}
 @media(max-width:660px){#recentPosts a{display:grid;gap:6px}#recentPosts a>svg{display:none}}
 

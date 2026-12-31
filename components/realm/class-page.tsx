@@ -1,6 +1,5 @@
 import "./guide-controls.css";
 import Portal from "@/components/portal";
-import { PageFeedback } from "@/components/page-feedback";
 import Guide from "@/components/realm/class-live";
 import { createPublicClient } from "@/lib/supabase/public";
 import { heroMatch, type Entry } from "@/lib/realm/model";
@@ -43,7 +42,6 @@ export default async function ClassPage({ id }: { id: "samurai" | "warg" }) {
       <link rel="stylesheet" href="/portal/samurai/layout.css" />
       <main className="wrap realm">
         <Guide id={id} items={await related(id)} />
-        <PageFeedback mirrorId="class-score-top" pageKey={path} />
       </main>
     </Portal>
   );

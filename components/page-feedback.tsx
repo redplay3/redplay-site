@@ -8,6 +8,7 @@ import styles from "./page-feedback.module.css";
 
 type Props = {
   placements?: HTMLElement[];
+  compact?: boolean;
   mirrorId?: string;
   onViews?: (path: string, n: number) => void;
   countView?: boolean;
@@ -82,6 +83,7 @@ export function PageFeedback(props: Props) {
 
 function Panel({
   placements,
+  compact = !!placements,
   mirrorId,
   onViews,
   pageKey,
@@ -157,7 +159,7 @@ function Panel({
   }
 
   const views = stats?.views ?? initialViews;
-  const panel = (
+  const renderPanel = (inline:boolean) => (
     <span
       className={styles.wrap}
       role="group"
@@ -165,9 +167,9 @@ function Panel({
       aria-busy={busy}
     >
       {label && <span className={styles.label}>{label}</span>}
-      <span className={styles.bar}>
+      <span className={inline ? "score" : styles.bar}>
         <span
-          className={styles.views}
+          className={inline ? "amt views" : styles.views}
           title={
             views === undefined
               ? "Просмотры"
@@ -176,7 +178,7 @@ function Panel({
         >
           <Eye size={17} aria-hidden />
           <span className="sr-only">Просмотры </span>
-          {views === undefined ? "—" : count.format(views)}
+          {views === undefined ? "—" : (inline ? full : count).format(views)}
         </span>
         {([1, -1] as const).map((value) => {
           const Icon = value === 1 ? ThumbsUp : ThumbsDown;
@@ -185,6 +187,7 @@ function Panel({
           const selected = stats?.mine === value;
           return (
             <button
+              className={inline ? (value===1 ? "amt likes" : "amt dislikes") : undefined}
               key={value}
               type="button"
               aria-pressed={selected}
@@ -198,9 +201,9 @@ function Panel({
               <Icon
                 size={16}
                 aria-hidden
-                fill={selected ? "currentColor" : "none"}
+                fill={selected && !inline ? "currentColor" : "none"}
               />
-              {total === undefined ? "—" : count.format(total)}
+              {total === undefined ? "—" : inline ? (total ? full.format(total) : null) : count.format(total)}
             </button>
           );
         })}
@@ -251,11 +254,19 @@ function Panel({
       )}
     </span>
   );
+  const panel=renderPanel(compact);
+  const votes=(stats?.likes || 0)+(stats?.dislikes || 0);
   if (placements) return placements.map((target,i)=>createPortal(panel,target,String(i)));
   return (
     <>
       {panel}
-      {host?.isConnected && createPortal(panel, host)}
+      {host?.isConnected && createPortal(mirrorId==="article-end-score" ?
+        <section className="endRate">
+          <div><b>Публикация была полезной?</b>
+            {stats && votes>0 && <small>{Math.round(100*stats.likes/votes)}% положительных оценок</small>}
+          </div>
+          {renderPanel(true)}
+        </section> : panel, host)}
     </>
   );
 }

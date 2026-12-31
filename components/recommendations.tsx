@@ -46,7 +46,7 @@ export default async function Recommendations({path}:{path:string}){
             <div className={styles.meta}><b>{a.label}</b><time dateTime={a.date}>{date.format(new Date(a.date))}</time></div>
             <h3>{a.title}</h3>
           </a>
-          <div data-feed-score=""><PageFeedback pageKey={a.path} countView={false} initialViews={a.views}/></div>
+          <div data-feed-score=""><PageFeedback compact pageKey={a.path} countView={false} initialViews={a.views}/></div>
         </article>)}
       </div>
     </section>}

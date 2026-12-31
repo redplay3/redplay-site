@@ -233,7 +233,20 @@ export default async function ReplicaArticle() {
     ],
   };
 
-  return <Portal current="/lineage-2/main/updates/replica"><main className="article-page">
+  return <Portal current={canonicalPath} afterRecommendations={
+    <div className="article-body article-followup">
+        <ArticleSharePanel title="Replica для Lineage 2 Main: межсерверные вторжения, Вершина Богов и 13 новых агатионов" canonicalUrl={absoluteUrl(canonicalPath)}/>
+        <section className="article-next">
+          <div className="article-next-head"><span>Продолжить с RedPlay</span><h2>Выбери следующий шаг</h2><p>Открой другие обновления, посмотри живой разбор или получай быстрые новости.</p></div>
+          <div className="article-next-primary">
+            <a className="next-section" href="/lineage-2/main/updates"><span className="article-next-card-icon"><Bell size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>Lineage 2 Main</small><strong>Все обновления и патчноуты</strong></span></a>
+            <a className="next-youtube" href="https://www.youtube.com/@iRedP" target="_blank" rel="noopener noreferrer"><span className="article-next-card-icon"><Youtube size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>YouTube</small><strong>Видео и живые разборы</strong></span></a>
+            <a className="next-telegram" href="https://t.me/redplay2022" target="_blank" rel="noopener noreferrer"><span className="article-next-card-icon"><Send size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>Telegram</small><strong>Новости и обсуждение</strong></span></a>
+          </div>
+          <div className="article-next-games"><a className="next-game" href={mainLink} target="_blank" rel="sponsored noopener noreferrer"><img src="/game-main.webp" alt=""/><span className="next-game-shade"/><span className="next-game-copy"><small>Lineage 2 Main</small><strong>Бонусы RedPlay</strong><span>Для новых и вернувшихся игроков</span></span><span className="next-game-action">Играть с бонусом <ArrowUpRight size={14}/></span></a></div>
+        </section>
+    </div>
+  }><main className="article-page">
     <RememberEditionPreference edition="main"/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}/>
 
@@ -245,7 +258,7 @@ export default async function ReplicaArticle() {
         <div className="max-w-5xl">
           <div className="article-hero-copy">
             <div className="article-breadcrumb"><a href="/lineage-2/publications">Публикации</a><ChevronRight size={14}/><a href="/lineage-2/main">Main</a><ChevronRight size={14}/><a href="/lineage-2/main/updates">Обновления</a></div>
-            <div className="flex flex-wrap items-center gap-3"><span className="article-label">Большое обновление</span><span className="article-meta"><CalendarDays size={14}/> 13 сентября 2026</span><span className="article-meta"><Clock3 size={14}/> 25 минут</span><ArticleViewCount pageKey={canonicalPath} initialViews={initialViews}/></div>
+            <div className="flex flex-wrap items-center gap-3"><span className="article-label">Большое обновление</span><span className="article-meta"><CalendarDays size={14}/> 13 сентября 2026</span><span className="article-meta"><Clock3 size={14}/> 25 минут</span><ArticleViewCount mirrorId="article-end-score" pageKey={canonicalPath} initialViews={initialViews}/></div>
             <h1><span>Replica для Lineage 2 Main: межсерверные вторжения, Вершина Богов и 13 новых агатионов</span></h1>
             <p className="article-deck">14 октября мир Lineage 2 Main должен измениться заметнее, чем кажется по сухим строкам патчноута. Разбираем, где появится новый контент, кого затронет баланс и к чему стоит подготовиться заранее.</p>
           </div>
@@ -425,16 +438,6 @@ export default async function ReplicaArticle() {
           <ol className="prepare-list"><li><span>1</span><div><strong>Проверь позиционный урон</strong><p>Классы, способные стабильно атаковать сбоку или со спины, получают отдельное преимущество.</p></div></li><li><span>2</span><div><strong>Не оценивай билд по старому криту</strong><p>После изменения базовых значений реальная эффективность бафов и экипировки может поменяться.</p></div></li><li><span>3</span><div><strong>Сохрани Камни Рун</strong><p>На уровнях 121–129 многим классам понадобятся материалы для новых ступеней умений.</p></div></li><li><span>4</span><div><strong>Подготовь адену для Реплики</strong><p>Входы, выбранные переходы, подношения и восстановление тела требуют ощутимых затрат.</p></div></li><li><span>5</span><div><strong>Пересмотри позицию группы</strong><p>Дальнобойные монстры новых и обновлённых зон начинают охотиться за самым удалённым участником.</p></div></li><li><span>6</span><div><strong>Следи за финальными патчноутами</strong><p>Цены, расписание и состав обновления могут измениться к моменту выхода.</p></div></li></ol>
         </section>
 
-        <ArticleSharePanel title="Replica для Lineage 2 Main: межсерверные вторжения, Вершина Богов и 13 новых агатионов" canonicalUrl={absoluteUrl(canonicalPath)}/>
-        <section className="article-next">
-          <div className="article-next-head"><span>Продолжить с RedPlay</span><h2>Выбери следующий шаг</h2><p>Открой другие обновления, посмотри живой разбор или получай быстрые новости.</p></div>
-          <div className="article-next-primary">
-            <a className="next-section" href="/lineage-2/main/updates"><span className="article-next-card-icon"><Bell size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>Lineage 2 Main</small><strong>Все обновления и патчноуты</strong></span></a>
-            <a className="next-youtube" href="https://www.youtube.com/@iRedP" target="_blank" rel="noopener noreferrer"><span className="article-next-card-icon"><Youtube size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>YouTube</small><strong>Видео и живые разборы</strong></span></a>
-            <a className="next-telegram" href="https://t.me/redplay2022" target="_blank" rel="noopener noreferrer"><span className="article-next-card-icon"><Send size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>Telegram</small><strong>Новости и обсуждение</strong></span></a>
-          </div>
-          <div className="article-next-games"><a className="next-game" href={mainLink} target="_blank" rel="sponsored noopener noreferrer"><img src="/game-main.webp" alt=""/><span className="next-game-shade"/><span className="next-game-copy"><small>Lineage 2 Main</small><strong>Бонусы RedPlay</strong><span>Для новых и вернувшихся игроков</span></span><span className="next-game-action">Играть с бонусом <ArrowUpRight size={14}/></span></a></div>
-        </section>
 
       </article>
 

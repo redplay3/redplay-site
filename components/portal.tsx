@@ -1,4 +1,5 @@
 import {articleCoverUrl} from "@/lib/articles/cover";
+import { Gift, ChevronRight } from "lucide-react";
 import Recommendations from "./recommendations";
 import ReaderDock from "./reader-dock";
 import ReaderTools from "./reader-tools";
@@ -14,8 +15,8 @@ const homeShell = shell.replace('<section id="gifts"', homeClasses + '<section i
 const footerStart = shell.indexOf('<div class="siteEnd">');
 const auxiliaryShell = shell.slice(0,footerStart).replace('<main class="wrap" id="home"', '<main hidden class="wrap" id="home"').replace('class="wrap sub"', 'class="wrap sub" hidden');
 
-export default function Portal({children, articles=[], article, tools, reader=false, current="/"}:{
-  children?: ReactNode; reader?:boolean; articles?:Item[]; tools?:ReactNode; article?:{title:string;content:unknown;updated?:string;cover?:{src?:string}|null}; current?:string
+export default function Portal({children, afterRecommendations, articles=[], article, tools, reader=false, current="/"}:{
+  children?: ReactNode; afterRecommendations?: ReactNode; reader?:boolean; articles?:Item[]; tools?:ReactNode; article?:{title:string;content:unknown;updated?:string;cover?:{src?:string}|null}; current?:string
 }) {
   const covers: Record<string,string> = {};
   for (const item of articles) {
@@ -23,20 +24,35 @@ export default function Portal({children, articles=[], article, tools, reader=fa
   }
   if (article) covers[current] = articleCoverUrl(article.cover);
   const detail=article || (children && (/^\/lineage-2\/[^/]+\/[^/]+\/[^/]+$/.test(current)||current.startsWith("/preview/solo-2027/")));
-  const next=detail ? <Recommendations path={current}/> : null;
+  const classPage=current.startsWith("/lineage-2/classes/main/");
+  const next=detail ? <>
+    <Recommendations path={current}/>
+    <div className="pageWrap article-ending">
+      {classPage
+        ? <section className="endRate"><b>Публикация была полезной?</b><PageFeedback mirrorId="class-score-top" pageKey={current}/></section>
+        : <div id="article-end-score"/>}
+      <button type="button" className="smallGift" data-open="bonus">
+        <Gift size={19}/> Бонусы RedPlay <ChevronRight size={19}/>
+      </button>
+      {afterRecommendations}
+      {article && <section id="discussion" aria-label="Обсуждение"/>}
+      {classPage && <section id="page-discussion" data-path={current} aria-label="Комментарии" tabIndex={-1}>
+        <h2>Комментарии</h2><p role="status">Загружаем обсуждение…</p>
+      </section>}
+    </div>
+  </> : null;
   return <>
     {/* Isolate magazine styles from the editor and standalone game tools. */}
     {/* eslint-disable-next-line @next/next/no-css-tags */}
-    <link rel="stylesheet" href="/portal/magazine.css?v=12.7" />
+    <link rel="stylesheet" href="/portal/magazine.css?v=12.8" />
     <div id="consent-position"/>
     {children ? <div id="rp-magazine" className="rp-standalone">
       <div dangerouslySetInnerHTML={{__html:reader ? auxiliaryShell.replace('<main hidden id="reader"></main>', "") : auxiliaryShell}}/>
-      <div id="rp-content">{children}{next}{current.startsWith("/lineage-2/classes/main/")&&<section id="page-discussion" className="wrap" data-path={current} aria-label="Комментарии" tabIndex={-1}><h2>Комментарии</h2><p role="status">Загружаем обсуждение…</p></section>}</div>
+      <div id="rp-content">{children}{next}</div>
       <div dangerouslySetInnerHTML={{__html:shell.slice(footerStart)}}/>
     </div> : article ? <div id="rp-magazine">
       <div dangerouslySetInnerHTML={{__html:shell.slice(0,footerStart)}}/>
       {next}
-      <div className="pageWrap"><section id="discussion" aria-label="Обсуждение"/></div>
       <div dangerouslySetInnerHTML={{__html:shell.slice(footerStart)}}/>
     </div> : <div id="rp-magazine" dangerouslySetInnerHTML={{__html:current==="/"?homeShell:shell}}/>}
     <div id="rp-fallback" hidden={!!children}>

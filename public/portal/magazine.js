@@ -169,8 +169,10 @@ function readPage(i){
  <div class="reading"><div class="copy"><div id="verified" hidden></div><div class="actions">${votesHtml}<button data-save aria-label="Сохранить публикацию" aria-pressed="${saved.has(i)}">${I('Bookmark')}<span>${saved.has(i)?'Сохранено':'Сохранить'}</span></button><button data-share aria-label="Скопировать ссылку">${I('Link2')}<span>Ссылка</span></button><button data-font aria-label="Размер текста" aria-pressed="${!!get('large')}">Аа</button></div>
  <details id="mini"><summary>${I('List')} Содержание ${I('ChevronDown')}</summary><button id="return" data-top>${I("ArrowUp")} К началу статьи</button>${toc}</details>
  <article id="storyText" class="${get('large')?'big':''}">${chapters.map((s,j)=>`<section id="ch${j}" data-chapter-id="${clean(s.id)}"><h2>${clean(s.label)}</h2>${s.blocks.map((b,k)=>b.type==='heading'&&(!k||b.text===s.label)&&b.text.trim()===s.label.trim()?'':block(b,i)).join('')}</section>`).join('')}</article>
- <section class="endRate"><div><b>Публикация была полезной?</b><small data-percent="${i}">${positive(scores[i])}</small></div>${scoreHTML(i)}</section><button class="smallGift" data-open="bonus">${I('Gift')} Бонусы RedPlay ${I('ChevronRight')}</button></div>
+ </div>
  <div class="rail"><div class="toc"><div><b>Содержание</b><small id="percent">0%</small></div><div class="contents">${toc}</div><button data-top>${I('ArrowUp')} К началу</button></div></div></div></div>`;
+ const endScore=$('article-end-score');
+ if(endScore)endScore.innerHTML=`<section class="endRate"><div><b>Публикация была полезной?</b><small data-percent="${i}">${positive(scores[i])}</small></div>${scoreHTML(i)}</section>`;
  sections=[...document.querySelectorAll('#storyText>section')];extraReader(i);activeSection=-1;document.title=p.title+' | RedPlay'
 }
 

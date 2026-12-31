@@ -157,7 +157,7 @@ export default async function PublishedArticlePage({ params }: { params: Promise
     return <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}/>
       <NewsIssue series={series} article={article} sections={sections} path={canonicalPath} cover={cover}>
-        <ArticleViewCount pageKey={canonicalPath} initialViews={initialViews}/>
+        <ArticleViewCount mirrorId="article-end-score" pageKey={canonicalPath} initialViews={initialViews}/>
       </NewsIssue>
     </>;
   }
@@ -168,7 +168,7 @@ export default async function PublishedArticlePage({ params }: { params: Promise
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}/>
       <RememberEditionPreference edition={article.edition}/>
       <SoloTemplate article={article} current={canonicalPath}>
-        <ArticleViewCount pageKey={canonicalPath} initialViews={initialViews}/>
+        <ArticleViewCount mirrorId="article-end-score" pageKey={canonicalPath} initialViews={initialViews}/>
       </SoloTemplate>
     </>;
   }
@@ -184,7 +184,20 @@ export default async function PublishedArticlePage({ params }: { params: Promise
 
   const isAttributeGuide = article.edition === "main" && article.slug === "atribut-stihiy";
 
-  return <Portal current={canonicalPath}><main className={`article-page${isAttributeGuide ? " attribute-guide" : ""}`}>
+  return <Portal current={canonicalPath} afterRecommendations={
+    <div className="article-body article-followup">
+        <ArticleSharePanel title={article.title} canonicalUrl={absoluteUrl(canonicalPath)}/>
+        <section className="article-next">
+          <div className="article-next-head"><span>Продолжить с RedPlay</span><h2>Выбери следующий шаг</h2><p>Открой другие материалы раздела, посмотри разборы или получай быстрые новости.</p></div>
+          <div className="article-next-primary">
+            <a className="next-section" href={categoryPath}><span className="article-next-card-icon"><Bell size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>{edition}</small><strong>Все материалы: {category}</strong></span></a>
+            <a className="next-youtube" href="https://www.youtube.com/@iRedP" target="_blank" rel="noopener noreferrer"><span className="article-next-card-icon"><Youtube size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>YouTube</small><strong>Видео и живые разборы</strong></span></a>
+            <a className="next-telegram" href="https://t.me/redplay2022" target="_blank" rel="noopener noreferrer"><span className="article-next-card-icon"><Send size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>Telegram</small><strong>Новости и обсуждение</strong></span></a>
+          </div>
+          <div className="article-next-games">{articleTargets.map((target) => <a key={target} className="next-game" href={playLinks[target]} target="_blank" rel="sponsored noopener noreferrer"><img src={fallbackCovers[target]} alt=""/><span className="next-game-shade"/><span className="next-game-copy"><small>Lineage 2 {target === "main" ? "Main" : target === "essence" ? "Essence" : "Special Project"}</small><strong>Бонусы RedPlay</strong><span>Для новых и вернувшихся игроков</span></span><span className="next-game-action">Играть с бонусом <ArrowUpRight size={14}/></span></a>)}</div>
+        </section>
+    </div>
+  }><main className={`article-page${isAttributeGuide ? " attribute-guide" : ""}`}>
     {isAttributeGuide && <AttributeGuideMotion/>}
     <RememberEditionPreference edition={article.edition}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}/>
@@ -194,7 +207,7 @@ export default async function PublishedArticlePage({ params }: { params: Promise
       <div className="relative z-10 mx-auto flex min-h-[600px] max-w-[1460px] items-end px-4 pb-12 pt-28 sm:px-6 lg:px-8 lg:pb-14"><div className="w-full min-w-0 max-w-5xl">
         <div className="article-hero-copy">
           <div className="article-breadcrumb"><a href="/lineage-2/publications">Публикации</a><ChevronRight size={14}/><a href={"/lineage-2/"+article.edition}>{edition}</a><ChevronRight size={14}/><a href={categoryPath}>{category}</a></div>
-          <div className="flex flex-wrap items-center gap-3"><span className="article-label">{article.label || category}</span><span className="article-meta"><CalendarDays size={14}/> {formatDate(article.published_at)}</span><span className="article-meta"><Clock3 size={14}/> {formatReadingTime(articleReadingMinutes(sections))}</span><ArticleViewCount pageKey={canonicalPath} initialViews={initialViews}/></div>
+          <div className="flex flex-wrap items-center gap-3"><span className="article-label">{article.label || category}</span><span className="article-meta"><CalendarDays size={14}/> {formatDate(article.published_at)}</span><span className="article-meta"><Clock3 size={14}/> {formatReadingTime(articleReadingMinutes(sections))}</span><ArticleViewCount mirrorId="article-end-score" pageKey={canonicalPath} initialViews={initialViews}/></div>
           <h1><span>{article.title}</span></h1><p className="article-deck">{article.description}</p>
         </div>
       </div></div>
@@ -210,16 +223,6 @@ export default async function PublishedArticlePage({ params }: { params: Promise
           ? sections.map((section, index) => <section id={section.id} key={section.id}>{index > 0 && <div className="article-block-heading"><span className="article-section-number">{String(index + 1).padStart(2, "0")}</span><h2>{section.label}</h2></div>}<ArticleBlockRenderer blocks={section.blocks}/></section>)
           : <ArticleAudienceContent sections={sections} targets={audienceTargets} articleSlug={article.slug}/>
         }
-        <ArticleSharePanel title={article.title} canonicalUrl={absoluteUrl(canonicalPath)}/>
-        <section className="article-next">
-          <div className="article-next-head"><span>Продолжить с RedPlay</span><h2>Выбери следующий шаг</h2><p>Открой другие материалы раздела, посмотри разборы или получай быстрые новости.</p></div>
-          <div className="article-next-primary">
-            <a className="next-section" href={categoryPath}><span className="article-next-card-icon"><Bell size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>{edition}</small><strong>Все материалы: {category}</strong></span></a>
-            <a className="next-youtube" href="https://www.youtube.com/@iRedP" target="_blank" rel="noopener noreferrer"><span className="article-next-card-icon"><Youtube size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>YouTube</small><strong>Видео и живые разборы</strong></span></a>
-            <a className="next-telegram" href="https://t.me/redplay2022" target="_blank" rel="noopener noreferrer"><span className="article-next-card-icon"><Send size={21}/></span><span className="article-next-card-arrow"><ArrowUpRight size={16}/></span><span className="article-next-card-copy"><small>Telegram</small><strong>Новости и обсуждение</strong></span></a>
-          </div>
-          <div className="article-next-games">{articleTargets.map((target) => <a key={target} className="next-game" href={playLinks[target]} target="_blank" rel="sponsored noopener noreferrer"><img src={fallbackCovers[target]} alt=""/><span className="next-game-shade"/><span className="next-game-copy"><small>Lineage 2 {target === "main" ? "Main" : target === "essence" ? "Essence" : "Special Project"}</small><strong>Бонусы RedPlay</strong><span>Для новых и вернувшихся игроков</span></span><span className="next-game-action">Играть с бонусом <ArrowUpRight size={14}/></span></a>)}</div>
-        </section>
       </article>
       <aside className="article-side"><div className="article-side-card"><span>Lineage 2 {edition}</span><strong>Начни с бонусом RedPlay</strong><p>Бонус для новых и вернувшихся игроков.</p>{articleTargets.map((target) => <a key={target} href={playLinks[target]} target="_blank" rel="sponsored noopener noreferrer">{target === "main" ? "Играть в Main" : target === "essence" ? "Играть в Essence" : "Играть в Special"} <ArrowUpRight size={15}/></a>)}</div><a className="article-social" href="https://www.youtube.com/@iRedP" target="_blank" rel="noopener noreferrer">Разборы на YouTube <ArrowUpRight size={15}/></a><a className="article-social" href="https://t.me/redplay2022" target="_blank" rel="noopener noreferrer">Новости в Telegram <ArrowUpRight size={15}/></a></aside>
     </div>
