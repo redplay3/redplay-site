@@ -1,5 +1,5 @@
 import {articleCoverUrl} from "@/lib/articles/cover";
-import { Gift, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Recommendations from "./recommendations";
 import ReaderDock from "./reader-dock";
 import ReaderTools from "./reader-tools";
@@ -31,8 +31,9 @@ export default function Portal({children, afterRecommendations, articles=[], art
       {classPage
         ? <section className="endRate"><b>Публикация была полезной?</b><PageFeedback mirrorId="class-score-top" pageKey={current}/></section>
         : <div id="article-end-score"/>}
-      <button type="button" className="smallGift" data-open="bonus">
-        <Gift size={19}/> Бонусы RedPlay <ChevronRight size={19}/>
+      <button type="button" className="giftBar" data-open="bonus" data-choose-version="" aria-haspopup="dialog" aria-controls="modal">
+        <span><strong>Бонусы RedPlay</strong><small>Main · Essence · Special Project</small></span>
+        <b>Выбрать версию <ChevronRight size={18} aria-hidden/></b>
       </button>
       {afterRecommendations}
       {article && <section id="discussion" aria-label="Обсуждение"/>}
@@ -44,7 +45,7 @@ export default function Portal({children, afterRecommendations, articles=[], art
   return <>
     {/* Isolate magazine styles from the editor and standalone game tools. */}
     {/* eslint-disable-next-line @next/next/no-css-tags */}
-    <link rel="stylesheet" href="/portal/magazine.css?v=12.8" />
+    <link rel="stylesheet" href="/portal/magazine.css?v=12.9" />
     <div id="consent-position"/>
     {children ? <div id="rp-magazine" className="rp-standalone">
       <div dangerouslySetInnerHTML={{__html:reader ? auxiliaryShell.replace('<main hidden id="reader"></main>', "") : auxiliaryShell}}/>

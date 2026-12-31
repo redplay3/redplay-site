@@ -309,7 +309,7 @@ $('close').onclick=()=>dlg.close();
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,a');if(b?.dataset.rp)return;if(!b)return;const t=b.dataset;
  if(b.tagName==='A'&&(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey))return;
- if(handleAction(b,e))return;if(t.play&&catalog.some(v=>v[0]===t.play&&!v[8]))return;if(t.play&&location.protocol!=='file:'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();startVideo(b);return}if(t.open){e.preventDefault();return openPanel(t.open)}
+ if(handleAction(b,e))return;if(t.play&&catalog.some(v=>v[0]===t.play&&!v[8]))return;if(t.play&&location.protocol!=='file:'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();startVideo(b);return}if(t.open){e.preventDefault();if(t.open==='bonus'&&t.chooseVersion!=null)return giftPicker();return openPanel(t.open)}
  if(dlg.open&&b.tagName==='A'&&!b.target)dlg.close();
  if(t.loc!==undefined){chart(+t.loc);return}
  const i=pageIndex>=0?pageIndex:current();
