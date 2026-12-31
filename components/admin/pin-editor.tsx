@@ -29,7 +29,10 @@ export default function PinEditor({initial,sources,saved,articles,videos}:Props)
   const dirty=sections.some(([k])=>[0,1,2].some(i=>(previous[k][i]??null)!==(pins[k][i]??null)));
   const preview=useMemo(()=>choose(source,articles,videos,pins),[source,articles,videos,pins]);
   const candidates=slot.type==="article_ids"?articles.filter(a=>a.id!==source.id):videos.filter(v=>v.id!==source.video);
-  const matching=candidates.filter(x=>normalize(x.title+" "+x.id+" "+description(x)+" "+("tags" in x?x.tags:x.editions).join(" ")).includes(normalize(query.trim())));
+  const text=query.trim();
+  const urlId=slot.type==="video_ids"?text.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/)?.[1]:undefined;
+  const matching=candidates.filter(x=>urlId?x.id===urlId:
+    normalize(x.title+" "+x.id+" "+description(x)+" "+("tags" in x?x.tags:x.editions).join(" ")).includes(normalize(text)));
   function change({type,index}:Slot,id:string|null){
     const other=type==="article_ids"?"video_ids":"article_ids";
     const ids=[0,1,2].map(i=>i===index?id:pins[type][i]===id?null:pins[type][i]??null);
@@ -56,6 +59,7 @@ export default function PinEditor({initial,sources,saved,articles,videos}:Props)
     }}>
       {sources.map(a=><option key={a.id} value={a.id}>{a.status==="published"?"":a.status==="draft"?"Черновик · ":"Запланировано · "}{a.title}</option>)}
     </select></label>
+    {source.status==="published"&&<p><a href={source.path} target="_blank" rel="noopener noreferrer">Открыть публикацию на сайте ↗</a></p>}
     {sections.map(([type,title])=>{
       const items=type==="article_ids"?preview.articles:preview.videos;
       return <section key={type}><h2>{title}</h2>
@@ -82,7 +86,7 @@ export default function PinEditor({initial,sources,saved,articles,videos}:Props)
     </div>
     <dialog ref={picker} className={s.picker} aria-label="Выбрать материал">
       <div className={s.row}><h2>{slot.type==="article_ids"?"Публикация":"Видео"} № {slot.index+1}</h2><button aria-label="Закрыть" onClick={()=>picker.current?.close()}><X/></button></div>
-      <label><Search size={18}/><input ref={input} type="search" value={query} onChange={e=>search(e.target.value)} placeholder="Название, версия или ID" aria-label="Найти материал"/></label>
+      <label><Search size={18}/><input ref={input} type="search" value={query} onChange={e=>search(e.target.value)} placeholder={slot.type==="video_ids"?"Название, версия или ссылка на YouTube":"Название, версия или ID"} aria-label="Найти материал"/></label>
       <div className={s.results} key={query+slot.type+slot.index}>
         {matching.map(item=>{
           const occupied=pins[slot.type].indexOf(item.id);
