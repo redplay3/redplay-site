@@ -641,7 +641,7 @@ function applyFeed(data){
   [a.edition,a.category,a.slug].every(v=>/^[a-z0-9-]+$/.test(v))&&
   !posts.some(p=>p.path==='/lineage-2/'+a.edition+'/'+a.category+'/'+a.slug))
  .map(a=>({path:'/lineage-2/'+a.edition+'/'+a.category+'/'+a.slug,edition:a.edition,category:a.category,
-  versions:a.korea&&Array.isArray(a.tags)?a.tags.map(t=>String(t).toLowerCase()):[],group:a.korea?'Корея':a.edition==='main'?'Main':a.edition==='essence'?'Essence':a.edition==='special'?'Special':'Lineage 2',title:clean(a.title),date:a.published_at.slice(0,10)}));
+  versions:a.series&&Array.isArray(a.tags)?a.tags.map(t=>String(t).toLowerCase()):[],group:a.series||(a.edition==='main'?'Main':a.edition==='essence'?'Essence':a.edition==='special'?'Special':'Lineage 2'),title:clean(a.title),date:a.published_at.slice(0,10)}));
  for(const row of data.news){
  if(!/^https:\/\/(?:l2central\.info|lineage2\.plaync\.com|redplay\.stream|ru\.4game\.com)\/[^"'<> &]+$/.test(row.source_url))continue;
  const j=library.findIndex(b=>b.slug===row.related_slug);

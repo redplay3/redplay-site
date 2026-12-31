@@ -1,0 +1,27 @@
+.news-issue .actions>span[role=group]{margin-block:0}
+.news-issue .copy,.news-issue .reading{min-width:0}
+.news-issue .contents{max-height:calc(100dvh - 190px);overflow:auto}
+.news-issue .kr-links{display:flex;flex-wrap:wrap;gap:12px 20px;margin:20px 0;font-size:16px}
+.news-issue .kr-links .inlink{display:inline-flex;align-items:center}
+.news-issue :is(.toc,.crumbs,#mini,.tableUnit) svg{height:18px;width:18px}
+.news-issue .sg-dialog{background:var(--paper);color:var(--ink);border:none;border-radius:12px;padding:20px;width:min(1100px,96vw);margin:auto}
+.news-issue .sg-dialog::backdrop{background:rgb(0 0 0 / .65)}
+.news-issue .sg-dialog .tableBox{max-height:70dvh}
+.news-issue .sg-dialog button,#reader.news-issue .expandTable{display:flex;align-items:center;gap:6px;color:var(--red);margin-left:auto}
+#reader.news-issue .tableBox{overflow:auto}
+#reader.news-issue .tableBox :is(td,th){white-space:normal;min-width:105px;overflow-wrap:break-word}
+#reader.news-issue .tableBox td{vertical-align:top}
+#reader.news-issue .tableBox td:first-child{font-weight:600}
+#reader.news-issue .tableBox table{width:100%}
+#reader.news-issue #storyText section>h2+h3{margin-top:12px}
+#reader.news-issue #storyText section>h3{font-family:var(--display11)}
+#reader.news-issue #storyText section{scroll-margin-top:84px}
+#reader.news-issue #storyText section:last-child{margin-bottom:75px}
+#reader.news-issue .actions [data-font]{margin-left:auto}
+#reader.news-issue #storyText .memo p{margin:6px 0 0}
+@media(max-width:680px){
+  #reader.news-issue .actions{gap:3px}
+  #reader.news-issue .tableBox :is(td,th){font-size:14px;padding:10px 8px;min-width:86px}
+  #reader.news-issue .tableBox th{overflow-wrap:anywhere}
+  #reader.news-issue .sg-dialog{padding:12px}
+}

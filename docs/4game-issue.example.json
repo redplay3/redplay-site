@@ -1,0 +1,159 @@
+{
+  "game": "lineage-2",
+  "edition": "main",
+  "category": "updates",
+  "slug": "lineage-2-4game-update-YYYY-MM-DD",
+  "status": "draft",
+  "published_at": null,
+  "title": "<Главная новость 4game и дата выпуска>",
+  "description": "<Что изменилось и для кого>",
+  "label": "Новости 4game",
+  "tags": [
+    "Lineage 2",
+    "4game",
+    "Main",
+    "Essence",
+    "Special Project"
+  ],
+  "cover": {
+    "src": "<Путь к общей обложке выпуска>",
+    "alt": "<Что изображено на обложке>"
+  },
+  "seo": {
+    "title": "<Lineage 2, 4game, тема и дата> | RedPlay",
+    "description": "<Короткое описание обновления для поиска>",
+    "keywords": [
+      "Lineage 2",
+      "4game",
+      "Main",
+      "Essence",
+      "Special Project"
+    ]
+  },
+  "content": [
+    {
+      "id": "fg-main",
+      "label": "Main — <тема>",
+      "blocks": [
+        {
+          "id": "fg-main-intro",
+          "type": "paragraph",
+          "text": "<Что изменилось для игроков и на каких серверах>"
+        },
+        {
+          "id": "fg-main-table",
+          "type": "table",
+          "columns": [
+            "Изменение",
+            "Было",
+            "Стало"
+          ],
+          "rows": [
+            [
+              "<Механика>",
+              "<До обновления>",
+              "<После обновления>"
+            ]
+          ]
+        },
+        {
+          "id": "fg-main-links",
+          "type": "cta-cards",
+          "items": [
+            {
+              "scope": "all",
+              "title": "Условия на 4game",
+              "text": "",
+              "action": "Открыть",
+              "url": "<Прямая HTTPS-ссылка на официальные условия>"
+            },
+            {
+              "scope": "all",
+              "title": "Main на 4game",
+              "text": "",
+              "action": "Регистрация",
+              "url": "https://ru.4game.com/s2s/lineage2_RedPlay"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fg-essence",
+      "label": "Essence — <тема>",
+      "blocks": [
+        {
+          "id": "fg-essence-intro",
+          "type": "paragraph",
+          "text": "<Что изменилось для игроков и на каких серверах>"
+        },
+        {
+          "id": "fg-essence-list",
+          "type": "list",
+          "items": [
+            "<Как участвовать>",
+            "<Гарантированные награды>",
+            "<Случайные награды>"
+          ]
+        },
+        {
+          "id": "fg-essence-links",
+          "type": "cta-cards",
+          "items": [
+            {
+              "scope": "all",
+              "title": "Условия на 4game",
+              "text": "",
+              "action": "Открыть",
+              "url": "<Прямая HTTPS-ссылка на официальные условия>"
+            },
+            {
+              "scope": "all",
+              "title": "Essence на 4game",
+              "text": "",
+              "action": "Регистрация",
+              "url": "https://4ga.me/3m0Ho3F"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fg-special-project",
+      "label": "Special Project — <тема>",
+      "blocks": [
+        {
+          "id": "fg-special-project-intro",
+          "type": "paragraph",
+          "text": "<Что изменилось для игроков и на каких серверах>"
+        },
+        {
+          "id": "fg-special-project-note",
+          "type": "note",
+          "title": "Условия участия",
+          "text": "<Сроки, ограничения и стоимость>"
+        },
+        {
+          "id": "fg-special-project-links",
+          "type": "cta-cards",
+          "items": [
+            {
+              "scope": "all",
+              "title": "Условия на 4game",
+              "text": "",
+              "action": "Открыть",
+              "url": "<Прямая HTTPS-ссылка на официальные условия>"
+            },
+            {
+              "scope": "all",
+              "title": "Special Project на 4game",
+              "text": "",
+              "action": "Регистрация",
+              "url": "https://ru.4game.com/s2s/redplay_eva"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

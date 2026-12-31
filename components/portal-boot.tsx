@@ -2,7 +2,7 @@
 
 import {useEffect} from "react";
 import {createPublicClient} from "@/lib/supabase/public";
-import {isKoreaIssue} from "@/lib/articles/korea-issue";
+import {newsSeries} from "@/lib/articles/news-issue";
 import {FeedScores,request as vote} from "./page-feedback";
 import {subscribeToTheme, updateTheme} from "./theme-provider";
 import {articleCoverUrl,defaultArticleCover} from "@/lib/articles/cover";
@@ -32,11 +32,11 @@ export default function PortalBoot({article,covers,home}:{home:boolean;covers:Re
         client.from("articles").select("slug,title,edition,category,published_at,cover,tags").eq("status","published").lte("published_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(250)
       ]);
       if(!news.data||!week.data||!articles.data) throw Error();
-      return {news:news.data,week:week.data,articles:articles.data.map(row=>({...row,korea:isKoreaIssue(row),cover:articleCoverUrl(row.cover)})),events:calendar.events,time:Date.now(),reviews:{},cover:null};
+      return {news:news.data,week:week.data,articles:articles.data.map(row=>({...row,series:newsSeries(row),cover:articleCoverUrl(row.cover)})),events:calendar.events,time:Date.now(),reviews:{},cover:null};
     }
     Object.assign(window,{rpSite:{article,covers,defaultArticleCover,updateTheme,vote,snapshot,poll:calendar.poll}});
     const script=document.createElement("script");
-    script.src="/portal/magazine.js?v=12.12";script.id="redplay-edition";
+    script.src="/portal/magazine.js?v=12.13";script.id="redplay-edition";
     document.body.appendChild(script);
     return unsubscribe;
   },[article,covers]);
