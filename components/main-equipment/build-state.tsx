@@ -5,9 +5,24 @@ import { Context, useBuild, type Parts, type Snapshot } from "./build-fields";
 import { encode, decode } from "./build-codec";
 import s from "./build.module.css";
 export { useBuild };
-const storage = "rp:fs:builds:1";
-const globalKeys = ["ap", "tree", "hp", "honor"];
-export function BuildProvider({ children }: { children: ReactNode }) {
+
+const globalKeys = [
+  "instincts",
+  "cooldown",
+  "extension",
+  "mode",
+  "ap",
+  "tree",
+  "hp",
+  "honor",
+];
+export function BuildProvider({
+  children,
+  hero = "fs",
+}: {
+  children: ReactNode;
+  hero?: "fs" | "samurai" | "warg";
+}) {
   const [idx, set] = useState(0),
     [parts, update] = useState<Parts>({}),
     [version, bump] = useState(0);
@@ -28,13 +43,15 @@ export function BuildProvider({ children }: { children: ReactNode }) {
     restore({ idx: next, parts: other });
   }
   return (
-    <Context.Provider value={{ idx, parts, version, update, pick, restore }}>
+    <Context.Provider
+      value={{ hero, idx, parts, version, update, pick, restore }}
+    >
       {children}
     </Context.Provider>
   );
 }
 type Entry = { name: string; code: string };
-function load(): Entry[] {
+function load(storage: string): Entry[] {
   const data = JSON.parse(localStorage.getItem(storage) ?? "[]");
   if (
     !Array.isArray(data) ||
@@ -47,18 +64,19 @@ function load(): Entry[] {
 }
 const titles = ["Старт", "Средний", "Высокий"];
 export function BuildBar() {
-  const { idx, parts, restore } = useBuild();
+  const { idx, parts, restore, hero } = useBuild();
+  const storage = "rp:" + hero + ":builds:1";
   const [saved, list] = useState<Entry[]>([]),
     [mode, open] = useState(""),
     [name, rename] = useState(""),
     [msg, say] = useState(""),
     [link, show] = useState(""),
     [selected, select] = useState("");
-  const code = encode({ idx, parts });
+  const code = encode({ idx, parts }, hero);
   useEffect(() => {
     function read() {
       try {
-        list(load());
+        list(load(storage));
       } catch {
         say("Сохранения браузера недоступны. Можно скопировать ссылку.");
       }
@@ -66,7 +84,7 @@ export function BuildBar() {
     function receive() {
       if (!location.hash.startsWith("#build=")) return;
       try {
-        const data = decode(location.hash.slice(7));
+        const data = decode(location.hash.slice(7), hero);
         restore(data);
         say(
           "Открыта сборка по ссылке. Сохрани её, чтобы оставить в этом браузере.",
@@ -91,7 +109,7 @@ export function BuildBar() {
       window.removeEventListener("hashchange", receive);
       window.removeEventListener("storage", read);
     };
-  }, [restore]);
+  }, [restore, hero, storage]);
   function write(next: Entry[]) {
     localStorage.setItem(storage, JSON.stringify(next));
     list(next);
@@ -101,8 +119,8 @@ export function BuildBar() {
     const title = name.trim();
     if (!title) return;
     try {
-      decode(code);
-      const entries = load();
+      decode(code, hero);
+      const entries = load(storage);
       if (entries.some((x) => x.name === title)) {
         say("Это имя уже занято. Выбери другое название.");
         return;
@@ -118,7 +136,7 @@ export function BuildBar() {
     open("");
     say("");
     try {
-      decode(code);
+      decode(code, hero);
     } catch {
       say("Не удалось проверить сборку. Ссылка не создана.");
       return;
@@ -177,7 +195,11 @@ export function BuildBar() {
           <div className={s.line}>
             <input
               aria-label="Название сборки"
-              placeholder="Например, ФС · фарм в пати"
+              placeholder={
+                hero === "samurai"
+                  ? "Например, Самурай · Знамение"
+                  : "Например, ФС · фарм в пати"
+              }
               maxLength={54}
               value={name}
               onChange={(e) => rename(e.target.value)}
@@ -209,7 +231,7 @@ export function BuildBar() {
               <button
                 onClick={() => {
                   try {
-                    restore(decode(x.code));
+                    restore(decode(x.code, hero));
                     open("");
                     say("Открыта сборка «" + x.name + "».");
                   } catch {
@@ -227,7 +249,7 @@ export function BuildBar() {
                     return;
                   }
                   try {
-                    write(load().filter((y) => y.name !== x.name));
+                    write(load(storage).filter((y) => y.name !== x.name));
                     say("Сборка удалена.");
                   } catch {
                     say("Не удалось удалить сборку.");

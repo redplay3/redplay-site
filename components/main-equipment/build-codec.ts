@@ -1,12 +1,16 @@
+import cain from "./cain.json";
+import physical from "./samurai-jewels.json";
 import type { Snapshot, Parts } from "./build-fields";
 import { fsPreset } from "../realm/fs-preset";
 import { resolve, type Preset } from "./equipment";
 import { validTree } from "./ability-planner";
 import { variants } from "./accessory";
-import gems from "./jewels.json";
+const gems = { ...magic, ...physical };
+import magic from "./jewels.json";
 import crystals from "./crystals.json";
 import arts from "./artifacts.json";
-import { tal } from "./slots.json";
+import slotsData from "./slots.json";
+const { tal } = slotsData;
 import catalog from "./catalog.json";
 function check(test: unknown): asserts test {
   if (!test) throw Error("Неверные данные сборки");
@@ -26,8 +30,8 @@ function arr(v: unknown, size: number): asserts v is unknown[] {
   check(Array.isArray(v) && v.length === size);
 }
 // v1 freezes the three starter kits and the ordering of the stone and artifact catalogs.
-export function encode({ idx, parts }: Snapshot) {
-  const base = fsPreset(idx);
+export function encode({ idx, parts }: Snapshot, hero = "fs") {
+  const base = fsPreset(idx, hero);
   const changes: Parts = {};
   for (const [id, c] of Object.entries((parts.gear ?? {}) as Preset)) {
     if (c && (c.slug !== base[id]?.slug || c.value !== base[id]?.value))
@@ -38,11 +42,15 @@ export function encode({ idx, parts }: Snapshot) {
     (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
   );
   return (
-    "1." +
+    (hero === "warg" ? "w1." : hero === "samurai" ? "s1." : "1.") +
     btoa(text).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "")
   );
 }
-export function decode(code: string): Snapshot {
+export function decode(code: string, hero = "fs"): Snapshot {
+  if (hero !== "fs") {
+    check(code.startsWith(hero === "warg" ? "w1." : "s1."));
+    code = code.slice(1);
+  }
   check(code.length < 16000 && /^1\.[a-zA-Z0-9_-]+$/.test(code));
   const raw: unknown = JSON.parse(
     atob(code.slice(2).replaceAll("-", "+").replaceAll("_", "/")),
@@ -54,6 +62,10 @@ export function decode(code: string): Snapshot {
   check(
     Object.keys(p).every((k) =>
       [
+        "instincts",
+        "cooldown",
+        "extension",
+        "mode",
         "gear",
         "pvp",
         "souls",
@@ -69,7 +81,29 @@ export function decode(code: string): Snapshot {
       ].includes(k),
     ),
   );
-  const gear = fsPreset(idx);
+  if ("instincts" in p) {
+    check(hero === "warg");
+    arr(p.instincts, 2);
+    int(p.instincts[0], 0, 1);
+    int(p.instincts[1], 2, 6);
+  }
+  if ("extension" in p) {
+    check(hero === "warg");
+    int(p.extension, 0, 20);
+  }
+  if ("cooldown" in p) {
+    check(
+      hero === "warg" &&
+        typeof p.cooldown === "string" &&
+        p.cooldown.length <= 15 &&
+        /^[0-9.]*$/.test(p.cooldown),
+    );
+  }
+  if ("mode" in p) {
+    check(hero === "samurai");
+    int(p.mode, 0, 1);
+  }
+  const gear = fsPreset(idx, hero);
   obj(p.gear);
   for (const [id, x] of Object.entries(p.gear)) {
     check(Object.hasOwn(gear, id));
@@ -79,7 +113,7 @@ export function decode(code: string): Snapshot {
     check(typeof slug === "string");
     int(value, 0, 100);
     const choice = { slot: part.slot, slug, value };
-    check(resolve(choice).value === value);
+    check(resolve(choice, hero).value === value);
     gear[id] = choice;
   }
   for (const slot of ["ring", "ear", "dye"]) {
@@ -93,9 +127,10 @@ export function decode(code: string): Snapshot {
     obj(p.souls);
     for (const id of ["mer", "tersi"] as const) {
       const x = p.souls[id];
+      const options = id === "mer" && hero !== "fs" ? cain : crystals[id];
       obj(x);
-      int(x.index, 0, crystals[id].length - 1);
-      int(x.level, 1, crystals[id][x.index].values.length);
+      int(x.index, 0, options.length - 1);
+      int(x.level, 1, options[x.index].values.length);
     }
   }
   if ("gems" in p) {

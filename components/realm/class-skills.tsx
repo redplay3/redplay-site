@@ -24,16 +24,28 @@ type Props = {
   facts: Record<number, [string, string, (r: number) => string]>;
   sets: Setup[];
   base: string;
+  mode?: number;
+  onMode?: (n: number) => void;
 };
-export function ClassSkills({ book, costs, facts, sets, base }: Props) {
+export function ClassSkills({
+  book,
+  costs,
+  facts,
+  sets,
+  base,
+  mode,
+  onMode,
+}: Props) {
   const [group, category] = useState("Все"),
     [query, search] = useState(""),
-    [active, select] = useState(0),
+    [local, choose] = useState(0),
     [current, pick] = useState<Ability | null>(null),
     [rank, setRank] = useState(1),
     [full, expand] = useState(false),
     [copied, copy] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
+  const active = mode ?? local,
+    select = onMode ?? choose;
   const setup = sets[active],
     find = (id: number) => book.find((x) => x.id === id)!;
   const show = (a: Ability) => {
@@ -65,8 +77,10 @@ export function ClassSkills({ book, costs, facts, sets, base }: Props) {
     .filter((x) => x.id === current?.id && x.r <= rank)
     .reduce((n, x) => n + (cost?.kr ? x.kr : x.ukr), 0);
   const hint = current && facts[current.id];
+  const warg = base === "/portal/warg/";
+  const physical = warg || base === "/portal/samurai/";
   const macro = setup.macro
-    .map((x) => "/useskillstand " + find(x).name)
+    .map((x) => (physical ? "/useskill " : "/useskillstand ") + find(x).name)
     .join("\n");
   const icon = (id: number) => (
     <img width={44} height={44} src={base + id + ".webp"} alt="" />
@@ -117,28 +131,39 @@ export function ClassSkills({ book, costs, facts, sets, base }: Props) {
           <h3>{setup.name}</h3>
           <div>{setup.note}</div>
           <small>{setup.expense}</small>
-          <details>
-            <summary>Макрос для выбранной цели</summary>
-            <pre>{macro}</pre>
-            <button
-              className={s.copy}
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(macro);
-                  copy(1);
-                } catch {
-                  copy(-1);
-                }
-              }}
-            >
-              {copied === 1 ? <Check size={16} /> : <Copy size={16} />}
-              {copied === 1
-                ? "Скопировано"
-                : copied < 0
-                  ? "Выдели текст вручную"
-                  : "Копировать"}
-            </button>
-          </details>
+          {macro ? (
+            <details>
+              <summary>
+                {warg
+                  ? "Макрос усилений перед охотой"
+                  : "Макрос для выбранной цели"}
+              </summary>
+              <pre>{macro}</pre>
+              <button
+                className={s.copy}
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(macro);
+                    copy(1);
+                  } catch {
+                    copy(-1);
+                  }
+                }}
+              >
+                {copied === 1 ? <Check size={16} /> : <Copy size={16} />}
+                {copied === 1
+                  ? "Скопировано"
+                  : copied < 0
+                    ? "Выдели текст вручную"
+                    : "Копировать"}
+              </button>
+            </details>
+          ) : (
+            <p>
+              Включи обычную атаку на автоохоте. Рывки из макроса будут уводить
+              Самурая с места.
+            </p>
+          )}
         </div>
       </div>
       <div className={s.tools}>
@@ -200,17 +225,35 @@ export function ClassSkills({ book, costs, facts, sets, base }: Props) {
       )}
       <details>
         <summary>Что точить первым</summary>
-        <p>
-          Для фарма пачками начни с «Созвать». С шестого ранга можно выбрать
-          «Дистанцию», если хозяин постоянно подбегает, или «Мощность», если
-          пачке не хватает одного удара. Для одиночных целей проверь «Мощность»
-          у «Гнева Теней» с третьего ранга.
-        </p>
-        <p>
-          Если ослабление часто не проходит, сравни «Шанс» у «Зова Проклятия» с
-          «Мощностью». Для длинного боя проверь «Время» у «Духа Набиаропа» со
-          второго ранга. В карточке показаны только ветки выбранного ранга.
-        </p>
+        {warg ? (
+          <p>
+            Сначала проверь, сколько секунд Варг остаётся без «Силы Инстинкта».
+            Если есть разрыв, сравни его с прибавкой от ветки «Время» в
+            калькуляторе отката. Для «Инстинктивного Рывка» проверь ветку в
+            карточке нужного ранга.
+          </p>
+        ) : physical ? (
+          <p>
+            На споте с разбросанными целями проверь «Дистанцию» у
+            «Преследования» и «Маневра». Если мобы уже рядом, посмотри «Время» у
+            «Решимости» и «Пришествия». Доступность ветки зависит от ранга.
+          </p>
+        ) : (
+          <>
+            <p>
+              Для фарма пачками начни с «Созвать». С шестого ранга можно выбрать
+              «Дистанцию», если хозяин постоянно подбегает, или «Мощность», если
+              пачке не хватает одного удара. Для одиночных целей проверь
+              «Мощность» у «Гнева Теней» с третьего ранга.
+            </p>
+            <p>
+              Если ослабление часто не проходит, сравни «Шанс» у «Зова
+              Проклятия» с «Мощностью». Для длинного боя проверь «Время» у «Духа
+              Набиаропа» со второго ранга. В карточке показаны только ветки
+              выбранного ранга.
+            </p>
+          </>
+        )}
       </details>
       <dialog
         ref={dialog}
@@ -300,7 +343,10 @@ export function ClassSkills({ book, costs, facts, sets, base }: Props) {
               "В базе для этого умения ветки не указаны."
             )}
             {costs.some((x) => x.id === current.id) && (
-              <a href="#stones" onClick={() => pick(null)}>
+              <a
+                href={physical ? "#runes" : "#stones"}
+                onClick={() => pick(null)}
+              >
                 Рассчитать стоимость рангов <ArrowRight size={16} />
               </a>
             )}

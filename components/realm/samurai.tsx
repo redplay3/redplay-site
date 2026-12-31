@@ -20,6 +20,18 @@ import {
   ListTree,
   ChartNoAxesColumn,
 } from "lucide-react";
+import {
+  BuildProvider,
+  BuildBar,
+  useBuild,
+} from "../main-equipment/build-state";
+import { usePart } from "../main-equipment/build-fields";
+import { Abilities, HonorPlanner } from "../main-equipment/ability-planner";
+import { Gear as Inventory } from "./spectral-loadout";
+import { Roadmap } from "./spectral-play";
+import { ClassSkills } from "./class-skills";
+import book from "./samurai-book.json";
+import { costs } from "./samurai-tables";
 import paths from "@/lib/portal/paths.json";
 import {
   type Entry,
@@ -48,13 +60,12 @@ const workshop = "?view=tools";
 const sections = [
   ["builds", "Сборки"],
   ["runes", "Камни Рун"],
-  ["skills", "Умения"],
+  ["skillbook", "Умения"],
   ["equipment", "Экипировка"],
-  ["progress", "Развитие"],
+  ["ap", "AP и Почёт"],
   ["cooldown", "Откат"],
   ["spots", "Споты"],
-  ["media", "Видео"],
-  ["articles", "Публикации"],
+  ["plan", "Мой план"],
 ];
 function Navigation({ mine }: { mine: boolean }) {
   const [active, set] = useState("builds");
@@ -359,7 +370,7 @@ function Gear({
     });
   }
   return (
-    <section id="equipment" className={s.section}>
+    <section id="legacy-gear" className={s.section}>
       <div className={s.head}>
         <h2>Экипировка</h2>
         <Switcher mode={mode} change={change} />
@@ -522,7 +533,7 @@ function Timing() {
                 {gap > 0
                   ? "Умение будет готово до окончания эффекта."
                   : gap < 0
-                    ? "Проверь кристалл Шилен, Рыб и срок талисмана Маммона. До следующего применения Самурай будет бить вблизи."
+                    ? "Проверь кристалл Шилен, бонус лёгкого комплекта Левиафана +8 и срок талисмана Маммона. До следующего применения Самурай будет бить вблизи."
                     : "Следи за задержкой повторного применения."}
               </>
             ) : (
@@ -585,8 +596,46 @@ function Timing() {
   );
 }
 type Props = { me?: Bridge; items: Entry[]; all: Video[]; loading: string };
-export function Samurai({ me, items, all, loading }: Props) {
-  const [mode, change] = useState(0);
+const sets = [
+  {
+    name: "Фарм с рывками",
+    seq: [31539, 31537, 31536],
+    reserve: [31540, 31541, 31543],
+    macro: [31537, 31536],
+    note: "Обнови «Фуринказан». В макросе оставь два рывка. «Преследование» подведёт к цели, «Маневр» заденет соседей. Оба удара считаются обычными атаками.",
+    expense: "На «Преследование» уходит 1 ед. Руды Души за применение.",
+  },
+  {
+    name: "Под «Знамением»",
+    seq: [31539, 31541, 31540, 31544],
+    reserve: [31542, 31543],
+    macro: [],
+    note: "Встань так, чтобы доставать до крайних мобов. «Пришествие» добавит урон по соседям. Если приходится бегать, сначала проверь, не закончилось ли «Знамение».",
+    expense:
+      "На «Пришествие», «Решимость» и «Знамение» уходит по 15 ед. Руды Души.",
+  },
+];
+const order = [31544, 31537, 31536, 31539, 31541, 31540, 31526, 31524];
+const library = [
+  ...order.map((id) => book.find((x) => x.id === id)!),
+  ...book.filter((x) => !order.includes(x.id)),
+];
+const bill = costs.map(([, name, r, kr, ukr]) => ({
+  id: book.find((x) => x.name === name)!.id,
+  r,
+  kr,
+  ukr,
+}));
+export function Samurai(props: Props) {
+  return (
+    <BuildProvider hero="samurai">
+      <SamuraiPage {...props} />
+    </BuildProvider>
+  );
+}
+function SamuraiPage({ me, items, all, loading }: Props) {
+  const { idx, pick, version } = useBuild();
+  const [mode, change] = usePart("mode", 0);
   const [stage, setStage] = useState(3);
   const films = all.filter((v) => has(v, 1) && heroMatch(v.title, "samurai"));
   const docs = items.filter(
@@ -600,50 +649,122 @@ export function Samurai({ me, items, all, loading }: Props) {
       <Hero mine={me?.profile.edition === 1 && me.profile.hero === "Самурай"} />
       <Builds mode={mode} change={change} />
       <RunePlan stage={stage} setStage={setStage} />
-      <SkillBook key={stage} stage={stage} />
-      <Gear mode={mode} change={change} me={me} />
-      <Progress />
+      <div className={s.tools}>
+        <ClassSkills
+          mode={mode}
+          onMode={change}
+          book={library}
+          costs={bill}
+          sets={sets}
+          facts={{}}
+          base="/portal/samurai/"
+        />
+        <details className="class-library">
+          <summary>Длительность, расход MP и откат по уровням</summary>
+          <SkillBook key={stage} stage={stage} />
+        </details>
+        <section id="equipment">
+          <h2>Экипировка Самурая</h2>
+          <div className={s.tiers}>
+            {["Старт", "Средний", "Высокий"].map((x, i) => (
+              <button
+                type="button"
+                key={x}
+                aria-pressed={i === idx}
+                onClick={() => pick(i)}
+              >
+                {x}
+              </button>
+            ))}
+          </div>
+          <p>
+            {
+              [
+                "Резак и лёгкая броня Почёта. Не снимай символ, пока сравниваешь урон с «Перехватом Меча».",
+                "Резак Безмятежного +15. Проверь, открывается ли бонус к откату от пяти частей Левиафана +8. В броши стоят Большие камни 5-го уровня.",
+                "Кровавый Резак Безмятежного +30, камни исключительного качества и улучшенные агатионы. Для фарма под «Знамением» сравни силу крита и физическую атаку.",
+              ][idx]
+            }
+          </p>
+          <BuildBar />
+          <Inventory
+            key={idx + "-" + version}
+            idx={idx}
+            slots={[
+              "Меч и символ",
+              "Лёгкая броня",
+              "Бижутерия",
+              "Артефакты",
+              "Татуировки",
+            ]}
+            notes={[
+              "Для «Мастера Катаны» нужен одноручный меч. Символ открывает бонусы «Перехвата Меча».",
+              "У Левиафана откат сокращается на 10%, когда все пять частей заточены хотя бы на +8.",
+              "Сравни шанс и силу обычного крита без «Решимости».",
+              "",
+              "Для «Маневра» и «Преследования» важна мощность обычных атак. Краска на мощность физ. умений эти два удара не усиливает.",
+            ]}
+          />
+        </section>
+        <details className="class-library">
+          <summary>Экипировка из видео и заметки по слотам</summary>
+          <Gear mode={mode} change={change} me={me} />
+        </details>
+        <Abilities />
+        <section id="honor">
+          <HonorPlanner />
+          <p>
+            В Main старые способности сертификации дуал-класса заменила ветка
+            «Почёт». Её очки распределяются отдельно от AP.
+          </p>
+        </section>
+        <details className="class-library">
+          <summary>Почёт и Берсерк в записи RedPlay</summary>
+          <Progress />
+        </details>
+      </div>
       <Timing />
       <Spots />
+      <Roadmap samurai />
       <details className="class-library">
         <summary>Все материалы по Самураю</summary>
-      <div id="media">
-        {films.length ? (
-          <Videos videos={films} heading="Самурай в Main" />
-        ) : (
-          <div className={s.section}>
-            <h2>Самурай в Main</h2>
-            <Clip label="Смотреть гайд · 13:01" />
-            {me?.failed && <p>Видеокаталог временно недоступен.</p>}
-          </div>
-        )}
-      </div>
-      <section id="articles" className={s.section}>
-        <h2>Публикации по классу</h2>
-        {loading && <p>{loading}</p>}
-        {docs.length > 0 ? (
-          <List entries={docs} />
-        ) : (
-          <a className={s.link} href={guide}>
-            Самурай с нуля <ArrowRight />
-          </a>
-        )}
-        <div className={s.more}>
-          {[
-            [paths[9] + "#chapter-10", "Кем начать на Руне"],
-            [paths[8] + "#chapter-3", "Варг или Самурай до 105-го"],
-            [paths[5], "Атрибут стихий"],
-            ["/lineage-2/main/updates/replica", "Обновление Replica"],
-            ["/lineage-2/classes/main/warg", "Варг в Main"],
-            ["#spots", "Подбор спота"],
-          ].map(([href, label]) => (
-            <a key={href} href={href}>
-              {label}
-              <ArrowRight size={17} />
-            </a>
-          ))}
+        <div id="media">
+          {films.length ? (
+            <Videos videos={films} heading="Самурай в Main" />
+          ) : (
+            <div className={s.section}>
+              <h2>Самурай в Main</h2>
+              <Clip label="Смотреть гайд · 13:01" />
+              {me?.failed && <p>Видеокаталог временно недоступен.</p>}
+            </div>
+          )}
         </div>
-      </section>
+        <section id="articles" className={s.section}>
+          <h2>Публикации по классу</h2>
+          {loading && <p>{loading}</p>}
+          {docs.length > 0 ? (
+            <List entries={docs} />
+          ) : (
+            <a className={s.link} href={guide}>
+              Самурай с нуля <ArrowRight />
+            </a>
+          )}
+          <div className={s.more}>
+            {[
+              [paths[9] + "#chapter-10", "Кем начать на Руне"],
+              [paths[8] + "#chapter-3", "Варг или Самурай до 105-го"],
+              [paths[5], "Атрибут стихий"],
+              ["/lineage-2/main/updates/replica", "Обновление Replica"],
+              ["/lineage-2/classes/main/warg", "Варг в Main"],
+              ["#spots", "Подбор спота"],
+            ].map(([href, label]) => (
+              <a key={href} href={href}>
+                {label}
+                <ArrowRight size={17} />
+              </a>
+            ))}
+          </div>
+        </section>
       </details>
     </div>
   );

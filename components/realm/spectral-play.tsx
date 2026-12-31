@@ -206,7 +206,7 @@ export function Route() {
   );
 }
 export { Abilities } from "../main-equipment/ability-planner";
-const tasks = [
+const fsTasks = [
   "Собрать пять частей магической брони",
   "Проверить символ и одноручный посох",
   "Изучить Максимальное Усиление Слуги I",
@@ -216,8 +216,36 @@ const tasks = [
   "Проверить связку броши и агатионов",
   "Сравнить Заклинатель +15 и Возмездие +30",
 ];
-const storage = "rp:class-plan:spectral-master";
-export function Roadmap() {
+const samTasks = [
+  "Надеть одноручный меч и символ",
+  "Собрать пять частей лёгкого комплекта",
+  "Проверить связку «Преследование» и «Маневр»",
+  "Сверить остаток УКР на «Знамение»",
+  "Распределить AP и очки Почёта",
+  "Измерить откат «Знамения» без временных бонусов",
+  "Сравнить два режима на одном споте",
+  "Сохранить сборку с лучшим результатом",
+];
+const wolfTasks = [
+  "Надеть кастеты и символ",
+  "Собрать пять частей тяжёлой брони",
+  "Подобрать пару инстинктов под спот",
+  "Проверить метки на соседних целях",
+  "Посчитать остаток КР и УКР",
+  "Измерить откат «Силы Инстинкта»",
+  "Сравнить два шторма на одной пачке",
+  "Сохранить сборку и поделиться ссылкой",
+];
+export function Roadmap({
+  samurai = false,
+  warg = false,
+}: { samurai?: boolean; warg?: boolean } = {}) {
+  const storage = warg
+    ? "rp:class-plan:warg"
+    : samurai
+      ? "rp:class-plan:samurai"
+      : "rp:class-plan:spectral-master";
+  const tasks = warg ? wolfTasks : samurai ? samTasks : fsTasks;
   const [done, update] = useState<number[]>([]),
     [fail, warn] = useState(false);
   useEffect(() => {
@@ -236,7 +264,7 @@ export function Roadmap() {
       cancelAnimationFrame(task);
       window.removeEventListener("storage", sync);
     };
-  }, []);
+  }, [storage, tasks]);
   const next = tasks.find((_, i) => !done.includes(i));
   return (
     <section className={s.atlas} id="plan">

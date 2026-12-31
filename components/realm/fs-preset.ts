@@ -1,7 +1,9 @@
+import warg from "../main-equipment/warg-catalog.json";
+import leather from "../main-equipment/samurai-catalog.json";
 import { items, loadouts } from "./spectral-items";
 import { armor, type Slot, type Preset } from "../main-equipment/equipment";
 type Item = keyof typeof items;
-export function fsPreset(idx: number) {
+export function fsPreset(idx: number, hero = "fs") {
   const groups = loadouts[idx];
   const preset: Preset = {};
   function put(id: Item, slot: Slot, slug: string, value = 0) {
@@ -57,7 +59,15 @@ export function fsPreset(idx: number) {
       [0, 8, 10][idx],
     ),
   );
-  put("cloak", "cloak", idx ? "plasch-adena" : "plasch-pocheta");
+  if (hero === "fs")
+    put("cloak", "cloak", idx ? "plasch-adena" : "plasch-pocheta");
+  else
+    put(
+      "cloak",
+      "cloak",
+      ["plasch-pocheta", "plasch-elmora", "legendarnyy-plasch-elmora"][idx],
+      [0, 10, 15][idx],
+    );
 
   const grades = [0, 8, 0];
   put(
@@ -96,7 +106,7 @@ export function fsPreset(idx: number) {
     "baium",
     "ring",
     [
-      "kolco-iskatelya-istiny",
+      hero === "fs" ? "kolco-iskatelya-istiny" : "kolco-vlastnogo-pravitelya",
       "kolco-padshego-angela",
       "kolco-padshego-angela-tmy",
     ][idx],
@@ -128,5 +138,15 @@ export function fsPreset(idx: number) {
   put("dye", "dye", "kraska-eratony-mag-atk", 1);
   put("power", "dye", "kraska-eratony-moschnost-mag-umeniy", 1);
   put("crit", "dye", "kraska-eratony-sila-mag-krit-atk", 1);
+  if (hero !== "fs")
+    for (const [key, c] of Object.entries(preset)) {
+      if (!c || !Object.hasOwn(leather, c.slot)) continue;
+      const i =
+        c.slot === "dye" ? (key === "power" ? 1 : key === "crit" ? 2 : 0) : idx;
+      c.slug =
+        hero === "warg" && Object.hasOwn(warg, c.slot)
+          ? warg[c.slot as keyof typeof warg][i].slug
+          : leather[c.slot as keyof typeof leather][i].slug;
+    }
   return preset;
 }

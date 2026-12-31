@@ -27,6 +27,17 @@ import {
   has,
   dateKey,
 } from "@/lib/realm/model";
+import {
+  BuildProvider,
+  BuildBar,
+  useBuild,
+} from "../main-equipment/build-state";
+import { usePart } from "../main-equipment/build-fields";
+import { Abilities, HonorPlanner } from "../main-equipment/ability-planner";
+import { Gear as Inventory } from "./spectral-loadout";
+import { Roadmap } from "./spectral-play";
+import { ClassSkills } from "./class-skills";
+import book from "./warg-book.json";
 import { Videos, List } from "./shared";
 import { zones } from "./samurai-tables";
 import {
@@ -74,13 +85,12 @@ const workshop = "?view=tools";
 const sections = [
   ["builds", "Инстинкты"],
   ["runes", "Камни Рун"],
-  ["skills", "Умения"],
+  ["skillbook", "Умения"],
   ["equipment", "Экипировка"],
-  ["progress", "Развитие"],
+  ["ap", "AP и Почёт"],
   ["cooldown", "Откат"],
   ["spots", "Споты"],
-  ["media", "Видео"],
-  ["articles", "Публикации"],
+  ["plan", "Мой план"],
 ];
 function Navigation({ mine }: { mine: boolean }) {
   const [active, set] = useState("builds");
@@ -229,7 +239,7 @@ function Switcher({
   );
 }
 function Instincts() {
-  const [pair, setPair] = useState([1, 2]);
+  const [pair, setPair] = usePart<number[]>("instincts", [1, 2]);
   const [main, extra] = pair;
   const [title, text] = advice[main][extra - 2];
   const skill = instincts[extra];
@@ -330,6 +340,7 @@ export function RunePlan({
   const [from, start] = useState(0);
   const [level, title, note, art] = goals[stage];
   const [limit, choose] = useState("all");
+  const [learned, mark] = useState<string[]>([]);
   const rows = costs.filter(
     ([lv, name]) =>
       lv > from &&
@@ -339,13 +350,14 @@ export function RunePlan({
         (limit === "instinct" && instincts.some((sk) => sk.name === name)) ||
         (limit === "wolf" && name === "Усиление Огромного Волка")),
   );
-  const ordinary = rows.reduce((n, r) => n + r[3], 0),
-    improved = rows.reduce((n, r) => n + r[4], 0);
+  const left = rows.filter((x) => !learned.includes(x.join("-")));
+  const ordinary = left.reduce((n, r) => n + r[3], 0),
+    improved = left.reduce((n, r) => n + r[4], 0);
   return (
     <section className={s.section} id="runes">
       <div className={s.head}>
         <h2>Камни Рун по уровням</h2>
-        <a href="#skills" className={s.link}>
+        <a href="#skillbook" className={s.link}>
           Эффекты умений <ArrowRight />
         </a>
       </div>
@@ -431,14 +443,36 @@ export function RunePlan({
       </div>
       <details className={s.bill}>
         <summary>
-          Расходы по умениям <ChevronDown size={17} />
+          Расходы по умениям · осталось {left.length} из {rows.length}{" "}
+          <ChevronDown size={17} />
         </summary>
+        <p>
+          Отметь изученные ранги, чтобы вычесть их из расчёта.{" "}
+          {learned.length > 0 && (
+            <button className={s.link} onClick={() => mark([])}>
+              Сбросить отметки
+            </button>
+          )}
+        </p>
         {rows.length ? (
           rows.map((row) => (
             <div key={row.join("-")}>
               <span>{row[0]} ур.</span>
               <strong>
-                {row[1]} · {row[2]}
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={learned.includes(row.join("-"))}
+                    onChange={(e) =>
+                      mark(
+                        e.target.checked
+                          ? [...learned, row.join("-")]
+                          : learned.filter((x) => x !== row.join("-")),
+                      )
+                    }
+                  />{" "}
+                  {row[1]} · {row[2]}
+                </label>
               </strong>
               <b>{stonePrice(row)}</b>
             </div>
@@ -453,7 +487,7 @@ export function RunePlan({
             target="_blank"
             rel="noopener"
           >
-            таблице Legal Farm
+            таблице L2Farm
           </a>
           . Часть ступеней сверена с карточками L2 Central.
         </p>
@@ -625,7 +659,7 @@ function Gear({
     });
   }
   return (
-    <section id="equipment" className={s.section}>
+    <section id="gear-notes" className={s.section}>
       <div className={s.head}>
         <h2>Экипировка</h2>
         <Switcher mode={mode} change={change} />
@@ -788,8 +822,8 @@ function Progress() {
   );
 }
 function Timing() {
-  const [wait, setWait] = useState("72"),
-    [enchant, setEnchant] = useState(0);
+  const [wait, setWait] = usePart("cooldown", "72"),
+    [enchant, setEnchant] = usePart("extension", 0);
   const cd = Number(wait),
     valid = cd > 0 && cd <= 3600,
     seconds = 60 + enchant,
@@ -813,7 +847,13 @@ function Timing() {
                 step={0.01}
                 type="number"
                 inputMode="decimal"
-                onChange={(e) => setWait(e.target.value)}
+                onChange={(e) =>
+                  setWait(
+                    e.target.valueAsNumber >= 0
+                      ? String(e.target.valueAsNumber)
+                      : "",
+                  )
+                }
               />
             </label>
             <label>
@@ -1047,7 +1087,49 @@ export function Spots() {
   );
 }
 type Props = { me?: Bridge; items: Entry[]; all: Video[]; loading: string };
-export function Warg({ me, items, all, loading }: Props) {
+const ids = [31457, 31458, 31466, 31459, 31460, 31465, 31461];
+const order = [31473, 31472, 31451, 31479, ...ids, 31453, 31454];
+const library = [
+  ...order.map((id) => book.find((x) => x.id === id)!),
+  ...book.filter((x) => !order.includes(x.id)),
+];
+const bill = costs.map(([, name, r, kr, ukr]) => ({
+  id: book.find((x) => x.name === name)!.id,
+  r,
+  kr,
+  ukr,
+}));
+export function Warg(props: Props) {
+  return (
+    <BuildProvider hero="warg">
+      <WargPage {...props} />
+    </BuildProvider>
+  );
+}
+function WargPage({ me, items, all, loading }: Props) {
+  const { idx, pick, version } = useBuild();
+  const [[main, extra], pair] = usePart<number[]>("instincts", [1, 2]);
+  const [wait] = usePart("cooldown", "72"),
+    [extension] = usePart("extension", 0);
+  const presets = [
+    ...scenarios.map(([name, i, j]) => ({ name, i: Number(i), j: Number(j) })),
+    { name: "Волчий Удар", i: 0, j: 6 },
+  ];
+  let active = presets.findIndex((x) => x.i === main && x.j === extra);
+  if (active < 0) {
+    active = presets.length;
+    presets.push({ name: "Моя пара", i: main, j: extra });
+  }
+  const sets = presets.map(({ name, i, j }) => ({
+    name,
+    seq: [ids[i], ids[j], 31473],
+    reserve: [31479, 31475, 31474, 31508],
+    note: advice[i][j - 2][1],
+    expense:
+      "Инстинкты включи вручную. Макрос обновляет два усиления. На «Силу Инстинкта Варга» нужна Руда Души × 15.",
+    macro: [31472, 31473],
+  }));
+
   const [mode, change] = useState(0);
   const [stage, setStage] = useState(2);
   const featured = ["JHy1sIdwW48", "NjbH_usdWS0", "c96NT_2_MO8"];
@@ -1066,7 +1148,7 @@ export function Warg({ me, items, all, loading }: Props) {
         a.parts.some((p) => heroMatch(p.name, "warg"))),
   );
   return (
-    <div className={s.page}>
+    <div className={[s.page, w.wolf].join(" ")}>
       <Hero mine={me?.profile.edition === 1 && me.profile.hero === "Варг"} />
       <Instincts />
       <details className={s.bill}>
@@ -1123,50 +1205,135 @@ export function Warg({ me, items, all, loading }: Props) {
         </p>
       </details>
       <RunePlan stage={stage} setStage={setStage} />
-      <SkillBook key={stage} stage={stage} />
-      <Gear mode={mode} change={change} me={me} />
+      <div className={s.tools}>
+        <ClassSkills
+          mode={active}
+          onMode={(n) => pair([presets[n].i, presets[n].j])}
+          book={library}
+          costs={bill}
+          sets={sets}
+          facts={{}}
+          base="/portal/warg/"
+        />
+        <details className="class-library">
+          <summary>Расход MP, длительность и откат усилений</summary>
+          <SkillBook key={stage} stage={stage} />
+        </details>
+        <section id="equipment">
+          <h2>Экипировка Варга</h2>
+          <div className={s.tiers}>
+            {["Старт", "Средний", "Высокий"].map((x, i) => (
+              <button
+                type="button"
+                key={x}
+                aria-pressed={i === idx}
+                onClick={() => pick(i)}
+              >
+                {x}
+              </button>
+            ))}
+          </div>
+          <p>
+            {
+              [
+                "Воитель и пять частей Почёта. Если мобы окружают Варга, начни с «Жестокого Шторма» и «Зоны Волка». Если не успеваешь лечиться, попробуй «Шторм Когтей» и «Запах Крови».",
+                "Воитель Безмятежного +15 и тяжёлый Левиафан +8. В броши Большие камни 5-го уровня. Сравни число убийств под метками и при ударе по сектору.",
+                "Кровавый Воитель Безмятежного +30 и тяжёлый Кровавый Левиафан +10. Для одиночной цели сравни «Усиленную Метку» и «Волчий Удар» при одинаковых усилениях.",
+              ][idx]
+            }
+          </p>
+          <div className={w.pair}>
+            {[main, extra].map((n) => (
+              <span key={n}>
+                <img
+                  width={30}
+                  height={30}
+                  alt=""
+                  src={assets + ids[n] + ".webp"}
+                />{" "}
+                {instincts[n].name}
+              </span>
+            ))}
+            <a href="#builds">Сменить пару ↑</a>
+          </div>
+          <p>
+            В ссылку войдут оба инстинкта, экипировка, AP, Почёт и{" "}
+            <a href="#cooldown">замер отката</a>{" "}
+            {wait ? wait + " сек." : "без значения"} с заточкой на «Время» +
+            {extension}.
+          </p>
+          <BuildBar />
+          <Inventory
+            key={idx + "-" + version}
+            idx={idx}
+            slots={[
+              "Кастеты и символ",
+              "Тяжёлая броня",
+              "Бижутерия",
+              "Артефакты",
+              "Татуировки",
+            ]}
+            notes={[
+              "Кастеты нужны для инстинктов. Символ даёт прибавку к физической атаке через «Владение Защитой Варга».",
+              "На 120-м уровне «Владение Тяжелой Броней Варга» VIII даёт −10% к времени перезарядки. Этот эффект зависит от пассивного умения, а бонусы комплекта — от его частей и заточки.",
+              "Сравни частоту критов с «Усилением Огромного Волка» и без него.",
+              "",
+              "Для автоохоты в первую очередь проверь физическую атаку и мощность обычных атак. Третий слот можно использовать для сравнения характеристик.",
+            ]}
+          />
+        </section>
+        <details className="class-library">
+          <summary>Памятка по слотам и стартовые наборы</summary>
+          <Gear mode={mode} change={change} me={me} />
+        </details>
+        <Abilities />
+        <section id="honor">
+          <HonorPlanner />
+        </section>
+      </div>
       <Progress />
       <Timing />
       <Spots />
+      <Roadmap warg />
       <details className="class-library">
         <summary>Все материалы по Варгу</summary>
-      <div id="media">
-        {films.length ? (
-          <Videos videos={films} heading="Варг в Main" />
-        ) : (
-          <div className={s.section}>
-            <h2>Варг в Main</h2>
-            <Clip label="Начать за Варга · 3:19" />
-            {me?.failed && <p>Видеокаталог временно недоступен.</p>}
-          </div>
-        )}
-      </div>
-      <section id="articles" className={s.section}>
-        <h2>Публикации по классу</h2>
-        {loading && <p>{loading}</p>}
-        {docs.length > 0 ? (
-          <List entries={docs} />
-        ) : (
-          <a className={s.link} href={guide}>
-            Прокачка до 105-го <ArrowRight />
-          </a>
-        )}
-        <div className={s.more}>
-          {[
-            [paths[9] + "#chapter-5", "Кем начать на Руне"],
-            [guide, "Прокачка до 105-го уровня"],
-            [paths[5], "Атрибут стихий"],
-            ["/lineage-2/classes/main/samurai", "Самурай в Main"],
-            ["#media", "Видео о Варге"],
-            ["#spots", "Подбор спота"],
-          ].map(([href, label]) => (
-            <a key={href} href={href}>
-              {label}
-              <ArrowRight size={17} />
-            </a>
-          ))}
+        <div id="media">
+          {films.length ? (
+            <Videos videos={films} heading="Варг в Main" />
+          ) : (
+            <div className={s.section}>
+              <h2>Варг в Main</h2>
+              <Clip label="Начать за Варга · 3:19" />
+              {me?.failed && <p>Видеокаталог временно недоступен.</p>}
+            </div>
+          )}
         </div>
-      </section>
+        <section id="articles" className={s.section}>
+          <h2>Публикации по классу</h2>
+          {loading && <p>{loading}</p>}
+          {docs.length > 0 ? (
+            <List entries={docs} />
+          ) : (
+            <a className={s.link} href={guide}>
+              Прокачка до 105-го <ArrowRight />
+            </a>
+          )}
+          <div className={s.more}>
+            {[
+              [paths[9] + "#chapter-5", "Кем начать на Руне"],
+              [guide, "Прокачка до 105-го уровня"],
+              [paths[5], "Атрибут стихий"],
+              ["/lineage-2/classes/main/samurai", "Самурай в Main"],
+              ["#media", "Видео о Варге"],
+              ["#spots", "Подбор спота"],
+            ].map(([href, label]) => (
+              <a key={href} href={href}>
+                {label}
+                <ArrowRight size={17} />
+              </a>
+            ))}
+          </div>
+        </section>
       </details>
       <section className={s.section}>
         <details className={s.bill}>
@@ -1174,7 +1341,7 @@ export function Warg({ me, items, all, loading }: Props) {
             Источники и методика <ChevronDown size={17} />
           </summary>
           <p>
-            Эффекты и ступени проверяли по карточкам{" "}
+            Часть рангов сверена с сохранёнными карточками{" "}
             <a
               target="_blank"
               rel="noopener"
@@ -1182,13 +1349,13 @@ export function Warg({ me, items, all, loading }: Props) {
             >
               L2 Central
             </a>{" "}
-            и{" "}
+            а стоимость изучения — по{" "}
             <a
               target="_blank"
               rel="noopener"
               href="https://l2farm.net/skills/main/wolf-waker"
             >
-              таблице Legal Farm
+              таблице L2Farm
             </a>
             . В расчётах учитываются только Камни Рун. Если часть умений уже
             выучена выборочно, проверь список расходов по ступеням.

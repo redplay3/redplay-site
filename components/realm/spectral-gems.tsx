@@ -1,6 +1,8 @@
+import physical from "../main-equipment/samurai-jewels.json";
+const data = { ...magic, ...physical };
 import { usePart } from "../main-equipment/build-fields";
 
-import data from "../main-equipment/jewels.json";
+import magic from "../main-equipment/jewels.json";
 import { Level } from "../main-equipment/level";
 import s from "./spectral-upgrades.module.css";
 
@@ -106,9 +108,11 @@ export function GemPanel({
       />
       {!stone && (
         <span className={s.desc}>
-          {id === "fish"
+          {id === "fish" || id === "lion"
             ? tier === 0 && level < 4
-              ? "Основная ячейка · Скорость магии с +4"
+              ? id === "lion"
+                ? "Основная ячейка · Скорость атаки с +4"
+                : "Основная ячейка · Скорость магии с +4"
               : "Основная ячейка · Оба умения активны"
             : "Дополнительная ячейка · Основное умение не действует"}
         </span>

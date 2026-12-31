@@ -1,17 +1,30 @@
+import cloaks from "./physical-cloaks.json";
+import warg from "./warg-catalog.json";
+import leather from "./samurai-catalog.json";
 import { details, empty, isAccessory, type Inlay } from "./accessory";
 import { useBuild, usePart } from "../main-equipment/build-fields";
 import { useState } from "react";
 import catalog from "./catalog.json";
-import { capacities } from "./slots.json";
-import { honor, leviathan } from "./sets";
+import slotsData from "./slots.json";
+const { capacities } = slotsData;
+import { honor, heavy, light, leviathan as robe } from "./sets";
 export type Slot = keyof typeof catalog;
 export type Choice = { slot: Slot; slug: string; value: number };
 export type Preset = Partial<Record<string, Choice>>;
 export const armor = ["head", "robe", "legs", "hands", "feet"] as const;
 export const isArmor = (slot: Slot) => armor.some((x) => x === slot);
-export function resolve(choice: Choice) {
+const physicalCloaks = [catalog.cloak[0], ...cloaks, ...catalog.cloak.slice(1)];
+const optionsFor = (slot: Slot, hero: string) =>
+  hero !== "fs" && slot === "cloak"
+    ? physicalCloaks
+    : hero === "warg" && Object.hasOwn(warg, slot)
+      ? warg[slot as keyof typeof warg]
+      : hero !== "fs" && Object.hasOwn(leather, slot)
+        ? leather[slot as keyof typeof leather]
+        : catalog[slot];
+export function resolve(choice: Choice, hero = "fs") {
   const { slot, slug } = choice;
-  const options = catalog[slot];
+  const options = optionsFor(slot, hero);
   const item = options.find((x) => x.slug === slug);
   if (!item) throw new Error("Нет предмета " + slug);
   const min = Number(item.rank),
@@ -20,12 +33,12 @@ export function resolve(choice: Choice) {
   const badge = max === 0 ? "" : (min ? "Ур. " : "+") + value;
   const bonus = item.levels[value - min];
   const twoHand = slot === "weapon" && slug.includes("vozmezdie");
-  let base = item.base;
+  let base = item.base.replace(/(\d)[ \u00a0\u202f](?=\d{3}\b)/g, "$1");
   if (slot === "weapon") {
     const add = bonus.match(/\d+/g) ?? [];
     let i = 0;
     base =
-      (twoHand ? "Двуручное" : "Одноручное") +
+      (hero === "warg" ? "Кастеты" : twoHand ? "Двуручное" : "Одноручное") +
       " · " +
       base.replace(
         /Атк\. (\d+)/g,
@@ -51,9 +64,10 @@ export function resolve(choice: Choice) {
   ].filter(Boolean);
   return { ...item, slot, options, min, max, value, badge, twoHand, lines };
 }
-export function setInfo(gear: Preset) {
+export function setInfo(gear: Preset, hero = "fs") {
+  const leviathan = hero === "warg" ? heavy : hero === "samurai" ? light : robe;
   const parts = Object.values(gear).flatMap((c) =>
-    c && isArmor(c.slot) ? [resolve(c)] : [],
+    c && isArmor(c.slot) ? [resolve(c, hero)] : [],
   );
   const l = parts.filter((x) => x.tier === "L"),
     h = parts.filter((x) => x.tier === "honor");
@@ -65,7 +79,19 @@ export function setInfo(gear: Preset) {
   const step = full ? floor(levi) : 0;
   const bonuses: string[][] =
     h.length === 5
-      ? [honor[0]]
+      ? [
+          hero === "warg"
+            ? [
+                "5 частей",
+                "Физ. атака, физ. и маг. защита +8%, СИЛ +3, ВЫН +2, мощность физ. и маг. умений +8%.",
+              ]
+            : hero === "samurai"
+              ? [
+                  "5 частей",
+                  "Физ. атака +8%, скорость +14, СИЛ +3, ВЫН +2, защита от всех стихий +35, мощность физ. и маг. умений +8%.",
+                ]
+              : honor[0],
+        ]
       : leviathan.slice(
           0,
           Math.max(0, levi.length - 1) + Math.max(0, step - 5),
@@ -124,12 +150,12 @@ export function setInfo(gear: Preset) {
 export function useEquipment(preset: Preset) {
   const [fittings, setFittings] = usePart<Record<string, Inlay>>("inlays", {});
 
-  const { update: resetParts } = useBuild();
+  const { hero, update: resetParts } = useBuild();
   const [revision, bump] = useState(0);
   const [gear, setGear] = usePart("gear", preset);
   function read(id: string) {
     const c = gear[id];
-    return c ? resolve(c) : undefined;
+    return c ? resolve(c, hero) : undefined;
   }
 
   const jewelry = Object.keys(gear).filter((k) => isAccessory(gear[k]!.slot));
@@ -160,14 +186,16 @@ export function useEquipment(preset: Preset) {
   function change(id: string, slug: string, value: number, all = false) {
     const selected = gear[id];
     if (!selected) return;
-    const next = resolve({ slot: selected.slot, slug, value });
+    const next = resolve({ slot: selected.slot, slug, value }, hero);
     setGear((prev) => {
       const copy = { ...prev };
       for (const [key, c] of Object.entries(prev)) {
         if (!c) continue;
         if (key === id) copy[key] = { slot: c.slot, slug, value: next.value };
         else if (all && isArmor(next.slot) && isArmor(c.slot)) {
-          const match = catalog[c.slot].find((x) => x.tier === next.tier);
+          const match = optionsFor(c.slot, hero).find(
+            (x) => x.tier === next.tier,
+          );
           if (match)
             copy[key] = { slot: c.slot, slug: match.slug, value: next.value };
         } else if (
@@ -199,6 +227,6 @@ export function useEquipment(preset: Preset) {
     modified:
       Object.keys(fittings).length > 0 ||
       JSON.stringify(gear) !== JSON.stringify(preset),
-    setInfo: setInfo(gear),
+    setInfo: setInfo(gear, hero),
   };
 }

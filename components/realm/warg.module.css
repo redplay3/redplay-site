@@ -214,3 +214,23 @@
     grid-template-columns: 59px minmax(0, 1fr);
   }
 }
+
+.wolf {
+  --atlas-character: url(/portal/classes/warg.webp);
+}
+.pair {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-block: 12px;
+  font-weight: 650;
+  font-size: 14px;
+}
+.pair img {
+  border-radius: 8px;
+}
+.pair a {
+  color: var(--accent);
+  margin-inline-start: auto;
+}

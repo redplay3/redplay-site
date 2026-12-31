@@ -85,7 +85,7 @@
 .body {
   background:
     linear-gradient(90deg, #0a0b15 2%, #101020dd 49%, #100e23a1),
-    url(/articles/main-solo-2027/wynn-spectral-master.webp) center 26% / cover;
+    var(--atlas-character,url(/articles/main-solo-2027/wynn-spectral-master.webp)) center 26% / cover;
   color: #fff;
   padding: 30px;
   display: flex;
@@ -390,7 +390,7 @@
 .body {
   background:
     linear-gradient(90deg, #08091491, transparent 45%, #08091485),
-    url(/articles/main-solo-2027/wynn-spectral-master.webp) center top/cover;
+    var(--atlas-character,url(/articles/main-solo-2027/wynn-spectral-master.webp)) center top/cover;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;

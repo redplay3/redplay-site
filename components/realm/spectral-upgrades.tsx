@@ -1,9 +1,9 @@
-"use client";
+import cain from "../main-equipment/cain.json";
 import data from "../main-equipment/crystals.json";
 import { items, otherFacts } from "./spectral-items";
 
 import s from "./spectral-upgrades.module.css";
-import { usePart } from "../main-equipment/build-fields";
+import { usePart, useBuild } from "../main-equipment/build-fields";
 
 type Item = keyof typeof items;
 type Soul = "mer" | "tersi";
@@ -13,31 +13,36 @@ import { isArmor, useEquipment } from "../main-equipment/equipment";
 import { Level } from "../main-equipment/level";
 import { fsPreset } from "./fs-preset";
 export function useUpgrades(idx: number) {
+  const { hero } = useBuild(),
+    physical = hero !== "fs";
   const groups = loadouts[idx],
     weapon = groups[0][0],
-    preset = fsPreset(idx);
+    preset = fsPreset(idx, hero);
   const gear = useEquipment(preset);
   const current = gear.read(weapon)!;
   const lists = groups.map((row, i): Item[] =>
-    i === 0
-      ? current.twoHand
-        ? [weapon]
-        : [weapon, idx ? "levi" : "sigil"]
-      : i === 1 && idx
-        ? [...row, "cloak"]
-        : i === 3 && idx
-          ? ["bracelet", ...row]
-          : row,
+    physical && i === 4
+      ? ["dye", "power", "crit"]
+      : i === 0
+        ? current.twoHand
+          ? [weapon]
+          : [weapon, idx ? "levi" : "sigil"]
+        : i === 1 && idx
+          ? [...row, "cloak"]
+          : i === 3 && idx
+            ? ["bracelet", ...row]
+            : row,
   );
   const [souls, change] = usePart("souls", {
-    mer: { level: 1, index: 0 },
-    tersi: { level: 1, index: 1 },
+    mer: { level: physical ? [1, 7, 15][idx] : 1, index: 0 },
+    tersi: { level: physical ? [1, 7, 10][idx] : 1, index: physical ? 0 : 1 },
   });
   function grade(k: Item) {
     if (k === "mer" || k === "tersi") return "Ур. " + souls[k].level;
     return gear.read(k)?.badge ?? items[k][2];
   }
   function visual(k: Item) {
+    if (physical && k === "mer") return ["ensoul_big_p", "Каин"];
     const x = gear.read(k);
     return x ? [x.file, x.title] : items[k];
   }
@@ -61,7 +66,7 @@ export function useUpgrades(idx: number) {
             stone.stats.map((row) => row.join(" ")).join(", "),
         );
 
-    if (x.slot === "sigil")
+    if (!physical && x.slot === "sigil")
       lines.push(
         "С «Владением Защитой Веньо» первого уровня символ даёт +1% к физ. и маг. атаке.",
       );
@@ -77,6 +82,8 @@ export function useUpgrades(idx: number) {
   }
   return {
     gear,
+    physical,
+    warg: hero === "warg",
     lists,
     grade,
     visual,
@@ -100,7 +107,7 @@ export function Crystal({
 }) {
   const { level, index } = model.souls[id],
     weapon = id === "mer",
-    options = data[id],
+    options = model.physical && id === "mer" ? cain : data[id],
     current = options[index],
     v = level - 1;
   const update = (patch: Partial<{ level: number; index: number }>) =>
@@ -117,9 +124,15 @@ export function Crystal({
       />
       <div className={s.desc}>
         {weapon
-          ? start
-            ? "Пример для оружия Безмятежного. Для Заклинателя Почёта установка не подтверждена."
-            : "Оружие · один эффект на кристалл. Два Мермедена в одном оружии должны давать разные эффекты."
+          ? model.physical
+            ? start
+              ? model.warg
+                ? "Пример для Воителя Безмятежного. На оружии Почёта эффект не учитывается."
+                : "Пример для Резака Безмятежного. На оружии Почёта эффект не учитывается."
+              : "Каин · выбери свойство для сравнения. В двух ячейках нужны разные свойства."
+            : start
+              ? "Пример для оружия Безмятежного. Для Заклинателя Почёта установка не подтверждена."
+              : "Оружие · один эффект на кристалл. Два Мермедена в одном оружии должны давать разные эффекты."
           : "Доспехи · бонус на одну вещь. Первые два эффекта общие для всех свойств."}
       </div>
       {!weapon && (
@@ -189,11 +202,11 @@ export function Socket({
         : null;
   if (!id) return null;
   const { level, index } = model.souls[id],
-    effect = data[id][index];
+    effect = (model.physical && id === "mer" ? cain : data[id])[index];
   return (
     <button type="button" className={s.socket} onClick={() => open(id)}>
       <span>
-        {items[id][1]} · ур. {level}　›
+        {model.visual(id)[1]} · ур. {level}　›
       </span>
       <span>
         {id === "mer"

@@ -1,9 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
-import { usePart } from "../main-equipment/build-fields";
+import { useBuild, usePart } from "../main-equipment/build-fields";
 import { useState } from "react";
 import { LockKeyhole, Plus, Clock3 } from "lucide-react";
-import { tal, capacities } from "./slots.json";
+import slotsData from "./slots.json";
+const { tal, capacities } = slotsData;
 import type { useEquipment } from "./equipment";
 import { Level } from "./level";
 import s from "./slots.module.css";
@@ -50,11 +51,14 @@ export function Talismans({
   open: boolean;
   onOpen: () => void;
 }) {
+  const physical = useBuild().hero !== "fs";
   const bracelet = model.read("bracelet")!;
   const count = size[bracelet.slug];
   const [slots, change] = usePart(
     "tal",
-    Array.from({ length: 6 }, (_, i) => presets[idx][i] ?? [-1, 0]),
+    Array.from({ length: 6 }, (_, i) =>
+      physical && idx === 0 && i === 1 ? [14, 0] : (presets[idx][i] ?? [-1, 0]),
+    ),
   );
   const [index, pick] = useState(-1);
   const current = index < count ? index : -1;

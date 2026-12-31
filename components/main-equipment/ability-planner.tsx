@@ -1,5 +1,5 @@
 "use client";
-import { usePart } from "../main-equipment/build-fields";
+import { usePart, useBuild } from "../main-equipment/build-fields";
 import { useState, type CSSProperties } from "react";
 import {
   Swords,
@@ -118,7 +118,29 @@ export function validTree(ids: number[], honor: boolean) {
   );
 }
 function Planner({ honor = false }: { honor?: boolean }) {
-  const route = honor ? honorBuild : build;
+  const { hero } = useBuild();
+  const physical = hero !== "fs";
+  const route = honor
+    ? honorBuild
+    : physical
+      ? [
+          ...path([
+            [0, 3],
+            [1, 2],
+            [5, 2],
+            [6, 3],
+            [9, 3],
+            [1, 1],
+            [4, 1],
+            [13, 4],
+            [12, 2],
+            [15, 3],
+            [17, 3],
+            [19, 3],
+          ]),
+          ...build.slice(30),
+        ]
+      : build;
   const [budget, setBudget] = usePart(honor ? "hp" : "ap", honor ? 12 : 30);
   const [manual, edit] = usePart<number[] | null>(
     honor ? "honor" : "tree",
@@ -199,7 +221,11 @@ function Planner({ honor = false }: { honor?: boolean }) {
             }}
             aria-pressed={!manual}
           >
-            Сборка ФС
+            {hero === "warg"
+              ? "Сборка Варга"
+              : physical
+                ? "Сборка Самурая"
+                : "Сборка ФС"}
           </button>
           <button
             onClick={() => {
@@ -363,6 +389,7 @@ function Planner({ honor = false }: { honor?: boolean }) {
   );
 }
 export function Abilities() {
+  const { hero } = useBuild();
   return (
     <section id="ap">
       <h2>Способности персонажа · AP</h2>
@@ -378,9 +405,17 @@ export function Abilities() {
       <Planner />
       <a href="#my-build">К сохранению сборки ↑</a>
       <p>
-        На 105-м уровне для плотных пачек можно снять одно очко с «Кровотечения»
-        и четыре очка с «Искусства Силы». Вложи их в «Щит» III и «Магический
-        Барьер» II.
+        {hero === "warg" ? (
+          "Для обоих штормов начни с обычных атак. Сравни точность под «Силой Инстинкта» и без неё, затем проверь прирост от «Шёпота Смерти» на одной пачке."
+        ) : hero === "samurai" ? (
+          "Сначала проверь обычную атаку под «Знамением». Если мобы пробивают, перенеси часть AP в защиту и сравни расход зелий за 10 минут на том же споте."
+        ) : (
+          <>
+            На 105-м уровне для плотных пачек можно снять одно очко с
+            «Кровотечения» и четыре очка с «Искусства Силы». Вложи их в «Щит»
+            III и «Магический Барьер» II.
+          </>
+        )}
       </p>
     </section>
   );
@@ -390,8 +425,8 @@ export function HonorPlanner() {
     <>
       <h3>Способности Почёта</h3>
       <p>
-        Выбери, сколько очков уже получил. Для фарма на ФС я сначала беру
-        «Атаку», затем «Владение Оружием» и «Мощность».
+        Выбери, сколько очков уже получил. Для фарма я сначала беру «Атаку»,
+        затем «Владение Оружием» и «Мощность».
       </p>
       <Planner honor />
       <a href="#my-build">К сохранению сборки ↑</a>

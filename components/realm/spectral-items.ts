@@ -1,4 +1,12 @@
 export const items = {
+  lion: ["agathion_leo_star_1", "Брелок Агатиона: Лев"],
+  twins: ["agathion_gem_star_1", "Брелок Агатиона: Близнецы"],
+  archer: ["agathion_sag_star_1", "Брелок Агатиона: Стрелец"],
+  scales: ["agathion_lib_star_1", "Брелок Агатиона: Весы"],
+  aqua: ["agathion_aqu_star_1", "Брелок Агатиона: Водолей"],
+  goat: ["agathion_capr_star_1", "Брелок Агатиона: Козерог"],
+  ruby: ["etc_bm_jewel_ruby_i00", "Рубин"],
+  redEye: ["bm_jewel_red_catseye", "Красный Кошачий Глаз"],
   lsWeapon: ["renewal_mineral_46_i00", "Камень Зачарования для Оружия"],
   lsArmor: ["renewal_mineral_armor_i00", "Камень Зачарования для Доспехов"],
   ear: ["honors_earing", "Благословенная серьга Почёта"],

@@ -554,7 +554,7 @@ async function api(op,d={}){
   const [snapshot,poll]=await Promise.all([publicSite.snapshot(),api('poll').catch(()=>null)]);
   return {...snapshot,poll}
  }
- case 'poll':return {...publicSite.poll,...await remote(op,d)};
+ case 'poll':return {...publicSite.poll,...await remote(op,{...d,id:publicSite.poll.id})};
  case 'comments':return remote(op,d);
  case 'account':{
   await profileQueue;
@@ -753,14 +753,13 @@ function personalHome(){
 
 
 }
-function classProgress(){
+function classProgress(){return [["warg","Варг"],["samurai","Самурай"],["spectral-master","Владыка Теней"]].map(([id,name])=>{
  try{
- const marks=JSON.parse(localStorage.getItem('rp:class-plan:spectral-master')||'[]')
+ const marks=JSON.parse(localStorage.getItem('rp:class-plan:'+id)||'[]')
  if(!Array.isArray(marks)||!marks.length)return ''
  const count=new Set(marks.filter(n=>Number.isInteger(n)&&n>=0&&n<8)).size
- return '<a class="rpSwitch" href="/lineage-2/classes/main/spectral-master#plan">Владыка Теней · мой план '+count+' из 8 →</a>'
- }catch{return ''}
-}
+ return '<a class="rpSwitch" href="/lineage-2/classes/main/'+id+'#plan">'+name+' · мой план '+count+' из 8 →</a>'
+ }catch{return ''}}).join('')}
 function settings(){
  modalBody('myL2',`<div class="rpBanner"><small>REDPLAY</small><h2>Моя Lineage 2</h2><span>${prefs.edition?clean(profileName()):'Выбери, что появится на главной'}</span></div>
  ${classProgress()}<form id="settingsForm" class="rpForm"><fieldset><legend>Версия игры</legend><div class="segments">${editions.map((x,i)=>`<label><input type="radio" name="edition" value="${i}" ${prefs.edition===i?'checked':''}><span>${x}</span></label>`).join('')}</div></fieldset>
@@ -812,10 +811,10 @@ function inbox(){
  modalBody('inbox',`<h2>Уведомления</h2><div class="rpAccount"><span>${editions[prefs.edition]}</span><button data-rp="settings">Настроить ${I('SlidersHorizontal')}</button></div>${rows.map(([id,label,title,data])=>`<button class="rpNotice" ${data}><small>${me.seen.includes(id)?'':'● '}${label}</small><b>${title}</b></button>`).join('')||'<p>Пока нет новых уведомлений.</p>'}
  <div class="rpAccount"><button data-rp="readall">Прочитать все</button>${window.Notification?'<button data-rp="push">'+(get('notify')?'Выключить':'Включить')+' в браузере</button>':''}</div><small>Напоминания работают, пока эта вкладка открыта. Даты также можно сохранить в календарь.</small>`)
 }
-function drawPoll(){
+let voting=false;function drawPoll(){
  const p=question;if(!Array.isArray(p?.counts)||!Array.isArray(p.options))return;
  const sum=p.counts.reduce((a,b)=>a+b,0),box=$('poll');box.style.setProperty('--answers',p.options.length);box.hidden=false;
- box.innerHTML=`<small>Опрос RedPlay</small><h3>${clean(p.title)}</h3>${p.options.map((x,j)=>`<button data-rp="vote" data-k="${j}" aria-pressed="${p.mine===j}" style="--pc:${p.mine<0?0:100*p.counts[j]/sum}%"><span>${p.mine===j?I('Check'):''} ${clean(x)}</span><b>${p.mine<0?'':Math.round(100*p.counts[j]/sum)+'%'}</b></button>`).join('')}<span aria-live="polite">Голосов · ${sum}${p.mine>=0?' · Выбор можно изменить':''}</span>`;
+ box.innerHTML=`<small>Опрос RedPlay</small><h3>${clean(p.title)}</h3>${p.options.map((x,j)=>`<button data-rp="vote" data-k="${j}" aria-pressed="${p.mine===j}" style="--pc:${p.mine<0||!sum?0:100*p.counts[j]/sum}%"><span>${p.mine===j?I('Check'):''} ${clean(x)}</span><b>${p.mine<0||!sum?'':Math.round(100*p.counts[j]/sum)+'%'}</b></button>`).join('')}<span aria-live="polite">Голосов · ${sum}${p.mine>=0?' · Выбор можно изменить':''}</span>`;
 
 }
 function threadMarkup(rows,limit){
@@ -951,7 +950,10 @@ document.addEventListener('click',async e=>{
    if(!get('notify')&&!on){b.textContent='Уведомления запрещены браузером';return}
    set('delivered',alertsList().map(x=>x[0]));set('notify',on);inbox()
   }
-  if(k==='vote'){question=await api('poll',{id:question.id,choice:+b.dataset.k});drawPoll()}
+  if(k==='vote'&&!voting&&question){
+ voting=true;
+ try{question=await api('poll',{choice:+b.dataset.k});drawPoll()}finally{voting=false}
+}
   if(k==='heart')await discussion({like:b.dataset.id})
  }catch(error){notifyReader(error.message)}
 });

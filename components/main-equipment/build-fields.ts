@@ -8,6 +8,7 @@ import {
 export type Parts = Record<string, unknown>;
 export type Snapshot = { idx: number; parts: Parts };
 type Store = Snapshot & {
+  hero: "fs" | "samurai" | "warg";
   pick: (idx: number) => void;
   version: number;
   update: Dispatch<SetStateAction<Parts>>;

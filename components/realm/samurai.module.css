@@ -1676,3 +1676,57 @@
     padding: 6px;
   }
 }
+
+.page {
+  --atlas-character: url(/portal/samurai/samurai.webp);
+}
+.tools {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+  margin-block: 38px;
+}
+.tools section {
+  min-width: 0;
+}
+.tools section > h2,
+.tools section > h3 {
+  margin-bottom: 16px;
+}
+.tiers {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--wash);
+  border-radius: 14px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 16px 0;
+}
+.tiers button {
+  border-radius: 11px;
+  min-height: 44px;
+  padding: 0 clamp(8px, 2vw, 24px);
+  font-size: clamp(13px, 2vw, 16px);
+  font-weight: 700;
+  color: var(--ink);
+}
+.tiers button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+.tools section > p {
+  max-width: 78ch;
+  margin-block: 12px;
+}
+.tools section > a {
+  display: inline-block;
+  color: var(--accent);
+  margin-top: 12px;
+}
+.bill label {
+  cursor: pointer;
+}
+.bill input {
+  accent-color: var(--accent);
+}

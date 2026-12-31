@@ -20,8 +20,8 @@ export async function POST(req: NextRequest) {
   }
   const client = createPublicClient();
   if (!client) return fail("Нет связи с базой",503);
-  const {data,error} = await client.rpc("rp_reader_api", {
-    op: body.op, visitor:body.visitor, token:req.cookies.get(sessionKey)?.value || null, payload:body.payload || {}
+  const {data,error} = await client.rpc(body.op==="poll" && body.payload?.id === "improve-v1" ? "rp_improvement_poll":"rp_reader_api", {
+    ...(body.op==="poll" && body.payload?.id === "improve-v1" ? {}:{op:body.op}), visitor:body.visitor, token:req.cookies.get(sessionKey)?.value || null, payload:body.payload || {}
   });
   if (error) {
     if (error.message === "login") return fail("Сессия истекла. Войди снова, чтобы отправить комментарий.",401);

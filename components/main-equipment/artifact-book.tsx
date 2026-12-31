@@ -1,11 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
-import { usePart } from "../main-equipment/build-fields";
+import { usePart, useBuild } from "../main-equipment/build-fields";
 import { useState } from "react";
 import { LockKeyhole, Plus } from "lucide-react";
 import type { useEquipment } from "./equipment";
 import arts from "./artifacts.json";
-import { capacities, rewards } from "./slots.json";
+import slotsData from "./slots.json";
+const { capacities, rewards } = slotsData;
 import { Level } from "./level";
 import s from "./slots.module.css";
 const path = "/portal/spectral/";
@@ -13,7 +14,7 @@ const capacity: Record<string, number> = capacities;
 const groups = ["Атака", "Защита", "Поддержка", "Баланс"];
 const kind = (i: number) => Math.min(i % 7, 3);
 const type = (k: number) => (k < 10 ? 0 : k < 20 ? 1 : k < 30 ? 2 : 3);
-const defaults = [
+const fsDefaults = [
   10, 11, 21, 32, 45, 37, 47, 7, 12, 23, 41, 42, 38, 48, 2, 13, 24, 34, 49, 50,
   51,
 ].map((i) => i - 1);
@@ -52,6 +53,13 @@ export function ArtifactBook({
   const book = model.read("artifact")!,
     sets = capacity[book.slug],
     limit = sets * 7;
+  const defaults =
+    useBuild().hero !== "fs"
+      ? [
+          0, 10, 20, 30, 34, 42, 45, 4, 11, 22, 40, 41, 32, 47, 7, 12, 21, 48,
+          39, 49, 50,
+        ]
+      : fsDefaults;
   const [slots, swap] = usePart("arts", defaults),
     [selected, choose] = useState(0),
     [grades, set] = usePart(
@@ -290,7 +298,7 @@ export function ArtifactBook({
                   set(arts.map(() => initialGrade));
                 }}
               >
-                Вернуть расстановку ФС
+                Вернуть расстановку
               </button>
             </>
           )}
