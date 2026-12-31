@@ -140,3 +140,5 @@
     margin-bottom: 66px;
   }
 }
+.realm .class-library>summary{cursor:pointer;padding:18px 0;font-size:18px;font-weight:700}
+.realm .class-library>summary:hover{color:var(--red)}

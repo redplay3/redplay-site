@@ -1128,6 +1128,8 @@ export function Warg({ me, items, all, loading }: Props) {
       <Progress />
       <Timing />
       <Spots />
+      <details className="class-library">
+        <summary>Все материалы по Варгу</summary>
       <div id="media">
         {films.length ? (
           <Videos videos={films} heading="Варг в Main" />
@@ -1164,6 +1166,9 @@ export function Warg({ me, items, all, loading }: Props) {
             </a>
           ))}
         </div>
+      </section>
+      </details>
+      <section className={s.section}>
         <details className={s.bill}>
           <summary>
             Источники и методика <ChevronDown size={17} />

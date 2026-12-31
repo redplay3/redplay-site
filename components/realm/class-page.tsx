@@ -45,10 +45,6 @@ export default async function ClassPage({ id }: { id: "samurai" | "warg" }) {
         <Guide id={id} items={await related(id)} />
         <PageFeedback mirrorId="class-score-top" pageKey={path} />
       </main>
-      <section id="page-discussion" className="wrap" data-path={path} aria-label="Комментарии" tabIndex={-1}>
-        <h2>Комментарии</h2>
-        <p role="status">Загружаем обсуждение…</p>
-      </section>
     </Portal>
   );
 }

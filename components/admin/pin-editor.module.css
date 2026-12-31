@@ -1,0 +1,26 @@
+.editor{max-width:1100px;margin:24px auto;padding-bottom:32px;color:#171922}
+.editor label,.editor h2{display:block;font-size:18px;font-weight:750}
+.editor select,.picker input{background:white;color:inherit;width:100%;border:1px solid #ccd2db;border-radius:10px;padding:12px;font-size:16px;font-weight:500}
+.editor select{margin-top:9px}
+.editor section{margin:26px 0}
+.editor h2{margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card,.actions,.picker{background:#fff;border:1px solid #dfe2e8;border-radius:14px;padding:16px;color:#171922}
+.card{display:flex;flex-direction:column;gap:10px;font-size:15px}
+.row,.actions,.editor button,.picker label{display:flex;align-items:center;gap:8px}
+.row{justify-content:space-between;font-size:14px;min-height:28px}
+.editor button{cursor:pointer}
+.editor button:disabled{opacity:.55;cursor:default}
+.card img,.results img{aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#e3e6ea;width:100%}
+.card>button{margin-top:auto;background:#f2f3f6;padding:10px;border-radius:8px;justify-content:center;font-weight:600}
+.card>button:hover,.results button:hover,.results button:focus-visible{background:#fff1f4;color:#bf1031}
+.editor small{display:block;font-size:13px;color:#555f72}
+.actions{position:sticky;bottom:8px;flex-wrap:wrap;gap:18px;box-shadow:0 3px 24px #17192212}
+.actions span{font-size:14px}
+.picker{margin:auto;width:min(690px,96vw);max-height:88dvh}
+.picker::backdrop{background:#070911ac}
+.picker label{margin:10px 0 14px}
+.results{max-height:58dvh;overflow:auto;overscroll-behavior:contain}
+.results button{text-align:left;padding:10px;border-top:1px solid #e6e8ec;width:100%;gap:14px;font-size:15px}
+.results img{width:22%}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.card img{max-width:270px}.actions{gap:12px;font-size:14px}.results button{padding:9px 0}}

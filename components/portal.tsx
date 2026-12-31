@@ -1,4 +1,5 @@
 import {articleCoverUrl} from "@/lib/articles/cover";
+import Recommendations from "./recommendations";
 import ReaderDock from "./reader-dock";
 import ReaderTools from "./reader-tools";
 import type {ReactNode} from "react";
@@ -21,6 +22,8 @@ export default function Portal({children, articles=[], article, tools, reader=fa
     if ("cover" in item) covers[`/lineage-2/${item.edition}/${item.category}/${item.slug}`] = articleCoverUrl(item.cover);
   }
   if (article) covers[current] = articleCoverUrl(article.cover);
+  const detail=article || (children && (/^\/lineage-2\/[^/]+\/[^/]+\/[^/]+$/.test(current)||current.startsWith("/preview/solo-2027/")));
+  const next=detail ? <Recommendations path={current}/> : null;
   return <>
     {/* Isolate magazine styles from the editor and standalone game tools. */}
     {/* eslint-disable-next-line @next/next/no-css-tags */}
@@ -28,7 +31,12 @@ export default function Portal({children, articles=[], article, tools, reader=fa
     <div id="consent-position"/>
     {children ? <div id="rp-magazine" className="rp-standalone">
       <div dangerouslySetInnerHTML={{__html:reader ? auxiliaryShell.replace('<main hidden id="reader"></main>', "") : auxiliaryShell}}/>
-      <div id="rp-content">{children}</div>
+      <div id="rp-content">{children}{next}{current.startsWith("/lineage-2/classes/main/")&&<section id="page-discussion" className="wrap" data-path={current} aria-label="Комментарии" tabIndex={-1}><h2>Комментарии</h2><p role="status">Загружаем обсуждение…</p></section>}</div>
+      <div dangerouslySetInnerHTML={{__html:shell.slice(footerStart)}}/>
+    </div> : article ? <div id="rp-magazine">
+      <div dangerouslySetInnerHTML={{__html:shell.slice(0,footerStart)}}/>
+      {next}
+      <div className="pageWrap"><section id="discussion" aria-label="Обсуждение"/></div>
       <div dangerouslySetInnerHTML={{__html:shell.slice(footerStart)}}/>
     </div> : <div id="rp-magazine" dangerouslySetInnerHTML={{__html:current==="/"?homeShell:shell}}/>}
     <div id="rp-fallback" hidden={!!children}>

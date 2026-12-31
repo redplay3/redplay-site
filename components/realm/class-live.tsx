@@ -86,8 +86,16 @@ export default function Guide({
         { once: true },
       );
     };
+    const reveal = () => {
+      if (!["#media", "#articles"].includes(location.hash)) return;
+      const group = document.querySelector<HTMLDetailsElement>(".class-library");
+      if (group) group.open = true;
+    };
+    reveal();
+    window.addEventListener("hashchange", reveal);
     document.addEventListener("click", select);
     return () => {
+      window.removeEventListener("hashchange", reveal);
       cancelAnimationFrame(task);
       window.removeEventListener("storage", read);
       ctrl.abort();

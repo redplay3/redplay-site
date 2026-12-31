@@ -605,6 +605,8 @@ export function Samurai({ me, items, all, loading }: Props) {
       <Progress />
       <Timing />
       <Spots />
+      <details className="class-library">
+        <summary>Все материалы по Самураю</summary>
       <div id="media">
         {films.length ? (
           <Videos videos={films} heading="Самурай в Main" />
@@ -642,6 +644,7 @@ export function Samurai({ me, items, all, loading }: Props) {
           ))}
         </div>
       </section>
+      </details>
     </div>
   );
 }

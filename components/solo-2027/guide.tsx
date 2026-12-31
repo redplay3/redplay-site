@@ -78,11 +78,6 @@ export default function SoloGuide({article, renderBlock, children}:{
     ...[test,changes,questions,method].flatMap((section,i)=>section?[{id:section.id,
       label:["Как сравнить фарм","Прогноз Nox","Частые вопросы","Как считали камни"][i]}]:[]),
   ];
-  const related=<div className="related">
-    <h2>Дальше по теме</h2>
-    {method && blocks(method.blocks.filter(b=>b.type==="cta-cards"))}
-    <a href="https://redplay.stream/lineage-2/publications">Все публикации <ArrowRight/></a>
-  </div>;
   return <main id="reader" className="sg-main"><div className="pageWrap">
     <div className="crumbs">
       <a href="https://redplay.stream/lineage-2/publications"><ArrowLeft/>Публикации</a>
@@ -102,7 +97,7 @@ export default function SoloGuide({article, renderBlock, children}:{
         </div>
       </div>
     </div>
-    <Reading chapters={chapters} feedback={children} related={related}>
+    <Reading chapters={chapters} feedback={children} related={null}>
       {start && <section id={start.id}><h2>{start.label==="Быстрый выбор"?"Варг, ФС или Самурай?":start.label}</h2>
         {blocks(start.blocks.filter(b=>b.id!=="start-2"||b.type!=="table"))}
       </section>}

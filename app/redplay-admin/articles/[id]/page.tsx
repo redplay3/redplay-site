@@ -23,6 +23,7 @@ export default async function EditArticlePage({ params }: { params: Promise<{ id
           Посмотреть сохранённый черновик ↗
         </a>}
     </div>
+    <p><a className="admin-primary" href={"/redplay-admin/recommendations?source="+article.id}>Публикации и видео по теме</a></p>
     <ArticleEditor initial={article}/>
   </div></main>;
 }
