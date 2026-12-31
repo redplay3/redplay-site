@@ -3,93 +3,117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101114">
+<meta name="theme-color" content="#101014">
 <meta name="robots" content="noindex,nofollow">
-<title>RedPlay — каналы и гайды по Lineage 2</title>
-<meta name="description" content="Каналы RedPlay, стримы и подборки по Lineage 2 Main, Special Project и Essence.">
-<link rel="icon" href="favicon.svg">
+<title>RedPlay — Lineage 2 Main, Essence и Special Project</title>
+<meta name="description" content="Каналы RedPlay, выбор версии Lineage 2, свежие публикации и видео.">
+<meta property="og:image" content="https://redplay.stream/portal/elf-12.webp">
+<link rel="icon" href="/favicon.svg">
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--red:#dc1634;--ink:#101114;--muted:#b9bac2}
-body{margin:0;background:var(--ink);color:#fff;font:16px/1.4 Arial,Helvetica,sans-serif}
-h1,h2,p{margin:0}
-main{display:grid;grid-template-columns:1fr 1fr;min-height:100svh}
-header{position:relative;isolation:isolate;overflow:hidden;background:#231820;display:flex;align-items:flex-end}
-.hero{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 9%}
-header:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 48%,rgba(5,5,8,.92) 99%)} /* taste-skill-ignore: neutral photo scrim for the wordmark */
-.identity{padding:0 6% 8%;width:100%}
-h1 svg{width:100%;display:block;fill:currentColor;font:bold 142px Arial;letter-spacing:-3px;stroke:currentColor;stroke-width:5;stroke-linejoin:round}
-p{font-size:clamp(17px,1.5vw,24px);padding:8px 0 0 1%;letter-spacing:-.03em}
-.directory{width:min(100%,748px);margin:auto;padding:clamp(28px,5vh,70px) clamp(28px,5vw,86px)}
-h2{font-weight:700;font-size:clamp(26px,2.25vw,42px);letter-spacing:-.05em;line-height:1.12;margin-bottom:22px}
-section+section{margin-top:clamp(34px,6vh,76px)}
-a,button{color:inherit;cursor:pointer;text-decoration:none;font:inherit;-webkit-tap-highlight-color:transparent}
-a:focus-visible,button:focus-visible{outline:3px solid white;outline-offset:2px;z-index:2}
-a{display:flex;align-items:center;gap:18px;font-weight:700;font-size:clamp(18px,1.42vw,23px);letter-spacing:-.03em}
-small{color:var(--muted);font-size:16px;letter-spacing:normal;font-weight:400}
-nav svg,button svg{fill:currentColor;width:20px;height:20px;flex:none}
-.channel{display:flex;align-items:stretch;min-height:clamp(58px,7.6vh,80px);padding-inline:20px 6px;background:#1d1f24}
-.channel+.channel{margin-top:8px}
-.channel:first-child{background:var(--red)}
-.channel:first-child :is(small,button){color:#fff}
-.channel a{flex:auto;gap:14px;padding-right:12px}
-.channel small{margin-left:auto}
-.brand{width:26px;height:26px}
-button{border:0;background:none;width:46px;color:var(--muted)}
-button:not([hidden]){display:grid;place-items:center}
-button.success .copy,button:not(.success) .ok{display:none}
-.channel:hover{background:#292c32}
-.channel:first-child:hover{background:#ef1e3e}
-button:hover{color:#fff;background:#ffffff18}
-.guide{padding:8px 16px 8px 0}
-.guide+.guide{margin-top:4px}
-.guide img{display:block;width:clamp(98px,9vw,144px);height:clamp(56px,6.9vh,78px);object-fit:cover}
-.guide small{display:block;margin-top:2px}
-.guide .arrow{margin-left:auto}
-.guide:hover .arrow{color:#ff4863}
-@media(min-width:1150px) and (min-height:850px){
-  .guide img{width:clamp(186px,13.5vw,218px);height:106px}
-  .guide{padding-block:5px}
-  section+section{margin-top:38px}
-  .directory{padding-block:24px}
+:root{color-scheme:dark;--red:#ff3851;--light:#faf9fb;--dim:#b9b7c2;--paper:#101014}
+body{margin:0;background:var(--paper);color:var(--light);font:16px/1.42 "Segoe UI",Arial,sans-serif}
+.wrap{width:min(1120px,92%);margin:auto}
+h1,h2,h3,p{margin:0}
+a{color:inherit;text-decoration:none}
+svg{display:block;width:1em;height:1em;fill:currentColor;flex-shrink:0}
+img{display:block;width:100%;height:100%;object-fit:cover}
+:focus-visible{outline:3px solid #fdb65f;outline-offset:4px}
+.banner{position:relative;isolation:isolate;height:clamp(228px,22vw,304px);overflow:hidden;background:#140a0f}
+.banner img,.banner:after{position:absolute;inset:0;z-index:-1}
+.banner img{max-width:1630px;margin:auto;object-position:50% 23%;mask-image:linear-gradient(90deg,transparent,#000 15% 86%,transparent)}
+.banner:after{content:"";background:linear-gradient(90deg,#0b090d96,transparent 65%),linear-gradient(0deg,var(--paper),transparent 28%)}
+.banner .wrap{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:100%;padding-bottom:12px}
+h1{display:flex;align-items:center;font:1000 clamp(70px,8vw,118px)/1 "Arial Black","Segoe UI",sans-serif;letter-spacing:-.062em;transform:skew(-9deg);margin-left:2px}
+h1 svg{color:var(--red);width:.68em;height:.74em;margin-right:.065em}
+.banner p{font-size:clamp(18px,1.6vw,23px);font-weight:500;letter-spacing:-.022em;margin:12px 0 0 4px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+nav a{display:flex;align-items:center;gap:13px;padding:18px 21px;background:#202026;font-size:18px;font-weight:650;letter-spacing:-.018em;border-radius:14px}
+nav a>svg:first-child{width:29px;height:29px;color:var(--brand)}
+nav a .arrow{color:#b2afbb;margin-left:auto}
+.arrow{width:18px;height:18px}
+section{margin-top:48px}
+.bar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 20px}
+h2{font-size:clamp(26px,2.2vw,34px);font-weight:700;line-height:1.12;letter-spacing:-.038em}
+.bar a,.bar span,footer{color:var(--dim);font-weight:500}
+.bar a,footer a,.cta{display:inline-flex;align-items:center;gap:8px}
+.bar span{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.world{width:100%;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;isolation:isolate;overflow:hidden;position:relative;min-height:215px;aspect-ratio:1.32;padding:clamp(16px,1.9vw,26px);border-radius:18px;background:#212127}
+.world img,.world:after{position:absolute;inset:0;z-index:-1}
+.world:after{content:"";background:linear-gradient(0deg,#080810ed,rgba(8,8,13,.62) 29%,transparent 66%)}
+.world img{object-position:var(--focus) center}
+.world h3{font:700 clamp(27px,3vw,43px)/1.04 Georgia,serif;letter-spacing:-.048em;color:white}
+.cta{font-size:16px;font-weight:600;margin-top:14px;color:#fff;gap:9px}
+.cta svg{color:var(--accent)}
+.story{display:block;min-width:0}
+.media{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#212129}
+.story strong{display:block;font-size:clamp(17px,1.41vw,21px);line-height:1.29;letter-spacing:-.025em;font-weight:620;margin-top:13px;text-wrap:pretty}
+.media time{position:absolute;right:9px;bottom:9px;background:#0c0b0ee8;font-weight:650;padding:2px 6px;font-size:14px;font-variant-numeric:tabular-nums;border-radius:5px}
+footer{margin:52px 0 0;padding:24px 0 36px;display:flex;align-items:center;justify-content:space-between}
+footer b{color:white;letter-spacing:-.045em;font:italic 900 22px "Segoe UI",sans-serif}
+@media(max-width:930px){
+ .world h3{font-size:clamp(23px,3.2vw,31px)}
+ .grid,nav{gap:12px}
+ nav a{gap:9px;font-size:16px;padding:15px 12px}
+ nav a>svg:first-child{width:23px;height:23px}
+ .world{min-height:200px;padding:16px}
+ .cta{font-size:15px;margin-top:11px}
 }
-output:not(:empty){position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#fff;color:#16171a;padding:10px 18px;max-width:94vw;width:max-content;z-index:5}
-@media(max-width:1050px){
-  main{grid-template-columns:45% 55%}
-  .directory{padding-inline:26px}
-  .channel{padding-left:14px}
-  .channel a{gap:10px}
+@media(max-width:740px){
+ .wrap{width:calc(100% - 36px);max-width:540px}
+ .banner{height:clamp(156px,38vw,204px)}
+ .banner img{object-position:56% 24%;mask-image:none}
+ .banner:after{background:linear-gradient(90deg,#100a11a6,transparent 74%),linear-gradient(0deg,var(--paper),transparent 24%)}
+ .banner p{font-size:clamp(14px,3.55vw,18px);margin:9px 0 0;max-width:56%}
+ h1{font-size:clamp(38px,11.4vw,64px)}
+ nav{grid-template-columns:1fr 1fr;gap:9px}
+ nav a{padding:14px;border-radius:12px}
+ .arrow{width:16px;height:16px}
+ section{margin-top:34px}
+ .bar{margin-bottom:15px;align-items:center}.bar a{white-space:nowrap}
+ .bar a{font-size:15px;min-height:44px}
+ .bar span{font-size:13px}
+ .games .bar{flex-wrap:wrap;gap:5px}
+ .grid{grid-template-columns:1fr;gap:11px}
+ .world{min-height:0;aspect-ratio:auto;height:clamp(110px,31vw,140px);padding:0 20px;border-radius:15px;justify-content:center}
+ .world h3{font-size:clamp(26px,7.4vw,35px)}
+ .world:after{background:linear-gradient(90deg,#09090fed,rgba(10,9,14,.72) 45%,transparent 81%)}
+ .world img{object-position:center 12%}.world.essence img{object-position:center 8%}.world.special img{object-position:center 14%}
+ .world:not(.essence) img{transform:scaleX(-1)}
+ .cta{margin-top:9px}
+ .feed .bar{margin-bottom:11px}.games .bar{flex-direction:column;align-items:flex-start}
+ .feed .grid{gap:18px}
+ .story{display:grid;grid-template-columns:39% 1fr;align-items:center;gap:14px}
+ .story strong{margin:0;font-size:16px;line-height:1.29}
+ .media{border-radius:9px}
+ .media time{font-size:12px;right:4px;bottom:4px;padding:1px 4px}
+ footer{margin-top:24px}
 }
-@media(max-width:780px){
-  main{display:block}
-  header{height:clamp(232px,63vw,354px)}
-  .hero{object-position:50% 1%}
-  .directory{max-width:600px;padding:26px 18px 35px}
-  .identity{padding:0 5% 18px;max-width:525px}
-  p{padding-top:3px}
-  h2{font-size:25px;margin-bottom:15px}
-  section+section{margin-top:32px}
-  .channel{min-height:58px;padding-right:2px}
-  .channel a{padding-right:5px}
-  .channel .brand{width:23px}
-  .guide{gap:14px;padding-right:8px}
-  .guide img{width:92px}
+@media(max-width:390px){
+ .wrap{width:calc(100% - 28px)}.feed h2{font-size:clamp(19px,5.8vw,23px)}.feed .bar a{font-size:14px;gap:4px}
+ nav a{padding:13px 9px;gap:7px;font-size:15px}
+ h2{font-size:23px}
+ .story{gap:10px}
+ .story strong{font-size:15px}
 }
-@media(max-width:480px){.channel a{display:grid;grid-template-columns:auto 1fr auto;gap:0 12px;line-height:1.1;padding-block:10px}.channel small{grid-column:2;margin:3px 0 0}.brand,.channel .arrow{grid-row:1/3}.channel .arrow{grid-column:3}.guide small,.channel small{font-size:14px}.guide{gap:10px}.guide img{width:25%;height:52px}}
 @media(prefers-reduced-motion:no-preference){
-  .identity{animation:settle .58s ease-out}
-  section h2,.channel,.guide{animation:settle .45s ease-out backwards}
-  .channel:nth-child(2),.guide:first-child{animation-delay:.06s}
-  .channel:nth-child(3),.guide:nth-child(2){animation-delay:.12s}
-  .channel:nth-child(4),.guide:nth-child(3){animation-delay:.18s}
-  .hero{animation:pan 1s ease-out}
-  .arrow{transition:transform .23s ease-out}
-  a:hover .arrow,a:focus-visible .arrow{transform:translate(2px,-2px)}
-  .guide img{transition:transform .22s ease}
-  .guide:hover img{transform:scale(1.04)}
-  @keyframes settle{from{transform:translateY(8px);opacity:.8}}
-  @keyframes pan{from{transform:scale(1.04)}}
+ @keyframes enter{from{opacity:.15;transform:translateY(9px)}}
+ @keyframes settle{from{transform:scale(1.045)}}
+ .banner img{animation:settle 1.6s ease-out}
+ nav a,.world{animation:enter .42s ease-out backwards}
+ nav a:nth-child(2),.world:nth-child(2){animation-delay:.06s}
+ nav a:nth-child(3),.world:nth-child(3){animation-delay:.12s}
+ nav a:nth-child(4){animation-delay:.18s}
+ .world,.world img,.arrow,.media img,nav a{transition:scale .42s ease,transform .4s cubic-bezier(.18,.8,.28,1),background-color .2s}
+ @media(hover:hover) and (pointer:fine){
+ .world:hover{transform:perspective(950px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+ .world:hover img,.story:hover img{scale:1.048}
+ a:hover .arrow{transform:translate(2px,-2px)}
+ nav a:hover{background:#2f2f38}
+ }
 }
+.bar a:hover,footer a:hover,.story:hover strong{color:#ff7182}
 </style>
 </head>
 <body>
@@ -97,87 +121,96 @@ output:not(:empty){position:fixed;bottom:22px;left:50%;transform:translateX(-50%
 <symbol id="telegram" viewBox="0 0 24 24"><path d="M21.5 3.6c-.3-.5-.9-.5-1.6-.3L2.7 10c-1.6.6-1.5 1.3-.4 1.7l4.5 1.4 10.4-6.4c.5-.3.9-.1.5.2l-8.4 7.6-.4 4.6c.5 0 .7-.2 1-.5l2.2-2.1 4.7 3.5c.9.5 1.5.2 1.7-.8L21.6 5c.1-.6.1-1-.1-1.4Z"/></symbol>
 <symbol id="youtube" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M23.1 6.7c-.3-1.1-1.1-2-2.2-2.3C19 4 12 4 12 4s-7 0-8.9.4A3.3 3.3 0 0 0 .9 6.7 34 34 0 0 0 .5 12c0 1.8.1 3.6.4 5.3.3 1.1 1.1 2 2.2 2.3C5 20 12 20 12 20s7 0 8.9-.4c1.1-.3 1.9-1.2 2.2-2.3.3-1.7.4-3.5.4-5.3s-.1-3.6-.4-5.3ZM9.8 15.6V8.4l6 3.6Z"/></symbol>
 <symbol id="twitch" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 1 1 5v15h5v3h3l3-3h4l7-7V1Zm2 2h14v9l-3.5 3.5h-4L10 19v-3.5H7Zm5 3h2v6h-2Zm5 0h2v6h-2Z"/></symbol>
-<symbol id="tiktok" viewBox="0 0 24 24"><path d="M14 2h3.5a5.6 5.6 0 0 0 5 5.1v3.6a9.4 9.4 0 0 1-5-1.7v7a6.8 6.8 0 1 1-8-6.7v3.8a3.1 3.1 0 1 0 4.5 2.8Z"/></symbol>
+
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
-<symbol id="copy" viewBox="0 0 24 24"><g stroke="currentColor" fill="none" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></g></symbol>
-<symbol id="ok" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-</svg>
-<main>
-  <header>
-    <img class="hero" src="oni-redplay.webp" alt="" fetchpriority="high">
-    <div class="identity">
-      <h1><svg viewBox="0 0 640 130" role="img" aria-label="RedPlay"><text x="20" y="112" textLength="610" lengthAdjust="spacingAndGlyphs" transform="skewX(-8)">REDPLAY</text></svg></h1>
-      <p>Гайды и стримы по Lineage 2</p>
-    </div>
-  </header>
-  <div class="directory">
-    <section aria-labelledby="networks">
-      <h2 id="networks">Мои каналы</h2>
-      <nav aria-label="Каналы RedPlay">
-        <div class="channel">
-          <a href="https://t.me/redplay2022" target="_blank" rel="noopener noreferrer"><svg class="brand" aria-hidden="true" viewBox="0 0 24 24"><use href="#telegram"/></svg><span>Telegram</span><small>@redplay2022</small><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg></a>
-          <button type="button" aria-label="Копировать ссылку на Telegram" title="Копировать ссылку" hidden><svg class="copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#copy"/></svg><svg class="ok" aria-hidden="true" viewBox="0 0 24 24"><use href="#ok"/></svg></button>
-        </div>
-        <div class="channel">
-          <a href="https://www.youtube.com/@iRedP" target="_blank" rel="noopener noreferrer"><svg class="brand" aria-hidden="true" viewBox="0 0 24 24"><use href="#youtube"/></svg><span>YouTube</span><small>@iRedP</small><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg></a>
-          <button type="button" aria-label="Копировать ссылку на YouTube" title="Копировать ссылку" hidden><svg class="copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#copy"/></svg><svg class="ok" aria-hidden="true" viewBox="0 0 24 24"><use href="#ok"/></svg></button>
-        </div>
-        <div class="channel">
-          <a href="https://www.twitch.tv/iredp3" target="_blank" rel="noopener noreferrer"><svg class="brand" aria-hidden="true" viewBox="0 0 24 24"><use href="#twitch"/></svg><span>Twitch</span><small>@iredp3</small><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg></a>
-          <button type="button" aria-label="Копировать ссылку на Twitch" title="Копировать ссылку" hidden><svg class="copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#copy"/></svg><svg class="ok" aria-hidden="true" viewBox="0 0 24 24"><use href="#ok"/></svg></button>
-        </div>
-        <div class="channel">
-          <a href="https://www.tiktok.com/@redp222" target="_blank" rel="noopener noreferrer"><svg class="brand" aria-hidden="true" viewBox="0 0 24 24"><use href="#tiktok"/></svg><span>TikTok</span><small>@redp222</small><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg></a>
-          <button type="button" aria-label="Копировать ссылку на TikTok" title="Копировать ссылку" hidden><svg class="copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#copy"/></svg><svg class="ok" aria-hidden="true" viewBox="0 0 24 24"><use href="#ok"/></svg></button>
-        </div>
-      </nav>
-    </section>
-    <section aria-labelledby="guides">
-      <h2 id="guides">Гайды на YouTube</h2>
-      <nav aria-label="Подборки по версиям игры">
-        <a class="guide" href="https://www.youtube.com/playlist?list=PL5VHpWBCIQ1BRsl_NRiHxSSG1IAmHfIut" target="_blank" rel="noopener noreferrer">
-          <img src="links-assets/main.webp" alt="" loading="lazy" width="110" height="60"><span>Main<small>Классы и экипировка</small></span><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg>
-        </a>
-        <a class="guide" href="https://www.youtube.com/playlist?list=PL5VHpWBCIQ1CdPbFHvPRp2WhBwOwEqVFy" target="_blank" rel="noopener noreferrer">
-          <img src="links-assets/special.webp" alt="" loading="lazy" width="110" height="60"><span>Special Project<small>Развитие персонажа</small></span><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg>
-        </a>
-        <a class="guide" href="https://www.youtube.com/playlist?list=PL5VHpWBCIQ1Ajw2EL9pnYHvXTqXmwNcP5" target="_blank" rel="noopener noreferrer">
-          <img src="links-assets/essence.webp" alt="" loading="lazy" width="110" height="60"><span>Essence<small>Гайды и механики</small></span><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg>
-        </a>
-      </nav>
-    </section>
-  </div>
+
+
+<symbol id="site" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M2 12h20M12 2C5 8 5 16 12 22C19 16 19 8 12 2Z" stroke="currentColor" fill="none" stroke-width="1.8"/></symbol></svg>
+<header class="banner">
+<img src="/portal/elf-12.webp" fetchpriority="high" alt="">
+<div class="wrap"><h1><svg viewBox="0 0 70 78" aria-hidden="true"><path d="M5 4Q5 0 10 3L65 35Q71 39 65 43L10 75Q5 78 5 73Z"/></svg>RedPlay</h1>
+<p>Гайды и стримы по Lineage 2</p></div>
+</header>
+<main class="wrap">
+<nav aria-label="Каналы и сайт RedPlay">
+<a href="https://t.me/redplay2022" style="--brand:#44b6ff" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#telegram"/></svg>Telegram<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
+<a href="https://www.youtube.com/@iRedP" style="--brand:#ff3647" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#youtube"/></svg>YouTube<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
+<a href="https://redplay.stream/" style="--brand:#ffb971" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#site"/></svg>Сайт<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
+<a href="https://www.twitch.tv/iredp3" style="--brand:#b88aff" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#twitch"/></svg>Twitch<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
+</nav>
+<section class="games" aria-labelledby="start">
+<div class="bar"><h2 id="start">Выбери версию Lineage 2</h2><span>Партнёрские ссылки</span></div>
+<div class="grid">
+<a class="world main" href="https://ru.4game.com/s2s/lineage2_RedPlay" style="--accent:#a5dfff;--focus:18%" rel="sponsored noopener" target="_blank" aria-label="Начать играть в Lineage 2 Main"><img src="/game-main.webp" alt=""><h3>Main</h3><span class="cta">Начать играть<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span></a>
+<a class="world essence" href="https://4ga.me/3m0Ho3F" style="--accent:#ffc2ef;--focus:78%" rel="sponsored noopener" target="_blank" aria-label="Начать играть в Lineage 2 Essence"><img src="/game-essence.webp" alt=""><h3>Essence</h3><span class="cta">Начать играть<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span></a>
+<a class="world special" href="https://ru.4game.com/s2s/redplay_eva" style="--accent:#ffbe78;--focus:25%" rel="sponsored noopener" target="_blank" aria-label="Начать играть в Lineage 2 Special Project"><img src="/game-special.webp" alt=""><h3>Special Project</h3><span class="cta">Начать играть<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span></a>
+</div>
+</section>
+<section class="feed" aria-labelledby="news">
+<div class="bar"><h2 id="news">Свежие публикации</h2><a href="/lineage-2/publications">Все статьи <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+<div class="grid" id="articles">
+<a class="story" href="/lineage-2/essence/updates/lineage-2-korea-update-2026-12-30"><span class="media"><img loading="lazy" data-order="0" src="/articles/korea-20261230/ancient-ruins.jpg" alt=""></span><strong>Корея, 30 декабря — PvP в Древних Руинах и ставка от 200 млн адены</strong></a>
+<a class="story" href="/lineage-2/essence/comparisons/basic-lite"><span class="media"><img loading="lazy" data-order="1" src="/articles/basic-korea/cover.webp" alt=""></span><strong>Lineage 2 Basic и Lite — что осталось от Classic и стоит ли возвращаться</strong></a>
+<a class="story" href="/lineage-2/main/classes/samurai-s-nulya"><span class="media"><img loading="lazy" data-order="2" src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FW-MvpZu6t-s%2Fmaxresdefault.jpg&amp;w=640&amp;q=75" alt=""></span><strong>Самурай с нуля в Lineage 2 Main — билд, «Знамение» и автоохота</strong></a>
+</div>
+</section>
+<section class="feed" aria-labelledby="clips">
+<div class="bar"><h2 id="clips">Новое на YouTube</h2><a href="https://www.youtube.com/@iRedP/videos" target="_blank" rel="noopener noreferrer">Все видео <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+<div class="grid" id="videos">
+<a class="story" href="https://www.youtube.com/watch?v=O4zZbC2K868" target="_blank" rel="noopener noreferrer"><span class="media"><img loading="lazy" data-order="0" src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FO4zZbC2K868%2Fhqdefault.jpg&amp;w=640&amp;q=75" alt=""><time>10:18</time></span><strong>Варку в Корее порезали вампирик в 12 РАЗ! Рискнёшь оставить на ночь? | Lineage 2 Essence</strong></a>
+<a class="story" href="https://www.youtube.com/watch?v=WwTjOiUypAw" target="_blank" rel="noopener noreferrer"><span class="media"><img loading="lazy" data-order="1" src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FWwTjOiUypAw%2Fhqdefault.jpg&amp;w=640&amp;q=75" alt=""><time>11:16</time></span><strong>Титану в Корее дали баф на 20 МИНУТ! Всё ещё хочешь на Барца? | Lineage 2 Essence</strong></a>
+<a class="story" href="https://www.youtube.com/watch?v=FyG3KIVYBYA" target="_blank" rel="noopener noreferrer"><span class="media"><img loading="lazy" data-order="2" src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FFyG3KIVYBYA%2Fhqdefault.jpg&amp;w=640&amp;q=75" alt=""><time>11:54</time></span><strong>КРИТЫ ВОЗВРАЩАЮТСЯ… но не всем! Обновление Нокс | Lineage 2 Main</strong></a>
+</div>
+</section>
+<footer><b>RedPlay</b><a href="/">На сайт <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
 </main>
-<output role="status" aria-live="polite"></output>
 <script>
-const message=document.querySelector('output');
-let reset;
-for(const button of document.querySelectorAll('.channel button')){
-  const link=button.previousElementSibling;
-  button.hidden=false;
-  button.onclick=async()=>{
-    try{
-      await navigator.clipboard.writeText(link.href);
-    }catch{
-      window.prompt('Скопируйте адрес',link.href);
-      return;
-    }
-    clearTimeout(reset);
-    document.querySelector('.success')?.classList.remove('success');
-    button.classList.add('success');
-    message.textContent='Ссылка на '+link.querySelector('span').textContent+' скопирована';
-    reset=setTimeout(()=>{button.classList.remove('success');message.textContent=''},1800);
-  };
-  // Magnet interaction adapted for static HTML. Only the icon follows the pointer.
-  if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
-    const icon=button.querySelector('.copy');
-    button.onpointermove=e=>{
-      const box=button.getBoundingClientRect();
-      icon.style.transform='translate('+(e.clientX-box.x-box.width/2)*.2+'px,'+(e.clientY-box.y-box.height/2)*.15+'px)';
-    };
-    button.onpointerleave=()=>{icon.style.transform=''};
-  }
+const mobileMotion=matchMedia('(hover:hover) and (pointer:fine) and (min-width:741px) and (prefers-reduced-motion:no-preference)');
+for(const tile of document.querySelectorAll('.world')){
+ tile.addEventListener('pointermove',e=>{
+  if(!mobileMotion.matches)return;
+  const r=tile.getBoundingClientRect();
+  tile.style.setProperty('--rx',(0.5-(e.clientY-r.top)/r.height)*4+'deg');
+  tile.style.setProperty('--ry',((e.clientX-r.left)/r.width-0.5)*5+'deg');
+ });
+ tile.addEventListener('pointerleave',()=>{tile.style.removeProperty('--rx');tile.style.removeProperty('--ry')});
 }
+function imgUrl(src){
+ if(/^\/(?![\\/])/.test(src))return src;
+ return '/_next/image?url='+encodeURIComponent(src)+'&w=640&q=75';
+}
+function duration(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function backup(img){
+ if(img.dataset.retry)return;
+ img.dataset.retry='1';
+ img.src=['/replica-hero.webp','/land-of-saints.webp','/crystal-garden.webp'][+img.dataset.order||0];
+}
+document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement&&e.target.closest('.media'))backup(e.target)},true);
+for(const img of document.querySelectorAll('.media img'))if(img.complete&&!img.naturalWidth)backup(img);
+function update(key,items){
+ if(!Array.isArray(items)||items.length!==3)return;
+ const videos=key==='videos',root=document.getElementById(key);
+ const next=items.map((item,index)=>{
+  if(!item||typeof item.title!=='string'||!item.title.trim())return;
+  if(videos?!/^[\w-]{11}$/.test(item.id):!/^\/lineage-2\/[\w-]+\/[\w-]+\/[\w-]+$/.test(item.path))return;
+  const a=root.children[index].cloneNode(true);
+  a.href=videos?'https://www.youtube.com/watch?v='+item.id:item.path;
+  a.querySelector('strong').textContent=item.title;
+  const img=a.querySelector('img');
+  delete img.dataset.retry;
+  img.src=imgUrl(videos?'https://i.ytimg.com/vi/'+item.id+'/hqdefault.jpg':item.cover);
+  if(videos){
+   const stamp=a.querySelector('time');
+   stamp.hidden=!(item.seconds>0);
+   stamp.textContent=duration(item.seconds);
+  }
+  return a;
+ });
+ if(next.every(Boolean)&&new Set(next.map(a=>a.href)).size===3&&!next.every((a,i)=>a.isEqualNode(root.children[i])))root.replaceChildren(...next);
+}
+fetch('/api/links').then(r=>r.ok?r.json():{}).then(data=>{
+ update('articles',data.articles);update('videos',data.videos);
+}).catch(()=>{ /* The static edition is always usable. */ });
 </script>
 </body>
 </html>
