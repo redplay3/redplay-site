@@ -1,3 +1,4 @@
+import "./article-discussion.css";
 import {articleCoverUrl} from "@/lib/articles/cover";
 import { ChevronRight } from "lucide-react";
 import Recommendations from "./recommendations";
@@ -35,11 +36,14 @@ export default function Portal({children, afterRecommendations, articles=[], art
         <span><strong>Бонусы RedPlay</strong><small>Main · Essence · Special Project</small></span>
         <b>Выбрать версию <ChevronRight size={18} aria-hidden/></b>
       </button>
+      {current.startsWith("/lineage-2/") ? (
+        <section id={article ? "discussion" : "page-discussion"} className="article-thread" data-path={current} aria-label="Комментарии" tabIndex={-1}>
+          <h2>Комментарии</h2><p role="status">Загружаем обсуждение…</p>
+        </section>
+      ) : (
+        <section className="article-thread"><h2>Комментарии</h2><p>Обсуждение откроется после публикации.</p></section>
+      )}
       {afterRecommendations}
-      {article && <section id="discussion" aria-label="Обсуждение"/>}
-      {classPage && <section id="page-discussion" data-path={current} aria-label="Комментарии" tabIndex={-1}>
-        <h2>Комментарии</h2><p role="status">Загружаем обсуждение…</p>
-      </section>}
     </div>
   </> : null;
   return <>

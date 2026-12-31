@@ -207,8 +207,8 @@ function Panel({
             </button>
           );
         })}
-        {pageKey.startsWith("/lineage-2/classes/main/") && <a
-          className={styles.talk}
+        {(mirrorId === "article-end-score" || pageKey.startsWith("/lineage-2/classes/main/")) && <a
+          className={inline ? "amt comments" : styles.talk}
           href={pageKey + "#comments"}
           onClick={(e) => {
             if (

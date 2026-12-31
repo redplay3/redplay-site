@@ -810,6 +810,27 @@ function drawPoll(){
  box.innerHTML=`<small>Опрос RedPlay</small><h3>${clean(p.title)}</h3>${p.options.map((x,j)=>`<button data-rp="vote" data-k="${j}" aria-pressed="${p.mine===j}" style="--pc:${p.mine<0?0:100*p.counts[j]/sum}%"><span>${p.mine===j?I('Check'):''} ${clean(x)}</span><b>${p.mine<0?'':Math.round(100*p.counts[j]/sum)+'%'}</b></button>`).join('')}<span aria-live="polite">Голосов · ${sum}${p.mine>=0?' · Выбор можно изменить':''}</span>`;
 
 }
+function threadMarkup(rows,limit){
+ const compose=me.name?`<form id="commentForm" class="rpForm">
+  <label for="threadText">Комментарий от <b>${clean(me.name)}</b></label>
+  <textarea id="threadText" name="body" maxlength="1200" required placeholder="Поделись опытом или задай вопрос"></textarea>
+  <p role="alert"></p>
+  <div class="threadActions"><button class="rpPrimary">Отправить</button><output for="threadText"></output></div>
+ </form>`:`<div class="threadGuest">
+  <p>Войди в профиль RedPlay, чтобы ${rows.length?'оставить комментарий':'начать обсуждение'}.</p>
+  <div class="threadActions"><button type="button" class="rpPrimary" data-rp="login">Войти</button><button type="button" data-rp="reg">Создать профиль</button></div>
+ </div>`;
+ const messages=rows.map((c,i)=>{
+  const date=new Date(c.time);
+  return `<div class="rpComment"${i>=limit?' hidden':''}>
+   <div class="threadMeta"><b>${clean(c.name)}</b><time datetime="${date.toISOString()}">${date.toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'})}</time></div>
+   <p>${clean(c.body)}</p>
+   <button type="button" data-rp="heart" data-id="${clean(c.id)}" aria-label="Нравится, ${Number(c.likes)}" aria-pressed="${!!c.mine}">${I('Heart')} ${Number(c.likes)}</button>
+  </div>`
+ }).join('');
+ return `<h2>Комментарии <small>${rows.length===100?'100+':rows.length}</small></h2>${compose}${messages}`+
+  (rows.length>limit?'<button type="button" class="threadMore">Показать ещё</button>':'')
+}
 let threadSequence=0;
 async function discussion(d={}){
  const box=$('discussion')||$('page-discussion');if(!box||!onlinePreview)return;
@@ -818,13 +839,26 @@ async function discussion(d={}){
  const seq=++threadSequence;
  try{
   const rows=await api('comments',{path,...d});if(!box.isConnected||seq!==threadSequence)return;
-  if(!box.dataset.path)pullScores();
+  if(box.id==='discussion')pullScores();
   if(d.body)window.dispatchEvent(new CustomEvent('rp:thread-changed',{detail:path}));
   const draft=box.querySelector('textarea')?.value;
   const jump=location.hash==='#comments'&&!box.dataset.jumped;
   if(jump)box.dataset.jumped='1';
-  box.innerHTML=`<h2>${box.dataset.path?'Комментарии':'Обсуждение'} <small>${rows.length===100?"100+":rows.length}</small></h2>${me.name?'<form id="commentForm" class="rpForm"><textarea name="body" maxlength="1200" required placeholder="Поделись опытом" aria-label="Комментарий"></textarea><p role="alert"></p><button class="rpPrimary">Отправить</button></form>':'<button class="rpPrimary" data-rp="login">Войти и оставить комментарий</button>'}${rows.map(c=>`<div class="rpComment"><b>${clean(c.name)}</b><small>${new Date(c.time).toLocaleString('ru-RU')}</small><p>${clean(c.body)}</p><button data-rp="heart" data-id="${c.id}" aria-pressed="${c.mine}">${I('Heart')} ${c.likes}</button></div>`).join('')}`
-  if(draft&&!d.body&&box.querySelector('textarea'))box.querySelector('textarea').value=draft;
+  box.innerHTML=threadMarkup(rows,Number(box.dataset.limit)||10);
+  const more=box.querySelector('.threadMore');
+  if(more)more.onclick=()=>{
+   const hidden=Array.from(box.querySelectorAll('.rpComment[hidden]'));
+   hidden.slice(0,10).forEach(el=>el.hidden=false);
+   box.dataset.limit=String((Number(box.dataset.limit)||10)+10);
+   if(hidden.length<=10)more.remove()
+  };
+  const field=box.querySelector('textarea');
+  if(field){
+   if(draft&&!d.body)field.value=draft;
+   const counter=()=>box.querySelector('output').textContent=field.value.length+' / 1200';
+   field.addEventListener('input',counter);counter()
+  }
+  if(d.like)box.querySelector('[data-id="'+CSS.escape(d.like)+'"]')?.focus({preventScroll:true});
   if(jump)requestAnimationFrame(()=>{if(box.isConnected)box.scrollIntoView({block:'start',behavior:'instant'})});
  }catch(e){if(d.body||d.like)throw e;
   if(box.isConnected&&seq===threadSequence){
@@ -847,7 +881,7 @@ async function syncIdentity(){
    saved.clear();Object.keys(votes).forEach(k=>delete votes[k]);edition=0;set('owner',next.id)
   }
   const wasSigned=!!me.name;
-  identityLoaded=true;set('owner',next.id);me=next;if($('page-discussion')&&wasSigned!==!!me.name)discussion();if(stamp===epoch)acceptScores(next.ratings);prefs=me.prefs||defaults;set('currentName',prefs.nickname||'');syncActivity(next.activity);
+  identityLoaded=true;set('owner',next.id);me=next;if(($('page-discussion')||$('discussion'))&&wasSigned!==!!me.name)discussion();if(stamp===epoch)acceptScores(next.ratings);prefs=me.prefs||defaults;set('currentName',prefs.nickname||'');syncActivity(next.activity);
   if(changed&&!history.state?.rp12){edition=prefs.edition;slot=0;set('edition',edition)}
   await restoreSaved();bell();if(changed&&window.rpReady)refreshHome();else if(window.rpReady&&!$('home').hidden)personalHome()
  }catch{}
@@ -870,13 +904,19 @@ function receive(d,coversChanged=false){
 async function account(data){
  clearTimeout(saveTimer);await writeChain;await queue;
  if(get('pendingProfile'))await api('library',{owner:me.id,profile:get('pendingProfile')});
- await api('account',data);location.reload()
+ await api('account',data);
+ if($('authForm')?.dataset.thread)history.replaceState(history.state,'',location.pathname+location.search+'#comments');
+ location.reload()
 }
 document.addEventListener('submit',async e=>{
  const f=e.target;if(!f.matches('#commentForm,#settingsForm,#authForm'))return;
  e.preventDefault();const d=Object.fromEntries(new FormData(f));const btn=f.querySelector('button');btn.disabled=true;
  try{
-  if(f.id==='commentForm')await discussion({body:d.body});
+  if(f.id==='commentForm'){
+   const body=d.body.trim();
+   if(!body)throw Error('Напиши комментарий перед отправкой.');
+   await discussion({body})
+  }
   if(f.id==='authForm')await account({name:d.alias,password:d.password,mode:f.dataset.mode});
   if(f.id==='settingsForm'){
    const candidate={edition:+d.edition,server:(d.server||'').trim(),hero:(d.hero||'').trim(),name:(d.nickname||'').trim()};
@@ -890,7 +930,11 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-rp]');if(!b)return;e.preventDefault();const k=b.dataset.rp;
  try{
   if(k==='settings')settings();
-  if(k==='login'||k==='reg')login(k==='reg');
+  if(k==='login'||k==='reg'){
+   const thread=b.closest('.article-thread')||b.closest('#modal')?.querySelector('#authForm[data-thread]');
+   login(k==='reg');
+   if(thread)$('authForm').dataset.thread='1'
+  }
   if(k==='out')await account({mode:'out'});
   if(k==='bell')inbox();
   if(k==='readall'){me.seen=await api('seen',{ids:[...new Set([...alertsList().map(x=>x[0]),...me.seen])]});bell();inbox()}

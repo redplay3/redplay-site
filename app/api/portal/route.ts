@@ -12,12 +12,19 @@ export async function POST(req: NextRequest) {
       Number(req.headers.get("content-length")) > 135000) return fail("Некорректный запрос",403);
   const body = await req.json().catch(() => null);
   if (!body || !actions.has(body.op) || !body.visitor) return fail("Проверьте данные");
+  if (body.op === "comments" && body.payload && Object.hasOwn(body.payload, "body")) {
+    const text = body.payload.body;
+    if (typeof text !== "string" || !text.trim() || text.length > 1200)
+      return fail("Напиши комментарий от 1 до 1200 символов.");
+    body.payload.body = text.trim();
+  }
   const client = createPublicClient();
   if (!client) return fail("Нет связи с базой",503);
   const {data,error} = await client.rpc("rp_reader_api", {
     op: body.op, visitor:body.visitor, token:req.cookies.get(sessionKey)?.value || null, payload:body.payload || {}
   });
   if (error) {
+    if (error.message === "login") return fail("Сессия истекла. Войди снова, чтобы отправить комментарий.",401);
     if (error.message === "slow") return fail("Подожди 12 секунд перед следующим комментарием.",429);
     if (body.op === "account") return fail(error.code === "23505" ? "Ник занят" : "Проверь ник и пароль");
     return fail("Не удалось сохранить изменения. Обнови страницу и повтори попытку.");
