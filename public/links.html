@@ -52,6 +52,11 @@ h2{font-size:clamp(26px,2.2vw,34px);font-weight:700;line-height:1.12;letter-spac
 .media time{position:absolute;right:9px;bottom:9px;background:#0c0b0ee8;font-weight:650;padding:2px 6px;font-size:14px;font-variant-numeric:tabular-nums;border-radius:5px}
 footer{margin:52px 0 0;padding:24px 0 36px;display:flex;align-items:center;justify-content:space-between}
 footer b{color:white;letter-spacing:-.045em;font:italic 900 22px "Segoe UI",sans-serif}
+@media(min-width:1024px){
+ .banner{height:clamp(254px,25vw,398px)}
+ .banner img{object-position:50% 25%}
+ .banner:after{background:linear-gradient(90deg,#0b090d96,transparent 65%),linear-gradient(0deg,var(--paper),transparent 16%)}
+}
 @media(max-width:930px){
  .world h3{font-size:clamp(23px,3.2vw,31px)}
  .grid,nav{gap:12px}
