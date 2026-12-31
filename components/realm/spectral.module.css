@@ -101,13 +101,13 @@
   scrollbar-width: thin;
   font-weight: 600;
 }
-:global(#rp-content) .nav button {
+:global(#rp-content) .nav button:last-child {
   margin-left: auto;
   color: var(--red);
   cursor: pointer;
 }
 :global(#rp-content) .guide section,
-:global(#rp-content) .guide [id="clips"] {
+:global(#rp-content) .guide [id="fs-videos"] {
   scroll-margin-top: 90px;
   padding: 34px 0;
   border-bottom: var(--rule);
@@ -642,4 +642,81 @@
     font-size: 14px;
     padding: 0 4px;
   }
+}
+
+:global(#rp-content) .nav button:first-child {
+  color: var(--red);
+  font-weight: 750;
+  gap: 4px;
+  min-height: 44px;
+}
+.nav button[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+:global(#rp-content) .contents:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  padding: 24px 0;
+  border-bottom: var(--rule);
+}
+.contents strong,
+.contents a {
+  display: block;
+  font-size: 15px;
+}
+.contents a {
+  padding: 7px 0;
+}
+.contents strong {
+  margin-bottom: 6px;
+}
+:global(#rp-content) .contents a:hover {
+  color: var(--red);
+}
+:global(#rp-content) .guide [id="fs-posts"] {
+  scroll-margin-top: 95px;
+}
+@media (max-width: 850px) {
+  :global(#rp-content) .contents:not([hidden]) {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  :global(#rp-content) .nav a:nth-of-type(n + 3) {
+    display: none;
+  }
+  :global(#rp-content) .nav {
+    gap: 14px;
+  }
+  .contents a {
+    min-height: 42px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 520px) {
+  :global(#rp-content) .nav button:last-child {
+    font-size: 0;
+    gap: 0;
+    min-width: 36px;
+    min-height: 42px;
+    justify-content: center;
+  }
+  :global(#rp-content) .nav button:last-child svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+:global(#rp-content) .guide .nav a {
+  color: var(--ink);
+  opacity: 1;
+}
+:global(#rp-content) .guide .nav a:hover {
+  color: var(--red);
+}
+:global(#rp-content) .guide .nav button:first-child {
+  cursor: pointer;
+}
+:global(#rp-content) .contents a {
+  color: var(--ink);
 }

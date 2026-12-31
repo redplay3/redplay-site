@@ -753,9 +753,17 @@ function personalHome(){
 
 
 }
+function classProgress(){
+ try{
+ const marks=JSON.parse(localStorage.getItem('rp:class-plan:spectral-master')||'[]')
+ if(!Array.isArray(marks)||!marks.length)return ''
+ const count=new Set(marks.filter(n=>Number.isInteger(n)&&n>=0&&n<8)).size
+ return '<a class="rpSwitch" href="/lineage-2/classes/main/spectral-master#plan">Владыка Теней · мой план '+count+' из 8 →</a>'
+ }catch{return ''}
+}
 function settings(){
  modalBody('myL2',`<div class="rpBanner"><small>REDPLAY</small><h2>Моя Lineage 2</h2><span>${prefs.edition?clean(profileName()):'Выбери, что появится на главной'}</span></div>
- <form id="settingsForm" class="rpForm"><fieldset><legend>Версия игры</legend><div class="segments">${editions.map((x,i)=>`<label><input type="radio" name="edition" value="${i}" ${prefs.edition===i?'checked':''}><span>${x}</span></label>`).join('')}</div></fieldset>
+ ${classProgress()}<form id="settingsForm" class="rpForm"><fieldset><legend>Версия игры</legend><div class="segments">${editions.map((x,i)=>`<label><input type="radio" name="edition" value="${i}" ${prefs.edition===i?'checked':''}><span>${x}</span></label>`).join('')}</div></fieldset>
  <div class="rpFields"><label>Сервер<input name="server" list="servers" autocomplete="off" maxlength="38" placeholder="Руна" value="${clean(prefs.server)}"></label><label>Класс<input name="hero" list="classes" autocomplete="off" maxlength="42" placeholder="Самурай" value="${clean(prefs.hero)}"></label></div>
  <datalist id="servers"></datalist><datalist id="classes"></datalist>
  <fieldset><legend>Уведомления</legend><label class="rpToggle"><input type="checkbox" name="patches" ${prefs.patches?'checked':''}>Патчноуты и выход обновлений</label><label class="rpToggle"><input type="checkbox" name="ends" ${prefs.ends?'checked':''}>За 3 дня до конца события</label></fieldset>

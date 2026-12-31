@@ -1,0 +1,211 @@
+.editor,
+.set {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.editor label {
+  display: grid;
+  gap: 5px;
+  color: #cbd3e2;
+  font-size: 13px;
+  min-width: 0;
+}
+:global(#rp-content) .editor.editor label select {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  padding: 10px 8px;
+  background: #141722 !important;
+  color: white !important;
+  border: 1px solid #ffffff38;
+  border-radius: 8px;
+  font-size: 15px;
+  color-scheme: dark;
+  text-overflow: ellipsis;
+}
+.editor > button {
+  background: #ffcc7d16;
+  color: #ffdc9d;
+  border: 1px solid #f5c88455;
+  min-height: 40px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 650;
+  transition: background 0.18s;
+}
+.editor > button:hover {
+  background: #ffcc7d2a;
+}
+.editor > button.reset {
+  background: none;
+  font-weight: 500;
+  border: none;
+  color: #d1d7e7;
+  text-decoration: underline;
+  font-size: 13px;
+}
+.set {
+  padding: 18px 20px;
+  color: #edf0fa;
+  background: #191c27;
+  border: 1px solid #ffffff17;
+  border-radius: 14px;
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.set strong {
+  font-size: 17px;
+  color: white;
+}
+.set > div {
+  display: grid;
+  grid-template-columns: 66px 1fr;
+  gap: 10px;
+}
+.set b {
+  color: #ffda96;
+}
+.set small,
+.editor small {
+  color: #c5cede !important;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.set small {
+  padding-top: 9px;
+  border-top: 1px solid #ffffff1f;
+}
+@media (max-width: 500px) {
+  .set {
+    padding: 14px;
+  }
+  .set > div {
+    grid-template-columns: 56px 1fr;
+    gap: 6px;
+  }
+  .set b {
+    font-size: 12px;
+  }
+  :global(#rp-content) .editor select {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 900px) {
+  .set {
+    order: 3;
+    margin: 0 14px 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editor > button {
+    transition: none;
+  }
+}
+.inlays,
+.inlay {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.inlays {
+  padding-top: 12px;
+  border-top: 1px solid #ffffff29;
+}
+.inlay {
+  background: #0f111b;
+  border: 1px solid #ffffff1f;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.inlay > button,
+.row,
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  justify-content: space-between;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.inlay > button span,
+.row span {
+  flex: 1;
+  min-width: 0;
+}
+.inlay img,
+.row img {
+  border-radius: 7px;
+}
+.inlay b,
+.inlays label b,
+.row b {
+  color: #ffda96;
+  font-size: 13px;
+}
+.inlay small,
+.set .row small {
+  display: block;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+}
+.row {
+  border-top: 1px solid #ffffff20;
+  padding: 8px 0 0;
+}
+.row:hover,
+.inlay > button:hover {
+  color: #ffdc96;
+}
+@media (max-width: 450px) {
+  .inlay {
+    padding: 9px;
+  }
+  .inlay > button,
+  .stat {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .inlay img {
+    width: 29px;
+    height: 29px;
+  }
+}
+
+:global(#rp-content) .inlays .recipe {
+  padding: 10px 12px;
+  border: 1px solid #eaca8b50;
+  border-radius: 10px;
+  color: #f1f4fc;
+  background: #ffda9608;
+  margin: 0;
+}
+:global(#rp-content) .recipe summary {
+  font-size: 14px;
+  font-weight: 650;
+  color: #ffda96;
+  cursor: pointer;
+  min-height: 24px;
+  padding: 0;
+}
+:global(#rp-content) .inlays .recipe p {
+  font-size: 14px;
+  color: white;
+  margin: 10px 0;
+}
+.recipe .stat {
+  padding: 3px 0;
+}
+.recipe small {
+  display: block;
+  margin-top: 8px;
+}
+.row small:empty {
+  display: none;
+}

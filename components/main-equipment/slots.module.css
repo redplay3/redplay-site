@@ -1,0 +1,375 @@
+.right,
+.panel,
+.controls,
+.left,
+.section {
+  min-width: 0;
+}
+.caption {
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 10px;
+}
+.belt,
+.library {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 50px));
+  gap: clamp(4px, 0.6vw, 9px);
+}
+.icon,
+.center {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  width: 100%;
+  color: #939eb7;
+  background: #111420;
+  border: 1px solid #ffffff38;
+  border-radius: 9px;
+  padding: 3px;
+  transition:
+    background 0.18s,
+    border-color 0.18s;
+}
+.icon img,
+.center img {
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+}
+.icon b,
+.center b {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font-size: 11px;
+  color: #ffda96;
+  line-height: 1.4;
+  background: #111420ed;
+  border-radius: 4px;
+  white-space: nowrap;
+  padding: 0 2px;
+}
+.icon b.time {
+  color: #83e4dc;
+}
+.belt button:first-child {
+  border-color: #ddaf59;
+  background: #503725;
+}
+.icon:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.icon:not(:disabled):hover {
+  border-color: #ffcf87;
+  background: #6b462e;
+}
+.icon[aria-pressed="true"] {
+  outline: 2px solid #ff3257;
+  outline-offset: 1px;
+}
+.panel,
+.controls,
+.left,
+.temporary {
+  display: grid;
+  gap: 13px;
+  align-content: start;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.panel {
+  margin-top: 12px;
+  padding: 16px;
+  background: #1d202b;
+  border: 1px solid #ffffff20;
+  border-radius: 12px;
+}
+.panel label,
+.left label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: #cbd3e2;
+  font-size: 14px;
+}
+:global(#rp-content) .right .panel select,
+:global(#rp-content) .book .left select,
+:global(#rp-content) .book .choice select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: 8px;
+  border: 1px solid #ffffff38;
+  color: white !important;
+  background: #10131c !important;
+  color-scheme: dark;
+  padding: 10px 6px;
+  font-size: 15px;
+  text-overflow: ellipsis;
+}
+.gold,
+.name,
+.effects button,
+.temporary button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+}
+.effects button,
+.temporary button {
+  width: 100%;
+  justify-content: space-between;
+  min-height: 36px;
+}
+.temporary {
+  border-top: 1px solid #ffffff25;
+  padding-top: 12px;
+  gap: 4px;
+}
+.gold,
+.effects b,
+.temporary b,
+.name b {
+  color: #ffda96;
+  white-space: nowrap;
+}
+.panel small,
+.controls small {
+  color: #bfcbdd !important;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.note,
+.bonus {
+  background: #ffffff09;
+  padding: 12px;
+  border-radius: 9px;
+  border: 1px solid #ffffff18;
+}
+.note,
+.bonus[data-on="true"] {
+  color: #8ce7ce;
+  background: #46c89a12;
+  border-color: #57edb337;
+}
+.action,
+.tabs button {
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #ffffff0e;
+  color: #e7eaf2;
+  font-weight: 600;
+  border: 1px solid #ffffff24;
+  min-height: 40px;
+}
+.action:hover,
+.tabs button:hover {
+  background: #ffffff20;
+}
+.section {
+  scroll-margin-top: 120px;
+  margin: 32px 0;
+}
+.book {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: #10121c;
+  color: #f2f4fa;
+  border-radius: 17px;
+  overflow: hidden;
+}
+.left,
+.controls {
+  padding: clamp(18px, 2.2vw, 32px);
+  gap: 17px;
+}
+.left {
+  background: radial-gradient(
+    ellipse at center,
+    #28374b 0%,
+    #171d2a 46%,
+    #101420 74%
+  );
+  border-right: 1px solid #ffffff14;
+}
+.layout {
+  width: min(100%, 360px);
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  grid-template-rows: repeat(9, 1fr);
+  position: relative;
+  margin: auto;
+  gap: 5px;
+}
+.layout:before,
+.layout:after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 71%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid #c592544f;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 7px #ad916117,
+    0 0 0 10px #13141c70;
+  pointer-events: none;
+}
+.layout:after {
+  width: 46%;
+  border-style: dashed;
+}
+.layout > * {
+  z-index: 1;
+}
+.layout .icon {
+  border-radius: 6px;
+  box-shadow: 0 3px 6px #0006;
+}
+.layout b {
+  right: auto;
+  left: 0;
+}
+.layout [data-kind="0"] {
+  border-color: #bd5763;
+}
+.layout [data-kind="1"] {
+  border-color: #dbac56;
+}
+.layout [data-kind="2"] {
+  border-color: #509de9;
+}
+.center {
+  grid-column: 7 / span 2;
+  grid-row: 5;
+  transform: scale(1.02);
+  border-color: #ffe4a4;
+  box-shadow: 0 0 26px #ffba5577;
+}
+.bonus strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+}
+.tabs button {
+  flex: 1;
+  padding: 10px 4px;
+}
+.tabs button[aria-pressed="true"] {
+  background: #f8f9fc;
+  color: #131622;
+}
+.library {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+}
+.name {
+  font-size: 16px;
+}
+.name img {
+  width: 41px;
+}
+.name b {
+  margin-left: auto;
+}
+.effects {
+  overflow: auto;
+  max-height: 330px;
+}
+.effects button {
+  border-bottom: 1px solid #ffffff18;
+  padding: 6px 0;
+}
+.effects span {
+  flex: 1;
+}
+.effects img {
+  width: 30px;
+}
+@media (max-width: 800px) {
+  .book {
+    grid-template-columns: 1fr;
+  }
+  .layout {
+    max-width: 300px;
+  }
+  .left,
+  .controls {
+    padding: 16px;
+    gap: 12px;
+  }
+  .library {
+    gap: 6px;
+  }
+  .tabs button {
+    font-size: 13px;
+  }
+  .panel {
+    padding: 12px;
+  }
+  .icon {
+    padding: 2px;
+  }
+  .icon b {
+    font-size: 10px;
+  }
+  .belt {
+    gap: 4px;
+  }
+}
+@media (max-width: 380px) {
+  .icon b {
+    font-size: 9px;
+  }
+  .left,
+  .controls {
+    padding: 12px;
+  }
+  .belt .icon {
+    padding: 1px;
+  }
+  .layout {
+    gap: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon {
+    transition: none;
+  }
+}
+
+.choice {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: #cbd3e2;
+}
+.center:hover {
+  outline: 2px solid #ffda96;
+}
+.center b {
+  font-size: 10px;
+}
+@media (max-width: 800px) {
+  :global(#rp-content) .book .choice select,
+  :global(#rp-content) .book .left select,
+  :global(#rp-content) .right .panel select {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1050px) {
+  .book .library {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}

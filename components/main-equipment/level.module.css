@@ -1,0 +1,45 @@
+.head,
+.track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.head,
+.caption {
+  font-weight: 650;
+  font-size: 14px;
+}
+.head b {
+  color: #ffdaa0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.track {
+  margin: 6px 0;
+}
+.track button {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 9px;
+  border: 1px solid #ffffff40;
+  background: #ffffff0b;
+  font-size: 19px;
+  line-height: 1;
+}
+.track button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+:global(#rp-content) .track input {
+  width: 100%;
+  min-width: 0;
+  background: none;
+  accent-color: #fd3354;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  border: none;
+  min-height: 36px;
+}

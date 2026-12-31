@@ -1,0 +1,125 @@
+.bar {
+  margin: 18px 0 24px;
+  padding: 18px 20px;
+  background: #121620;
+  color: #fff;
+  border-radius: 15px;
+  scroll-margin-top: 125px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.line,
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.line {
+  justify-content: space-between;
+}
+.status,
+.block {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.block {
+  margin-top: 16px;
+  border-top: 1px solid #ffffff24;
+  padding-top: 14px;
+  gap: 10px;
+}
+.bar .status strong {
+  font-size: 19px;
+}
+.bar span,
+.bar [role="status"] {
+  color: #c3cbdd;
+  font-size: 13px;
+}
+.bar [role="status"]:not(:empty) {
+  margin-top: 12px;
+  color: #ffe1a1;
+}
+.bar .status a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  gap: 7px;
+  border-radius: 8px;
+  background: #242938;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 0 13px;
+  min-height: 42px;
+  cursor: pointer;
+  border: 1px solid #ffffff21;
+  transition: background 0.18s;
+}
+.bar .buttons button:first-child {
+  background: #d80e3b;
+}
+.bar button:hover,
+.bar button[aria-expanded="true"] {
+  background: #3a4051;
+}
+.bar button:disabled {
+  opacity: 0.5;
+}
+.bar strong {
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+:global(#rp-content) .bar input {
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  border: 1px solid #ffffff39;
+  border-radius: 8px;
+  background: #090c13;
+  color: white;
+  padding: 10px;
+  font-size: 16px;
+  height: 44px;
+}
+.bar > input {
+  margin-top: 9px;
+}
+@media (max-width: 650px) {
+  .bar {
+    padding: 14px;
+  }
+  .buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    margin-top: 6px;
+  }
+  .bar button {
+    font-size: 13px;
+    padding: 0 6px;
+    gap: 4px;
+    min-height: 44px;
+  }
+  .buttons button:last-child {
+    grid-column: 1/-1;
+  }
+  .block .line input {
+    flex-basis: 100% !important;
+  }
+  .bar strong {
+    min-width: 75px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar button {
+    transition: none;
+  }
+}

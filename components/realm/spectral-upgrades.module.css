@@ -1,0 +1,158 @@
+.head,
+.track,
+.base > div,
+.options button,
+.socket {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.head,
+.caption {
+  font-weight: 650;
+  font-size: 14px;
+}
+.head b,
+.base b,
+.options b {
+  color: #ffdaa0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.track {
+  margin: 6px 0;
+}
+.track button {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 9px;
+  border: 1px solid #ffffff40;
+  background: #ffffff0b;
+  font-size: 19px;
+  line-height: 1;
+}
+.track button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+:global(#rp-content) .track input {
+  width: 100%;
+  min-width: 0;
+  background: none;
+  accent-color: #fd3354;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  border: none;
+  min-height: 36px;
+}
+.reset,
+.desc,
+.socket span + span,
+.options strong + span {
+  color: #c3ccdf !important;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.reset {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.crystal,
+.options,
+.base {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.base {
+  border-block: 1px solid #ffffff24;
+  padding: 10px 0;
+  gap: 4px;
+  font-size: 14px;
+}
+.options {
+  gap: 5px;
+}
+.options button,
+.socket {
+  background: #ffffff08;
+  border: 1px solid #ffffff1c;
+  padding: 8px 12px;
+  border-radius: 9px;
+  text-align: left;
+  line-height: 1.28;
+}
+.options button[aria-pressed="true"] {
+  background: #fc315322;
+  border-color: #ff4564;
+}
+.options strong {
+  display: block;
+  font-size: 14px;
+}
+.options button:hover,
+.socket:hover,
+.track button:enabled:hover {
+  background: #ffffff15;
+}
+.socket {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 2px;
+  font-weight: 650;
+  margin-top: 6px;
+}
+.socket span + span {
+  font-weight: 500;
+}
+@media (max-width: 520px) {
+  .options button {
+    padding: 8px;
+  }
+  .options strong {
+    font-size: 13px;
+  }
+  .options strong + span {
+    font-size: 12px;
+  }
+  .base > div {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .head {
+    font-size: 13px;
+  }
+}
+
+.qualities,
+.actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.qualities button {
+  flex: 1 1 auto;
+  background: #ffffff0a;
+  border: 1px solid #ffffff26;
+  font-weight: 600;
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-size: 13px;
+  min-height: 38px;
+  color: #d6dcea;
+}
+.qualities button[aria-pressed="true"] {
+  color: #ffdaa0;
+  background: #e89b3520;
+  border-color: #edb96799;
+}
+.qualities button:hover {
+  border-color: #fff9;
+}
+.actions button {
+  min-height: 36px;
+}
