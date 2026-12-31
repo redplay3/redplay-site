@@ -5,8 +5,8 @@ import { ArrowUp, ChevronDown, List, Expand, X, Calculator, Swords, ListOrdered 
 
 type Chapter = {id:string; label:string};
 
-export function Reading({ chapters, feedback, children, related }: {
-  chapters:Chapter[]; feedback?:ReactNode; children:ReactNode; related:ReactNode
+export function Reading({ chapters, feedback, children, related, tools }: {
+  chapters:Chapter[]; tools?:ReactNode; feedback?:ReactNode; children:ReactNode; related:ReactNode
 }) {
   const [large,setLarge] = useState(false);
   const [current,setCurrent] = useState(chapters[0]?.id);
@@ -51,9 +51,9 @@ export function Reading({ chapters, feedback, children, related }: {
     <div className="copy">
       <div className="actions">
         {feedback}
-        <a href="#pick-solo"><Swords/>Подбор класса</a>
+        {tools ?? <><a href="#pick-solo"><Swords/>Подбор класса</a>
         <a href="#solo-rating"><Calculator/>Калькулятор</a>
-        <a href="#solo-tiers"><ListOrdered/>Рейтинг</a>
+        <a href="#solo-tiers"><ListOrdered/>Рейтинг</a></>}
         <button type="button" data-font="" aria-label="Размер текста" aria-pressed={large} onClick={resize}>Аа</button>
       </div>
       <details id="mini" ref={mini}>

@@ -1,0 +1,27 @@
+.kr-issue .actions>span[role=group]{margin-block:0}
+.kr-issue .copy,.kr-issue .reading{min-width:0}
+.kr-issue .contents{max-height:calc(100dvh - 190px);overflow:auto}
+.kr-issue .kr-links{display:flex;flex-wrap:wrap;gap:12px 20px;margin:20px 0;font-size:16px}
+.kr-issue .kr-links .inlink{display:inline-flex;align-items:center}
+.kr-issue :is(.toc,.crumbs,#mini,.tableUnit) svg{height:18px;width:18px}
+.kr-issue .sg-dialog{background:var(--paper);color:var(--ink);border:none;border-radius:12px;padding:20px;width:min(1100px,96vw);margin:auto}
+.kr-issue .sg-dialog::backdrop{background:rgb(0 0 0 / .65)}
+.kr-issue .sg-dialog .tableBox{max-height:70dvh}
+.kr-issue .sg-dialog button,#reader.kr-issue .expandTable{display:flex;align-items:center;gap:6px;color:var(--red);margin-left:auto}
+#reader.kr-issue .tableBox{overflow:auto}
+#reader.kr-issue .tableBox :is(td,th){white-space:normal;min-width:105px;overflow-wrap:break-word}
+#reader.kr-issue .tableBox td{vertical-align:top}
+#reader.kr-issue .tableBox td:first-child{font-weight:600}
+#reader.kr-issue .tableBox table{width:100%}
+#reader.kr-issue #storyText section>h2+h3{margin-top:12px}
+#reader.kr-issue #storyText section>h3{font-family:var(--display11)}
+#reader.kr-issue #storyText section{scroll-margin-top:84px}
+#reader.kr-issue #storyText section:last-child{margin-bottom:75px}
+#reader.kr-issue .actions [data-font]{margin-left:auto}
+#reader.kr-issue #storyText .memo p{margin:6px 0 0}
+@media(max-width:680px){
+  #reader.kr-issue .actions{gap:3px}
+  #reader.kr-issue .tableBox :is(td,th){font-size:14px;padding:10px 8px;min-width:86px}
+  #reader.kr-issue .tableBox th{overflow-wrap:anywhere}
+  #reader.kr-issue .sg-dialog{padding:12px}
+}

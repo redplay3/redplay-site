@@ -5,6 +5,7 @@ import magazinePaths from "@/lib/portal/paths.json";
 import type { Metadata } from "next";
 import { ArticleHeroCover } from "@/components/article-hero-cover";
 import { articleCoverUrl } from "@/lib/articles/cover";
+import { isKoreaIssue } from "@/lib/articles/korea-issue";
 import { usesSoloTemplate } from "@/lib/articles/solo-2027";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -149,6 +150,16 @@ export default async function PublishedArticlePage({ params }: { params: Promise
       },
     ],
   };
+
+  if (!magazinePaths.includes(canonicalPath) && isKoreaIssue(article) && sections.length) {
+    const { default: KoreaIssue } = await import("@/components/korea-issue");
+    return <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}/>
+      <KoreaIssue article={article} sections={sections} path={canonicalPath} cover={cover}>
+        <ArticleViewCount pageKey={canonicalPath} initialViews={initialViews}/>
+      </KoreaIssue>
+    </>;
+  }
 
   if (usesSoloTemplate(article)) {
     const { default: SoloTemplate } = await import("@/components/solo-2027/template");

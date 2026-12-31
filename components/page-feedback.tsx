@@ -7,6 +7,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import styles from "./page-feedback.module.css";
 
 type Props = {
+  placements?: HTMLElement[];
   mirrorId?: string;
   onViews?: (path: string, n: number) => void;
   countView?: boolean;
@@ -80,6 +81,7 @@ export function PageFeedback(props: Props) {
 }
 
 function Panel({
+  placements,
   mirrorId,
   onViews,
   pageKey,
@@ -249,6 +251,7 @@ function Panel({
       )}
     </span>
   );
+  if (placements) return placements.map((target,i)=>createPortal(panel,target,String(i)));
   return (
     <>
       {panel}
@@ -277,4 +280,33 @@ export function HomeScores() {
       path,
     );
   });
+}
+
+// The magazine replaces the feed on edition changes, pagination and refresh.
+// All copies of one story share one read-only initial request and voting state.
+export function FeedScores() {
+  const [slots, setSlots] = useState<Map<string,HTMLElement[]>>(new Map());
+  useEffect(()=>{
+    if(document.getElementById("rp-content"))return;
+    const update=()=>{
+      const groups=new Map<string,HTMLElement[]>();
+      document.querySelectorAll<HTMLElement>("[data-feed-score]").forEach(host=>{
+        const path=host.dataset.feedScore;
+        if(!path || host.closest("[hidden]"))return;
+        groups.set(path,[...(groups.get(path)||[]),host]);
+      });
+      setSlots(groups);
+    };
+    const observer=new MutationObserver(records=>{
+      if(records.some(r=>r.target instanceof Element && r.target.matches("#ownStories,#recentPosts,#articles,#archive")))update();
+    });
+    for(const id of ["ownStories","recentPosts","archive"]){
+      const node=document.getElementById(id);
+      if(node)observer.observe(node,{childList:true,subtree:id==="archive"});
+    }
+    update();
+    return ()=>observer.disconnect();
+  },[]);
+  return Array.from(slots,([path,hosts])=>
+    <PageFeedback key={path} pageKey={path} countView={false} placements={hosts}/>);
 }

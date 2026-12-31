@@ -117,7 +117,7 @@ function archive(){
 
  const matching=ids.filter(i=>hit(bookText(i),phrase));
  const additions=freshList().filter(a=>(!topic||a.category===topic)&&hit(a.title,phrase));
- const newRows=additions.map(a=>`<article class="libraryEntry storyHit"><div class="thumb"><img data-publication-cover loading="lazy" src="${freshCover(a)}" alt=""></div><div><small>${a.group} · ${dayLabel(a.date,true)}</small><h2><a href="${a.path}">${a.title}</a></h2></div>${I('ChevronRight')}</article>`).join('');
+ const newRows=additions.map(a=>`<article class="libraryEntry storyHit"><div class="thumb"><img data-publication-cover loading="lazy" src="${freshCover(a)}" alt=""></div><div><small>${a.group} · ${dayLabel(a.date,true)}</small><h2><a href="${a.path}">${a.title}</a></h2>${feedScore(a)}</div>${I('ChevronRight')}</article>`).join('');
  $('categories').innerHTML=['',...Object.keys(catNames)].filter(t=>!t||ids.some(i=>category(i)===t)).map(t=>`<button aria-pressed="${topic===t}" data-category="${t}">${catNames[t]||'Все'} <span>${matching.filter(i=>!t||category(i)===t).length}</span></button>`).join('');
  $('articles').innerHTML=newRows+matching.filter(i=>!topic||category(i)===topic).map(i=>`<article class="libraryEntry storyHit">${thumb(i)}<div>${meta(posts[i])}<h2><a href="${path(i)}">${clean(posts[i].title)}</a></h2><p>${clean(posts[i].description)}</p><small>${catNames[category(i)]} · ${library[i].minutes} мин чтения</small><div class="libBar">${scoreHTML(i)}${labels(i)}</div></div>${I('ChevronRight')}</article>`).join('')||'<p>Ничего не найдено. <button data-reset>Сбросить фильтры</button></p>'+suggestion(phrase)+'';
  }
@@ -641,7 +641,7 @@ function applyFeed(data){
   [a.edition,a.category,a.slug].every(v=>/^[a-z0-9-]+$/.test(v))&&
   !posts.some(p=>p.path==='/lineage-2/'+a.edition+'/'+a.category+'/'+a.slug))
  .map(a=>({path:'/lineage-2/'+a.edition+'/'+a.category+'/'+a.slug,edition:a.edition,category:a.category,
-  group:a.edition==='main'?'Main':a.edition==='essence'?'Essence':a.edition==='special'?'Special':'Lineage 2',title:clean(a.title),date:a.published_at.slice(0,10)}));
+  versions:a.korea&&Array.isArray(a.tags)?a.tags.map(t=>String(t).toLowerCase()):[],group:a.korea?'Корея':a.edition==='main'?'Main':a.edition==='essence'?'Essence':a.edition==='special'?'Special':'Lineage 2',title:clean(a.title),date:a.published_at.slice(0,10)}));
  for(const row of data.news){
  if(!/^https:\/\/(?:l2central\.info|lineage2\.plaync\.com|redplay\.stream|ru\.4game\.com)\/[^"'<> &]+$/.test(row.source_url))continue;
  const j=library.findIndex(b=>b.slug===row.related_slug);
@@ -708,14 +708,17 @@ function startVideo(b){
 
 
 
+function feedScore(a){
+ return '<div data-feed-score="'+a.path+'"></div>'
+}
 function freshList(){
- const all=freshArticles.filter(a=>!edition||a.edition===['','main','essence','basic','special'][edition]||edition===3&&/lite|basic/i.test(a.title)||edition===4&&/special/i.test(a.title));
+ const all=freshArticles.filter(a=>!edition||a.versions.includes(['','main','essence','basic','special project'][edition])||a.edition===['','main','essence','basic','special'][edition]||edition===3&&/lite|basic/i.test(a.title)||edition===4&&/special/i.test(a.title));
  return all
 }
 function renderFresh(){
  const box=$('recentPosts');if(!box)return;
  const newer=freshList().slice(0,4);box.hidden=!newer.length;
- box.innerHTML=newer.length?'<h2>Новые публикации</h2>'+newer.map(a=>'<a href="'+site+a.path+'" target="_blank" rel="noopener"><span>'+dayLabel(a.date,true)+' · '+a.group+'</span><b>'+a.title+'</b>'+I('ArrowUpRight')+'</a>').join(''):'';
+ box.innerHTML=newer.length?'<h2>Новые публикации</h2>'+newer.map(a=>'<a href="'+site+a.path+'" target="_blank" rel="noopener"><span>'+dayLabel(a.date,true)+' · '+a.group+'</span><b>'+a.title+'</b>'+I('ArrowUpRight')+'</a>'+feedScore(a)).join(''):'';
 }
 
 
@@ -802,7 +805,7 @@ function inbox(){
  <div class="rpAccount"><button data-rp="readall">Прочитать все</button>${window.Notification?'<button data-rp="push">'+(get('notify')?'Выключить':'Включить')+' в браузере</button>':''}</div><small>Напоминания работают, пока эта вкладка открыта. Даты также можно сохранить в календарь.</small>`)
 }
 function drawPoll(){
- const p=question;if(!p)return;
+ const p=question;if(!Array.isArray(p?.counts)||!Array.isArray(p.options))return;
  const sum=p.counts.reduce((a,b)=>a+b,0),box=$('poll');box.style.setProperty('--answers',p.options.length);box.hidden=false;
  box.innerHTML=`<small>Опрос RedPlay</small><h3>${clean(p.title)}</h3>${p.options.map((x,j)=>`<button data-rp="vote" data-k="${j}" aria-pressed="${p.mine===j}" style="--pc:${p.mine<0?0:100*p.counts[j]/sum}%"><span>${p.mine===j?I('Check'):''} ${clean(x)}</span><b>${p.mine<0?'':Math.round(100*p.counts[j]/sum)+'%'}</b></button>`).join('')}<span aria-live="polite">Голосов · ${sum}${p.mine>=0?' · Выбор можно изменить':''}</span>`;
 
@@ -1440,7 +1443,7 @@ function recentMedia(){
  });
  const news=visibleTopics().filter(x=>x[4].startsWith('https://redplay.stream/')&&!posts.some(p=>x[4].endsWith(p.path))).slice(0,1);
  for(const x of news)featured.push({date:x[0],html:`<article class="ownRow"><div class="thumb"><img src="${small(art[2])}" alt=""></div><div><div class="ownMeta">Новость · ${dayLabel(x[0],true)}</div><a href="/#news/${keyFor(x)}" data-story="${record(x)}">${x[3]}</a></div></article>`});
- for(const a of freshList().slice(0,5))featured.push({date:a.date,html:`<article class="ownRow"><div class="thumb"><img data-publication-cover alt="" src="${freshCover(a)}"></div><div><div class="ownMeta">${a.group} · ${dayLabel(a.date,true)}</div><a href="${a.path}">${a.title}</a></div></article>`});
+ for(const a of freshList().slice(0,5))featured.push({date:a.date,html:`<article class="ownRow"><div class="thumb"><img data-publication-cover alt="" src="${freshCover(a)}"></div><div><div class="ownMeta">${a.group} · ${dayLabel(a.date,true)}</div><a href="${a.path}">${a.title}</a>${feedScore(a)}</div></article>`});
  return featured
 }
 function mixFeed(ids,limit){

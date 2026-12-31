@@ -69,3 +69,13 @@
 .talk:hover,.talk:focus-visible{color:#fff;background:#414558}
 .talk:focus-visible{outline:2px solid #ff3959}
 @media(max-width:740px){.talk{min-height:44px;padding-inline:6px}}
+
+:global([data-feed-score]) .wrap {display:flex;margin:2px 0 0;position:relative;z-index:2;width:fit-content}
+:global([data-feed-score]) .bar {background:transparent;color:inherit;gap:5px;padding:0}
+:global([data-feed-score]) :is(.views,.bar button) {font-size:14px;font-weight:500;min-width:40px;min-height:36px;height:auto;gap:5px;padding-inline:3px;color:inherit}
+:global([data-feed-score]) .bar button:hover:not(:disabled) {background:var(--line);color:var(--ink)}
+:global([data-feed-score]) .bar button[aria-pressed=true] {color:var(--red)}
+:global([data-feed-score]) .bar button[aria-pressed=true] svg{fill:currentColor}
+:global(#recentPosts [data-feed-score]) .wrap, :global(#recentPosts [data-feed-score]) .bar, :global(#recentPosts [data-feed-score]) .views{color:var(--ink);font-size:14px}
+:global(#recentPosts [data-feed-score]) .wrap{margin-top:-10px;margin-bottom:6px}
+@media(max-width:680px){:global([data-feed-score]) .bar button{min-height:44px;min-width:44px}}
