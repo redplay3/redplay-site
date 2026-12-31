@@ -11,7 +11,7 @@ export async function GET() {
   const cutoff = new Date(Date.now() - 29 * 86400000).toISOString();
   const signal = AbortSignal.timeout(4200);
   const [posts, clips] = await Promise.allSettled([
-    db.from("articles").select("id,title,edition,category,slug,cover")
+    db.from("articles").select("id,title,edition,category,slug,cover,published_at")
       .eq("status", "published").lte("published_at", now)
       .order("published_at", { ascending: false }).order("id").limit(6).abortSignal(signal),
     db.from("redplay_video_stats").select("video_id,title,duration_seconds")
@@ -22,7 +22,7 @@ export async function GET() {
     if (!a.title || ![a.edition,a.category,a.slug].every(s => typeof s === "string" && /^[a-z0-9-]+$/.test(s))) return [];
     const cover = articleCoverUrl(a.cover);
     const allowed = /^\/(?![\\/])|^https:\/\/(?:i\.ytimg\.com|vpsocmwsvwyavrmduzth\.supabase\.co)\//.test(cover);
-    return [{ title: a.title, path: "/lineage-2/"+a.edition+"/"+a.category+"/"+a.slug, cover: allowed ? cover : "/replica-hero.webp" }];
+    return [{ published: a.published_at, title: a.title, path: "/lineage-2/"+a.edition+"/"+a.category+"/"+a.slug, cover: allowed ? cover : "/replica-hero.webp" }];
   }).slice(0, 3) : undefined;
   const videos = clips.status === "fulfilled" ? clips.value.data?.flatMap(v =>
     v.title && /^[\w-]{11}$/.test(v.video_id) ? [{ id:v.video_id, title:v.title, seconds:v.duration_seconds }] : []

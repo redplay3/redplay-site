@@ -41,7 +41,7 @@ h2{font-size:clamp(26px,2.2vw,34px);font-weight:700;line-height:1.12;letter-spac
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .world{width:100%;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;isolation:isolate;overflow:hidden;position:relative;min-height:215px;aspect-ratio:1.32;padding:clamp(16px,1.9vw,26px);border-radius:18px;background:#212127}
 .world img,.world:after{position:absolute;inset:0;z-index:-1}
-.world:after{content:"";background:linear-gradient(0deg,#080810ed,rgba(8,8,13,.62) 29%,transparent 66%)}
+.world:after{content:"";background:linear-gradient(0deg,#080810ed,rgba(8,8,13,.74) 37%,transparent 79%)}
 .world img{object-position:var(--focus) center}
 .world h3{font:700 clamp(27px,3vw,43px)/1.04 Georgia,serif;letter-spacing:-.048em;color:white}
 .cta{font-size:16px;font-weight:600;margin-top:14px;color:#fff;gap:9px}
@@ -53,9 +53,9 @@ h2{font-size:clamp(26px,2.2vw,34px);font-weight:700;line-height:1.12;letter-spac
 footer{margin:52px 0 0;padding:24px 0 36px;display:flex;align-items:center;justify-content:space-between}
 footer b{color:white;letter-spacing:-.045em;font:italic 900 22px "Segoe UI",sans-serif}
 @media(min-width:1024px){
- .banner{height:clamp(254px,25vw,398px)}
- .banner img{object-position:50% 25%}
- .banner:after{background:linear-gradient(90deg,#0b090d96,transparent 65%),linear-gradient(0deg,var(--paper),transparent 16%)}
+ .banner{height:clamp(300px,27vw,410px)}
+ .banner img{width:min(78%,1080px);left:min(8vw,109px);object-position:50% 33%;mask-image:linear-gradient(90deg,transparent,#000 32% 88%,transparent)}
+ .banner:after{background:linear-gradient(90deg,#0b090d96,transparent 65%),linear-gradient(0deg,var(--paper),transparent 12%)}
 }
 @media(max-width:930px){
  .world h3{font-size:clamp(23px,3.2vw,31px)}
@@ -115,10 +115,28 @@ footer b{color:white;letter-spacing:-.045em;font:italic 900 22px "Segoe UI",sans
  .world:hover{transform:perspective(950px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
  .world:hover img,.story:hover img{scale:1.048}
  a:hover .arrow{transform:translate(2px,-2px)}
- nav a:hover{background:#2f2f38}
+ nav a:hover{background:color-mix(in srgb,var(--brand) 15%,#202026);box-shadow:0 0 22px color-mix(in srgb,var(--brand) 19%,transparent)}
+ .world:hover .cta{color:var(--accent);text-shadow:0 0 14px var(--accent)}
  }
 }
 .bar a:hover,footer a:hover,.story:hover strong{color:#ff7182}
+
+.world small{font:500 15px/1.28 "Segoe UI",sans-serif;margin-top:7px;color:#f6f3f7}
+nav a:focus-visible,nav a:active{outline:2px solid var(--brand)}
+.world:focus-visible,.world:active{outline:2px solid var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+ nav a,.cta{transition:background-color .22s,box-shadow .22s,color .22s,text-shadow .22s}
+}
+@media(min-width:741px) and (max-width:1000px){
+ .world{min-height:225px;padding:14px}
+ .world small{font-size:14px}
+}
+@media(max-width:740px){
+ .world{height:clamp(133px,35vw,164px);padding:0 16px}
+ .world small{font-size:14px;max-width:70%;margin-top:5px;text-wrap:balance}
+ .cta{margin-top:10px}
+ #articles time{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -132,7 +150,7 @@ footer b{color:white;letter-spacing:-.045em;font:italic 900 22px "Segoe UI",sans
 
 <symbol id="site" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M2 12h20M12 2C5 8 5 16 12 22C19 16 19 8 12 2Z" stroke="currentColor" fill="none" stroke-width="1.8"/></symbol></svg>
 <header class="banner">
-<img src="/portal/elf-12.webp" fetchpriority="high" alt="">
+<img sizes="(max-width:1023px) 100vw, min(82vw, 1140px)" srcset="/_next/image?url=%2Fportal%2Felf-12.webp&amp;w=640&amp;q=75 640w, /_next/image?url=%2Fportal%2Felf-12.webp&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fportal%2Felf-12.webp&amp;w=1080&amp;q=75 1080w, /_next/image?url=%2Fportal%2Felf-12.webp&amp;w=1200&amp;q=75 1200w, /portal/elf-12.webp 1672w" src="/portal/elf-12.webp" fetchpriority="high" alt="">
 <div class="wrap"><h1><svg viewBox="0 0 70 78" aria-hidden="true"><path d="M5 4Q5 0 10 3L65 35Q71 39 65 43L10 75Q5 78 5 73Z"/></svg>RedPlay</h1>
 <p>Гайды и стримы по Lineage 2</p></div>
 </header>
@@ -146,25 +164,25 @@ footer b{color:white;letter-spacing:-.045em;font:italic 900 22px "Segoe UI",sans
 <section class="games" aria-labelledby="start">
 <div class="bar"><h2 id="start">Выбери версию Lineage 2</h2><span>Партнёрские ссылки</span></div>
 <div class="grid">
-<a class="world main" href="https://ru.4game.com/s2s/lineage2_RedPlay" style="--accent:#a5dfff;--focus:18%" rel="sponsored noopener" target="_blank" aria-label="Начать играть в Lineage 2 Main"><img src="/game-main.webp" alt=""><h3>Main</h3><span class="cta">Начать играть<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span></a>
-<a class="world essence" href="https://4ga.me/3m0Ho3F" style="--accent:#ffc2ef;--focus:78%" rel="sponsored noopener" target="_blank" aria-label="Начать играть в Lineage 2 Essence"><img src="/game-essence.webp" alt=""><h3>Essence</h3><span class="cta">Начать играть<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span></a>
-<a class="world special" href="https://ru.4game.com/s2s/redplay_eva" style="--accent:#ffbe78;--focus:25%" rel="sponsored noopener" target="_blank" aria-label="Начать играть в Lineage 2 Special Project"><img src="/game-special.webp" alt=""><h3>Special Project</h3><span class="cta">Начать играть<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span></a>
+<a class="world main" href="https://ru.4game.com/s2s/lineage2_RedPlay" style="--accent:#a5dfff;--focus:18%" rel="sponsored noopener" target="_blank" aria-label="Начать играть в Lineage 2 Main"><img sizes="(max-width:740px) min(100vw,540px), min(31vw,362px)" srcset="/_next/image?url=%2Fgame-main.webp&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fgame-main.webp&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fgame-main.webp&amp;w=1080&amp;q=75 1080w, /game-main.webp 1280w" src="/game-main.webp" alt=""><h3>Main</h3><small>Большой мир и клановые войны</small><span class="cta">Начать играть<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span></a>
+<a class="world essence" href="https://4ga.me/3m0Ho3F" style="--accent:#ffc2ef;--focus:78%" rel="sponsored noopener" target="_blank" aria-label="Начать играть в Lineage 2 Essence"><img sizes="(max-width:740px) min(100vw,540px), min(31vw,362px)" srcset="/_next/image?url=%2Fgame-essence.webp&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fgame-essence.webp&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fgame-essence.webp&amp;w=1080&amp;q=75 1080w, /game-essence.webp 1280w" src="/game-essence.webp" alt=""><h3>Essence</h3><small>Быстрый старт и автоохота</small><span class="cta">Начать играть<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span></a>
+<a class="world special" href="https://ru.4game.com/s2s/redplay_eva" style="--accent:#ffbe78;--focus:25%" rel="sponsored noopener" target="_blank" aria-label="Начать играть в Lineage 2 Special Project"><img sizes="(max-width:740px) min(100vw,540px), min(31vw,362px)" srcset="/_next/image?url=%2Fgame-special.webp&amp;w=750&amp;q=75 750w, /_next/image?url=%2Fgame-special.webp&amp;w=828&amp;q=75 828w, /_next/image?url=%2Fgame-special.webp&amp;w=1080&amp;q=75 1080w, /game-special.webp 1280w" src="/game-special.webp" alt=""><h3>Special Project</h3><small>Фарм без L-монет</small><span class="cta">Начать играть<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span></a>
 </div>
 </section>
 <section class="feed" aria-labelledby="news">
 <div class="bar"><h2 id="news">Свежие публикации</h2><a href="/lineage-2/publications">Все статьи <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></div>
 <div class="grid" id="articles">
-<a class="story" href="/lineage-2/essence/updates/lineage-2-korea-update-2026-12-30"><span class="media"><img loading="lazy" data-order="0" src="/articles/korea-20261230/ancient-ruins.jpg" alt=""></span><strong>Корея, 30 декабря — PvP в Древних Руинах и ставка от 200 млн адены</strong></a>
-<a class="story" href="/lineage-2/essence/comparisons/basic-lite"><span class="media"><img loading="lazy" data-order="1" src="/articles/basic-korea/cover.webp" alt=""></span><strong>Lineage 2 Basic и Lite — что осталось от Classic и стоит ли возвращаться</strong></a>
-<a class="story" href="/lineage-2/main/classes/samurai-s-nulya"><span class="media"><img loading="lazy" data-order="2" src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FW-MvpZu6t-s%2Fmaxresdefault.jpg&amp;w=640&amp;q=75" alt=""></span><strong>Самурай с нуля в Lineage 2 Main — билд, «Знамение» и автоохота</strong></a>
+<a class="story" href="/lineage-2/essence/updates/lineage-2-korea-update-2026-12-30"><span class="media"><img loading="lazy" data-order="0" sizes="(max-width:740px) min(37vw,211px), 640px" srcset="/_next/image?url=%2Farticles%2Fkorea-20261230%2Fancient-ruins.jpg&amp;w=384&amp;q=75 384w, /_next/image?url=%2Farticles%2Fkorea-20261230%2Fancient-ruins.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=%2Farticles%2Fkorea-20261230%2Fancient-ruins.jpg&amp;w=750&amp;q=75 750w" src="/articles/korea-20261230/ancient-ruins.jpg" alt=""></span><strong>Корея, 30 декабря — PvP в Древних Руинах и ставка от 200 млн адены</strong></a>
+<a class="story" href="/lineage-2/essence/comparisons/basic-lite"><span class="media"><img loading="lazy" data-order="1" sizes="(max-width:740px) min(37vw,211px), 640px" srcset="/_next/image?url=%2Farticles%2Fbasic-korea%2Fcover.webp&amp;w=384&amp;q=75 384w, /_next/image?url=%2Farticles%2Fbasic-korea%2Fcover.webp&amp;w=640&amp;q=75 640w, /_next/image?url=%2Farticles%2Fbasic-korea%2Fcover.webp&amp;w=750&amp;q=75 750w" src="/articles/basic-korea/cover.webp" alt=""></span><strong>Lineage 2 Basic и Lite — что осталось от Classic и стоит ли возвращаться</strong></a>
+<a class="story" href="/lineage-2/main/classes/samurai-s-nulya"><span class="media"><img loading="lazy" data-order="2" sizes="(max-width:740px) min(37vw,211px), 640px" srcset="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FW-MvpZu6t-s%2Fmaxresdefault.jpg&amp;w=384&amp;q=75 384w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FW-MvpZu6t-s%2Fmaxresdefault.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FW-MvpZu6t-s%2Fmaxresdefault.jpg&amp;w=750&amp;q=75 750w" src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FW-MvpZu6t-s%2Fmaxresdefault.jpg&amp;w=640&amp;q=75" alt=""></span><strong>Самурай с нуля в Lineage 2 Main — билд, «Знамение» и автоохота</strong></a>
 </div>
 </section>
 <section class="feed" aria-labelledby="clips">
 <div class="bar"><h2 id="clips">Новое на YouTube</h2><a href="https://www.youtube.com/@iRedP/videos" target="_blank" rel="noopener noreferrer">Все видео <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></div>
 <div class="grid" id="videos">
-<a class="story" href="https://www.youtube.com/watch?v=O4zZbC2K868" target="_blank" rel="noopener noreferrer"><span class="media"><img loading="lazy" data-order="0" src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FO4zZbC2K868%2Fhqdefault.jpg&amp;w=640&amp;q=75" alt=""><time>10:18</time></span><strong>Варку в Корее порезали вампирик в 12 РАЗ! Рискнёшь оставить на ночь? | Lineage 2 Essence</strong></a>
-<a class="story" href="https://www.youtube.com/watch?v=WwTjOiUypAw" target="_blank" rel="noopener noreferrer"><span class="media"><img loading="lazy" data-order="1" src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FWwTjOiUypAw%2Fhqdefault.jpg&amp;w=640&amp;q=75" alt=""><time>11:16</time></span><strong>Титану в Корее дали баф на 20 МИНУТ! Всё ещё хочешь на Барца? | Lineage 2 Essence</strong></a>
-<a class="story" href="https://www.youtube.com/watch?v=FyG3KIVYBYA" target="_blank" rel="noopener noreferrer"><span class="media"><img loading="lazy" data-order="2" src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FFyG3KIVYBYA%2Fhqdefault.jpg&amp;w=640&amp;q=75" alt=""><time>11:54</time></span><strong>КРИТЫ ВОЗВРАЩАЮТСЯ… но не всем! Обновление Нокс | Lineage 2 Main</strong></a>
+<a class="story" href="https://www.youtube.com/watch?v=O4zZbC2K868" target="_blank" rel="noopener noreferrer"><span class="media"><img loading="lazy" data-order="0" sizes="(max-width:740px) min(37vw,211px), 640px" srcset="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FO4zZbC2K868%2Fhqdefault.jpg&amp;w=384&amp;q=75 384w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FO4zZbC2K868%2Fhqdefault.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FO4zZbC2K868%2Fhqdefault.jpg&amp;w=750&amp;q=75 750w" src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FO4zZbC2K868%2Fhqdefault.jpg&amp;w=640&amp;q=75" alt=""><time>10:18</time></span><strong>Варку в Корее порезали вампирик в 12 РАЗ! Рискнёшь оставить на ночь? | Lineage 2 Essence</strong></a>
+<a class="story" href="https://www.youtube.com/watch?v=WwTjOiUypAw" target="_blank" rel="noopener noreferrer"><span class="media"><img loading="lazy" data-order="1" sizes="(max-width:740px) min(37vw,211px), 640px" srcset="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FWwTjOiUypAw%2Fhqdefault.jpg&amp;w=384&amp;q=75 384w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FWwTjOiUypAw%2Fhqdefault.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FWwTjOiUypAw%2Fhqdefault.jpg&amp;w=750&amp;q=75 750w" src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FWwTjOiUypAw%2Fhqdefault.jpg&amp;w=640&amp;q=75" alt=""><time>11:16</time></span><strong>Титану в Корее дали баф на 20 МИНУТ! Всё ещё хочешь на Барца? | Lineage 2 Essence</strong></a>
+<a class="story" href="https://www.youtube.com/watch?v=FyG3KIVYBYA" target="_blank" rel="noopener noreferrer"><span class="media"><img loading="lazy" data-order="2" sizes="(max-width:740px) min(37vw,211px), 640px" srcset="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FFyG3KIVYBYA%2Fhqdefault.jpg&amp;w=384&amp;q=75 384w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FFyG3KIVYBYA%2Fhqdefault.jpg&amp;w=640&amp;q=75 640w, /_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FFyG3KIVYBYA%2Fhqdefault.jpg&amp;w=750&amp;q=75 750w" src="/_next/image?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FFyG3KIVYBYA%2Fhqdefault.jpg&amp;w=640&amp;q=75" alt=""><time>11:54</time></span><strong>КРИТЫ ВОЗВРАЩАЮТСЯ… но не всем! Обновление Нокс | Lineage 2 Main</strong></a>
 </div>
 </section>
 <footer><b>RedPlay</b><a href="/">На сайт <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
@@ -187,11 +205,12 @@ function imgUrl(src){
 function duration(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
 function backup(img){
  if(img.dataset.retry)return;
+ if(img.hasAttribute('srcset')){img.removeAttribute('srcset');return}
  img.dataset.retry='1';
  img.src=['/replica-hero.webp','/land-of-saints.webp','/crystal-garden.webp'][+img.dataset.order||0];
 }
-document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement&&e.target.closest('.media'))backup(e.target)},true);
-for(const img of document.querySelectorAll('.media img'))if(img.complete&&!img.naturalWidth)backup(img);
+document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement&&e.target.closest('main,header'))backup(e.target)},true);
+for(const img of document.querySelectorAll('main img,header img'))if(img.complete&&!img.naturalWidth)backup(img);
 function update(key,items){
  if(!Array.isArray(items)||items.length!==3)return;
  const videos=key==='videos',root=document.getElementById(key);
@@ -203,7 +222,16 @@ function update(key,items){
   a.querySelector('strong').textContent=item.title;
   const img=a.querySelector('img');
   delete img.dataset.retry;
-  img.src=imgUrl(videos?'https://i.ytimg.com/vi/'+item.id+'/hqdefault.jpg':item.cover);
+  const src=videos?'https://i.ytimg.com/vi/'+item.id+'/hqdefault.jpg':item.cover;
+  const sources=[384,640,750].map(w=>'/_next/image?url='+encodeURIComponent(src)+'&w='+w+'&q=75 '+w+'w').join(', ');
+  if(img.srcset!==sources)img.srcset=sources;
+  if(img.getAttribute('src')!==imgUrl(src))img.src=imgUrl(src);
+  if(!videos&&item.published){
+   const stamp=document.createElement('time');
+   stamp.dateTime=item.published;
+   stamp.textContent=new Date(item.published).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Kyiv'}).replace(' г.','');
+   a.querySelector('.media').append(stamp);
+  }
   if(videos){
    const stamp=a.querySelector('time');
    stamp.hidden=!(item.seconds>0);
