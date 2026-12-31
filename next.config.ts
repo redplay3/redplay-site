@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return [{ source: "/links", destination: "/links.html" }];
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "vpsocmwsvwyavrmduzth.supabase.co" },

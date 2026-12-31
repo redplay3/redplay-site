@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101114">
+<meta name="robots" content="noindex,nofollow">
+<title>RedPlay — каналы и гайды по Lineage 2</title>
+<meta name="description" content="Каналы RedPlay, стримы и подборки по Lineage 2 Main, Special Project и Essence.">
+<link rel="icon" href="favicon.svg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--red:#dc1634;--ink:#101114;--muted:#b9bac2}
+body{margin:0;background:var(--ink);color:#fff;font:16px/1.4 Arial,Helvetica,sans-serif}
+h1,h2,p{margin:0}
+main{display:grid;grid-template-columns:1fr 1fr;min-height:100svh}
+header{position:relative;isolation:isolate;overflow:hidden;background:#231820;display:flex;align-items:flex-end}
+.hero{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 9%}
+header:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 48%,rgba(5,5,8,.92) 99%)} /* taste-skill-ignore: neutral photo scrim for the wordmark */
+.identity{padding:0 6% 8%;width:100%}
+h1 svg{width:100%;display:block;fill:currentColor;font:bold 142px Arial;letter-spacing:-3px;stroke:currentColor;stroke-width:5;stroke-linejoin:round}
+p{font-size:clamp(17px,1.5vw,24px);padding:8px 0 0 1%;letter-spacing:-.03em}
+.directory{width:min(100%,748px);margin:auto;padding:clamp(28px,5vh,70px) clamp(28px,5vw,86px)}
+h2{font-weight:700;font-size:clamp(26px,2.25vw,42px);letter-spacing:-.05em;line-height:1.12;margin-bottom:22px}
+section+section{margin-top:clamp(34px,6vh,76px)}
+a,button{color:inherit;cursor:pointer;text-decoration:none;font:inherit;-webkit-tap-highlight-color:transparent}
+a:focus-visible,button:focus-visible{outline:3px solid white;outline-offset:2px;z-index:2}
+a{display:flex;align-items:center;gap:18px;font-weight:700;font-size:clamp(18px,1.42vw,23px);letter-spacing:-.03em}
+small{color:var(--muted);font-size:16px;letter-spacing:normal;font-weight:400}
+nav svg,button svg{fill:currentColor;width:20px;height:20px;flex:none}
+.channel{display:flex;align-items:stretch;min-height:clamp(58px,7.6vh,80px);padding-inline:20px 6px;background:#1d1f24}
+.channel+.channel{margin-top:8px}
+.channel:first-child{background:var(--red)}
+.channel:first-child :is(small,button){color:#fff}
+.channel a{flex:auto;gap:14px;padding-right:12px}
+.channel small{margin-left:auto}
+.brand{width:26px;height:26px}
+button{border:0;background:none;width:46px;color:var(--muted)}
+button:not([hidden]){display:grid;place-items:center}
+button.success .copy,button:not(.success) .ok{display:none}
+.channel:hover{background:#292c32}
+.channel:first-child:hover{background:#ef1e3e}
+button:hover{color:#fff;background:#ffffff18}
+.guide{padding:8px 16px 8px 0}
+.guide+.guide{margin-top:4px}
+.guide img{display:block;width:clamp(98px,9vw,144px);height:clamp(56px,6.9vh,78px);object-fit:cover}
+.guide small{display:block;margin-top:2px}
+.guide .arrow{margin-left:auto}
+.guide:hover .arrow{color:#ff4863}
+@media(min-width:1150px) and (min-height:850px){
+  .guide img{width:clamp(186px,13.5vw,218px);height:106px}
+  .guide{padding-block:5px}
+  section+section{margin-top:38px}
+  .directory{padding-block:24px}
+}
+output:not(:empty){position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#fff;color:#16171a;padding:10px 18px;max-width:94vw;width:max-content;z-index:5}
+@media(max-width:1050px){
+  main{grid-template-columns:45% 55%}
+  .directory{padding-inline:26px}
+  .channel{padding-left:14px}
+  .channel a{gap:10px}
+}
+@media(max-width:780px){
+  main{display:block}
+  header{height:clamp(232px,63vw,354px)}
+  .hero{object-position:50% 1%}
+  .directory{max-width:600px;padding:26px 18px 35px}
+  .identity{padding:0 5% 18px;max-width:525px}
+  p{padding-top:3px}
+  h2{font-size:25px;margin-bottom:15px}
+  section+section{margin-top:32px}
+  .channel{min-height:58px;padding-right:2px}
+  .channel a{padding-right:5px}
+  .channel .brand{width:23px}
+  .guide{gap:14px;padding-right:8px}
+  .guide img{width:92px}
+}
+@media(max-width:480px){.channel a{display:grid;grid-template-columns:auto 1fr auto;gap:0 12px;line-height:1.1;padding-block:10px}.channel small{grid-column:2;margin:3px 0 0}.brand,.channel .arrow{grid-row:1/3}.channel .arrow{grid-column:3}.guide small,.channel small{font-size:14px}.guide{gap:10px}.guide img{width:25%;height:52px}}
+@media(prefers-reduced-motion:no-preference){
+  .identity{animation:settle .58s ease-out}
+  section h2,.channel,.guide{animation:settle .45s ease-out backwards}
+  .channel:nth-child(2),.guide:first-child{animation-delay:.06s}
+  .channel:nth-child(3),.guide:nth-child(2){animation-delay:.12s}
+  .channel:nth-child(4),.guide:nth-child(3){animation-delay:.18s}
+  .hero{animation:pan 1s ease-out}
+  .arrow{transition:transform .23s ease-out}
+  a:hover .arrow,a:focus-visible .arrow{transform:translate(2px,-2px)}
+  .guide img{transition:transform .22s ease}
+  .guide:hover img{transform:scale(1.04)}
+  @keyframes settle{from{transform:translateY(8px);opacity:.8}}
+  @keyframes pan{from{transform:scale(1.04)}}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="telegram" viewBox="0 0 24 24"><path d="M21.5 3.6c-.3-.5-.9-.5-1.6-.3L2.7 10c-1.6.6-1.5 1.3-.4 1.7l4.5 1.4 10.4-6.4c.5-.3.9-.1.5.2l-8.4 7.6-.4 4.6c.5 0 .7-.2 1-.5l2.2-2.1 4.7 3.5c.9.5 1.5.2 1.7-.8L21.6 5c.1-.6.1-1-.1-1.4Z"/></symbol>
+<symbol id="youtube" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M23.1 6.7c-.3-1.1-1.1-2-2.2-2.3C19 4 12 4 12 4s-7 0-8.9.4A3.3 3.3 0 0 0 .9 6.7 34 34 0 0 0 .5 12c0 1.8.1 3.6.4 5.3.3 1.1 1.1 2 2.2 2.3C5 20 12 20 12 20s7 0 8.9-.4c1.1-.3 1.9-1.2 2.2-2.3.3-1.7.4-3.5.4-5.3s-.1-3.6-.4-5.3ZM9.8 15.6V8.4l6 3.6Z"/></symbol>
+<symbol id="twitch" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 1 1 5v15h5v3h3l3-3h4l7-7V1Zm2 2h14v9l-3.5 3.5h-4L10 19v-3.5H7Zm5 3h2v6h-2Zm5 0h2v6h-2Z"/></symbol>
+<symbol id="tiktok" viewBox="0 0 24 24"><path d="M14 2h3.5a5.6 5.6 0 0 0 5 5.1v3.6a9.4 9.4 0 0 1-5-1.7v7a6.8 6.8 0 1 1-8-6.7v3.8a3.1 3.1 0 1 0 4.5 2.8Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><g stroke="currentColor" fill="none" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></g></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+<main>
+  <header>
+    <img class="hero" src="oni-redplay.webp" alt="" fetchpriority="high">
+    <div class="identity">
+      <h1><svg viewBox="0 0 640 130" role="img" aria-label="RedPlay"><text x="20" y="112" textLength="610" lengthAdjust="spacingAndGlyphs" transform="skewX(-8)">REDPLAY</text></svg></h1>
+      <p>Гайды и стримы по Lineage 2</p>
+    </div>
+  </header>
+  <div class="directory">
+    <section aria-labelledby="networks">
+      <h2 id="networks">Мои каналы</h2>
+      <nav aria-label="Каналы RedPlay">
+        <div class="channel">
+          <a href="https://t.me/redplay2022" target="_blank" rel="noopener noreferrer"><svg class="brand" aria-hidden="true" viewBox="0 0 24 24"><use href="#telegram"/></svg><span>Telegram</span><small>@redplay2022</small><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg></a>
+          <button type="button" aria-label="Копировать ссылку на Telegram" title="Копировать ссылку" hidden><svg class="copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#copy"/></svg><svg class="ok" aria-hidden="true" viewBox="0 0 24 24"><use href="#ok"/></svg></button>
+        </div>
+        <div class="channel">
+          <a href="https://www.youtube.com/@iRedP" target="_blank" rel="noopener noreferrer"><svg class="brand" aria-hidden="true" viewBox="0 0 24 24"><use href="#youtube"/></svg><span>YouTube</span><small>@iRedP</small><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg></a>
+          <button type="button" aria-label="Копировать ссылку на YouTube" title="Копировать ссылку" hidden><svg class="copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#copy"/></svg><svg class="ok" aria-hidden="true" viewBox="0 0 24 24"><use href="#ok"/></svg></button>
+        </div>
+        <div class="channel">
+          <a href="https://www.twitch.tv/iredp3" target="_blank" rel="noopener noreferrer"><svg class="brand" aria-hidden="true" viewBox="0 0 24 24"><use href="#twitch"/></svg><span>Twitch</span><small>@iredp3</small><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg></a>
+          <button type="button" aria-label="Копировать ссылку на Twitch" title="Копировать ссылку" hidden><svg class="copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#copy"/></svg><svg class="ok" aria-hidden="true" viewBox="0 0 24 24"><use href="#ok"/></svg></button>
+        </div>
+        <div class="channel">
+          <a href="https://www.tiktok.com/@redp222" target="_blank" rel="noopener noreferrer"><svg class="brand" aria-hidden="true" viewBox="0 0 24 24"><use href="#tiktok"/></svg><span>TikTok</span><small>@redp222</small><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg></a>
+          <button type="button" aria-label="Копировать ссылку на TikTok" title="Копировать ссылку" hidden><svg class="copy" aria-hidden="true" viewBox="0 0 24 24"><use href="#copy"/></svg><svg class="ok" aria-hidden="true" viewBox="0 0 24 24"><use href="#ok"/></svg></button>
+        </div>
+      </nav>
+    </section>
+    <section aria-labelledby="guides">
+      <h2 id="guides">Гайды на YouTube</h2>
+      <nav aria-label="Подборки по версиям игры">
+        <a class="guide" href="https://www.youtube.com/playlist?list=PL5VHpWBCIQ1BRsl_NRiHxSSG1IAmHfIut" target="_blank" rel="noopener noreferrer">
+          <img src="links-assets/main.webp" alt="" loading="lazy" width="110" height="60"><span>Main<small>Классы и экипировка</small></span><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg>
+        </a>
+        <a class="guide" href="https://www.youtube.com/playlist?list=PL5VHpWBCIQ1CdPbFHvPRp2WhBwOwEqVFy" target="_blank" rel="noopener noreferrer">
+          <img src="links-assets/special.webp" alt="" loading="lazy" width="110" height="60"><span>Special Project<small>Развитие персонажа</small></span><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg>
+        </a>
+        <a class="guide" href="https://www.youtube.com/playlist?list=PL5VHpWBCIQ1Ajw2EL9pnYHvXTqXmwNcP5" target="_blank" rel="noopener noreferrer">
+          <img src="links-assets/essence.webp" alt="" loading="lazy" width="110" height="60"><span>Essence<small>Гайды и механики</small></span><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg>
+        </a>
+      </nav>
+    </section>
+  </div>
+</main>
+<output role="status" aria-live="polite"></output>
+<script>
+const message=document.querySelector('output');
+let reset;
+for(const button of document.querySelectorAll('.channel button')){
+  const link=button.previousElementSibling;
+  button.hidden=false;
+  button.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(link.href);
+    }catch{
+      window.prompt('Скопируйте адрес',link.href);
+      return;
+    }
+    clearTimeout(reset);
+    document.querySelector('.success')?.classList.remove('success');
+    button.classList.add('success');
+    message.textContent='Ссылка на '+link.querySelector('span').textContent+' скопирована';
+    reset=setTimeout(()=>{button.classList.remove('success');message.textContent=''},1800);
+  };
+  // Magnet interaction adapted for static HTML. Only the icon follows the pointer.
+  if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+    const icon=button.querySelector('.copy');
+    button.onpointermove=e=>{
+      const box=button.getBoundingClientRect();
+      icon.style.transform='translate('+(e.clientX-box.x-box.width/2)*.2+'px,'+(e.clientY-box.y-box.height/2)*.15+'px)';
+    };
+    button.onpointerleave=()=>{icon.style.transform=''};
+  }
+}
+</script>
+</body>
+</html>
